@@ -1398,6 +1398,17 @@
 
     <!-- TAB 2: SHOPPING -->
     <section id="tab-shop" class="hidden">
+      <!-- Full-Year Week Navigator (Shopping Tab) -->
+      <div class="week-nav-bar">
+        <button class="week-nav-btn" id="shopPrevWeekBtn" title="Προηγούμενη εβδομάδα">◀</button>
+        <button class="week-nav-center" id="shopOpenCalBtn">
+          <span>📅</span>
+          <span id="shopWeekRangeLabel">Εβδομάδα</span>
+        </button>
+        <button class="week-nav-btn hidden" id="shopJumpTodayBtn" style="font-size:11px; color:var(--kyr); border-color:var(--kyr-border);">Σήμερα</button>
+        <button class="week-nav-btn" id="shopNextWeekBtn" title="Επόμενη εβδομάδα">▶</button>
+      </div>
+
       <div class="day-banner">
         <div class="day-name">🛒 Ψώνια & Budget</div>
         <span class="cook-badge" id="shopCountBadge">0 / 0</span>
@@ -2620,9 +2631,14 @@ function calcDatePersonStats(dateStr, p) {
 function renderDayStrip() {
   const todayStr = getTodayDateStr();
   const week = getWeekDates(selectedDate);
-  document.getElementById('weekRangeLabel').textContent = formatWeekRange(selectedDate);
+  const wkLabel = formatWeekRange(selectedDate);
+  document.getElementById('weekRangeLabel').textContent = wkLabel;
+  const shopWkLbl = document.getElementById('shopWeekRangeLabel');
+  if (shopWkLbl) shopWkLbl.textContent = wkLabel;
   const inTodayWeek = week.some(w => w.dateStr === todayStr);
   document.getElementById('jumpTodayBtn').classList.toggle('hidden', inTodayWeek && selectedDate === todayStr);
+  const shopJumpBtn = document.getElementById('shopJumpTodayBtn');
+  if (shopJumpBtn) shopJumpBtn.classList.toggle('hidden', inTodayWeek);
 
   const strip = document.getElementById('dayStrip');
   strip.innerHTML = week.map(w => {
@@ -2647,6 +2663,9 @@ function selectDate(ds) {
 document.getElementById('prevWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, -7)));
 document.getElementById('nextWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, 7)));
 document.getElementById('jumpTodayBtn').addEventListener('click', () => selectDate(getTodayDateStr()));
+document.getElementById('shopPrevWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, -7)));
+document.getElementById('shopNextWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, 7)));
+document.getElementById('shopJumpTodayBtn').addEventListener('click', () => selectDate(getTodayDateStr()));
 
 function renderMealsTab() {
   renderDayStrip();
@@ -5293,6 +5312,7 @@ function openFullCalendar() {
 
 document.getElementById('openCalBtn').addEventListener('click', openFullCalendar);
 document.getElementById('openCalFromShopBtn').addEventListener('click', openFullCalendar);
+document.getElementById('shopOpenCalBtn').addEventListener('click', openFullCalendar);
 document.getElementById('calPrevYearBtn').addEventListener('click', () => { _calYear--; renderCalendarModal(); });
 document.getElementById('calNextYearBtn').addEventListener('click', () => { _calYear++; renderCalendarModal(); });
 
