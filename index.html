@@ -592,6 +592,62 @@
       padding: 10px 8px 6px;
       margin-top: 8px;
     }
+    .action-card.coach {
+      background: linear-gradient(135deg, rgba(167,139,250,0.18), rgba(16,185,129,0.12));
+      border-color: var(--purple-border);
+      width: 100%;
+      margin-bottom: 14px;
+      justify-content: space-between;
+    }
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 44vh;
+      overflow-y: auto;
+      padding: 6px 2px;
+      margin-bottom: 10px;
+    }
+    .chat-msg {
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: 13px;
+      line-height: 1.45;
+      max-width: 92%;
+      white-space: pre-line;
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--ster-bg);
+      border: 1px solid var(--ster-border);
+      color: var(--text);
+    }
+    .chat-msg.ai {
+      align-self: flex-start;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .quick-chip {
+      border: 1px solid var(--purple-border);
+      background: var(--purple-bg);
+      color: var(--purple);
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
     .year-total-box {
       background: linear-gradient(135deg, var(--purple-bg), var(--card-2));
       border: 1px solid var(--purple-border);
@@ -1217,7 +1273,7 @@
       </div>
 
       <!-- Gym & Nutrend ISO Whey Prozero Quick Action -->
-      <button class="action-card gym" id="openGymBtn">
+      <button class="action-card gym" id="openGymBtn" style="margin-bottom:10px;">
         <span style="display:flex; align-items:center; gap:10px;">
           <span class="action-emoji">🏋️</span>
           <span>
@@ -1226,6 +1282,18 @@
           </span>
         </span>
         <span class="macro-pill" id="gymBtnBadge" style="color:var(--ster); border-color:var(--ster-border);">+ Προσθήκη</span>
+      </button>
+
+      <!-- AI Day Coach Chat Button -->
+      <button class="action-card coach" id="openCoachBtn">
+        <span style="display:flex; align-items:center; gap:10px;">
+          <span class="action-emoji">💬</span>
+          <span>
+            <span class="action-title">Συζήτηση με AI (Πλάνο Ημέρας)</span>
+            <span class="action-sub">Προσαρμογή υπολοίπου ημέρας με βάση ώρα & whey</span>
+          </span>
+        </span>
+        <span class="macro-pill" style="color:var(--purple); border-color:var(--purple-border);">Άνοιγμα</span>
       </button>
 
       <!-- Meals Container -->
@@ -1309,6 +1377,15 @@
           </span>
         </button>
       </div>
+      <!-- Sync Shopping List with Meal Plan & Consumption -->
+      <button class="btn-secondary" id="syncShopPlanBtn" style="margin-bottom:10px; border-color:var(--purple-border); background:var(--purple-bg); color:var(--purple); font-weight:800;">
+        ✨ Προσαρμογή Λίστας βάσει Πλάνου & Κατανάλωσης (AI)
+      </button>
+      <div id="shopSyncLoading" class="hidden" style="text-align:center; padding:8px 0; font-size:12.5px;">
+        <span class="spinner"></span> Υπολογισμός υπολοίπου λίστας βάσει γευμάτων...
+      </div>
+      <div id="shopSyncBanner" class="hidden"></div>
+
       <div id="dealsLoading" class="hidden" style="text-align:center; padding:10px 0; font-size:13px;">
         <span class="spinner"></span> Έλεγχος προσφορών (Tesco Clubcard, Albert, Rohlík / Kupi.cz)...
       </div>
@@ -1879,6 +1956,40 @@
     </div>
   </div>
 
+  <!-- MODAL 11: AI DAY COACH CHAT -->
+  <div class="modal-backdrop" id="coachModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">💬 AI Coach — Πλάνο Ημέρας</div>
+        <button class="close-btn" onclick="closeModal('coachModal')">✕</button>
+      </div>
+
+      <div id="coachContextBox" class="info-box" style="font-size:12px; padding:9px 11px; margin-bottom:8px;"></div>
+
+      <div class="chip-row">
+        <button class="quick-chip" onclick="useCoachPreset('Είναι αργά και δεν φάγαμε απογευματινό, θέλουμε να πάμε κατευθείαν στο βραδινό. Προσάρμοσε το υπόλοιπο της ημέρας.')">⏰ Skip απογευματινό → Βραδινό</button>
+        <button class="quick-chip" onclick="useCoachPreset('Φάγαμε πιο βαριά νωρίτερα, ελάφρυνε το υπόλοιπο της ημέρας κρατώντας την πρωτεΐνη.')">🥗 Ελάφρυνση υπολοίπου</button>
+        <button class="quick-chip" onclick="useCoachPreset('Θα φάμε έξω το βράδυ, τι να διαλέξουμε για να μείνουμε εντός στόχου;')">🍽️ Φαγητό έξω</button>
+      </div>
+
+      <div id="coachChatBox" class="chat-box"></div>
+
+      <div id="coachLoading" class="hidden" style="text-align:center; padding:8px 0; font-size:12.5px;">
+        <span class="spinner"></span> Το AI υπολογίζει το πρόγραμμα από τώρα και μετά...
+      </div>
+
+      <div id="coachPendingBox" class="hidden" style="margin-bottom:10px;">
+        <div id="coachPendingPreview" class="info-box" style="border-color:var(--kyr-border); font-size:12.5px; margin-bottom:8px;"></div>
+        <button class="btn-primary" id="applyCoachChangesBtn">✅ Εφαρμογή Αλλαγών στο Πρόγραμμα</button>
+      </div>
+
+      <div style="display:flex; gap:6px; align-items:flex-end;">
+        <textarea class="note-input" id="coachInput" rows="2" placeholder="Γράψε τι έγινε σήμερα (π.χ. είναι αργά, παραλείπουμε απογευματινό, πήρα ήδη whey)..."></textarea>
+        <button class="icon-btn accent" id="sendCoachBtn" style="height:44px; padding:0 14px; flex-shrink:0;">➤</button>
+      </div>
+    </div>
+  </div>
+
 <script>
 // ================= DATA =================
 const DAYS = [
@@ -2235,7 +2346,8 @@ function defaultState() {
     shopPrices: {},    // { "m1": { rohlik: 480, tesco: 399, albert: 420, butcher: 440 } }
     weeklyDeals: null, // { updatedAt, summary, deals: { ... } }
     receipts: [],      // [ { id, date, store, storeName, total, note } ]
-    budget: { weekly: 3500, monthly: 14000 }
+    budget: { weekly: 3500, monthly: 14000 },
+    shopOverrides: null // { updatedAt, summary, qtyUpdates: { m1: "1,4 κιλά" }, skipIds: ["g6"] }
   };
 }
 
@@ -2810,8 +2922,8 @@ function evaluateScanVerdict() {
   const adjBtn = document.getElementById('addAndAdjustBtn');
   const addBtn = document.getElementById('addScanMealBtn');
   const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
-  const stats = calcDatePersonStats(selectedDate, scanPerson);
-  const remaining = stats.targetKcal - stats.eatenKcal;
+  const ctx = getPersonDayContext(selectedDate, scanPerson);
+  const remaining = ctx.remainingKcal;
   const afterEating = remaining - kcal;
   const unchecked = getUncheckedMealsForPerson(selectedDate, scanPerson);
   const now = new Date();
@@ -2893,8 +3005,9 @@ document.getElementById('addAndAdjustBtn').addEventListener('click', async () =>
   const unchecked = getUncheckedMealsForPerson(selectedDate, scanPerson);
   if (unchecked.length === 0) return;
 
-  const stats = calcDatePersonStats(selectedDate, scanPerson);
-  const newRemaining = Math.max(200, stats.targetKcal - stats.eatenKcal - kcal);
+  const ctx = getPersonDayContext(selectedDate, scanPerson);
+  const newRemainingKcal = Math.max(200, ctx.remainingKcal - kcal);
+  const newRemainingProt = Math.max(20, ctx.remainingProt - prot);
   const whoName = scanPerson === 'kyr' ? 'Κυριακή (θηλασμός)' : 'Στέργιος (υψηλή πρωτεΐνη)';
 
   const adjLoading = document.getElementById('scanAdjustLoading');
@@ -2904,8 +3017,14 @@ document.getElementById('addAndAdjustBtn').addEventListener('click', async () =>
 
   try {
     const mealsDesc = unchecked.map(m => `${m.key} (${m.title}): "${m[scanPerson].text}" (${m[scanPerson].kcal} kcal, ${m[scanPerson].prot}g P)`).join('\n');
+    const wheyRule = ctx.wheyScoops >= 1
+      ? `ΣΗΜΑΝΤΙΚΟ: Ο χρήστης έχει ήδη πάρει ${ctx.wheyScoops} scoop whey σήμερα (όριο ημέρας: max 1.5 scoop). ΜΗΝ προτείνεις ξανά scoop whey / σκόνη πρωτεΐνης σε κανένα γεύμα — βάλε ΜΟΝΟ κανονικό φαγητό. Μην αφαιρείς τις θερμίδες/πρωτεΐνη του whey από τον στόχο των γευμάτων.`
+      : 'ΣΗΜΑΝΤΙΚΟ: Μην προτείνεις πάνω από 1.5 scoop whey συνολικά την ημέρα.';
+    const extrasInfo = ctx.nonWheyExtrasSummary ? `Ήδη καταγεγραμμένα extras σήμερα: ${ctx.nonWheyExtrasSummary}.` : '';
     const prompt = `Ο χρήστης ${whoName} μόλις έφαγε επιπλέον: "${name}" (${kcal} kcal, ${prot}g πρωτεΐνη).
-Αναπροσάρμοσε τα υπόλοιπα μη-ολοκληρωμένα γεύματα της ημέρας ώστε το ΑΘΡΟΙΣΜΑ τους να είναι περίπου ${newRemaining} kcal (κρατώντας όσο πιο ψηλά γίνεται την πρωτεΐνη, μειώνοντας κυρίως υδατάνθρακες/λάδι):
+${extrasInfo}
+${wheyRule}
+Αναπροσάρμοσε τα υπόλοιπα μη-ολοκληρωμένα γεύματα της ημέρας ώστε το ΑΘΡΟΙΣΜΑ τους να είναι περίπου ${newRemainingKcal} kcal και ~${newRemainingProt}g πρωτεΐνη (μειώνοντας κυρίως υδατάνθρακες/λάδι):
 ${mealsDesc}
 Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown με κλειδιά τα meal keys (${unchecked.map(m=>m.key).join(', ')}):
 {"di":{"text":"Νέα ελαφρύτερη περιγραφή με γραμμάρια στα ελληνικά","kcal":380,"prot":45}}`;
@@ -2952,7 +3071,8 @@ ${mealsDesc}
     saveState();
     closeModal('scanModal');
     renderMealsTab();
-    showToast('✨ Προστέθηκε & αναπροσαρμόστηκε η μέρα!');
+    showToast('✨ Αναπροσαρμόστηκε η μέρα & η λίστα ψωνιών!');
+    syncShoppingListWithPlan(true);
   } catch (err) {
     errBox.textContent = '⚠️ ' + err.message;
     errBox.classList.remove('hidden');
@@ -3100,7 +3220,7 @@ function renderShopTab() {
     allCats.unshift({
       id: 'custom',
       title: '➕ Επιπλέον Προϊόντα',
-      items: state.customShop.map(c => ({ id: c.id, gr: c.gr, cz: c.gr, qty: '1×', custom: true }))
+      items: state.customShop.map(c => ({ id: c.id, gr: c.gr, cz: c.cz || c.gr, qty: c.qty || '1×', fromAi: !!c.fromAi, custom: true }))
     });
   }
 
@@ -3144,6 +3264,11 @@ function renderShopTab() {
   document.getElementById('mixSaveVal').textContent = saveDiff > 0 ? `Κέρδος ~${saveDiff} Kč` : '';
 
   renderDealsBanner();
+  renderShopSyncBanner();
+
+  const ov = state.shopOverrides || {};
+  const qtyUpd = ov.qtyUpdates || {};
+  const skipSet = new Set(Array.isArray(ov.skipIds) ? ov.skipIds : []);
 
   const html = allCats.map(cat => {
     const filtered = cat.items.filter(it => {
@@ -3174,14 +3299,20 @@ function renderShopTab() {
           </span>`;
         }
 
-        return `<div class="shop-item ${bought ? 'bought' : ''}" onclick="toggleShop('${it.id}')">
+        const aiQty = qtyUpd[it.id];
+        const isSkipped = skipSet.has(it.id);
+        const displayQty = isSkipped
+          ? '<span style="color:var(--text-muted); text-decoration:line-through;">' + it.qty + '</span> <strong style="color:var(--purple);">(Δεν χρειάζεται)</strong>'
+          : (aiQty ? `<strong style="color:var(--purple);">✨ ${aiQty}</strong>` : (it.qty || '1×'));
+
+        return `<div class="shop-item ${bought || isSkipped ? 'bought' : ''}" onclick="toggleShop('${it.id}')">
           <div class="shop-box">✓</div>
           <div style="flex:1; min-width:0;">
-            <span class="shop-gr">${it.gr}</span>
-            <span class="shop-cz">${it.cz} • ${it.qty}</span>
+            <span class="shop-gr">${it.gr}${it.fromAi ? ' <span style="font-size:10.5px; color:var(--purple); font-weight:800;">(AI)</span>' : ''}</span>
+            <span class="shop-cz">${it.cz} • ${displayQty}</span>
             <div class="shop-meta-row">
               ${priceBadge}
-              <button class="mini-act-btn" onclick="event.stopPropagation(); openPriceModal('${it.id}', '${it.gr.replace(/'/g, '')}', '${it.cz.replace(/'/g, '')}', '${it.qty.replace(/'/g, '')}')">✏️ Kč</button>
+              <button class="mini-act-btn" onclick="event.stopPropagation(); openPriceModal('${it.id}', '${it.gr.replace(/'/g, '')}', '${it.cz.replace(/'/g, '')}', '${(aiQty || it.qty || '1×').replace(/'/g, '')}')">✏️ Kč</button>
               <a class="mini-act-btn" href="${kupiUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">🔎 Kupi</a>
               ${it.custom ? `<button class="del-btn" style="padding:2px 6px; font-size:11px;" onclick="event.stopPropagation(); removeCustomShop('${it.id}')">✕</button>` : ''}
             </div>
@@ -3479,7 +3610,8 @@ async function pushToFirebase() {
       shopPrices: state.shopPrices || {},
       weeklyDeals: state.weeklyDeals || null,
       receipts: state.receipts || [],
-      budget: state.budget || { weekly: 3500, monthly: 14000 }
+      budget: state.budget || { weekly: 3500, monthly: 14000 },
+      shopOverrides: state.shopOverrides || null
     };
     await fetch(ep, {
       method: 'PUT',
@@ -3528,6 +3660,7 @@ async function pullFromFirebase(manual) {
       state.weeklyDeals = remote.weeklyDeals || null;
       state.receipts = Array.isArray(remote.receipts) ? remote.receipts : [];
       state.budget = (remote.budget && typeof remote.budget === 'object') ? remote.budget : { weekly: 3500, monthly: 14000 };
+      state.shopOverrides = remote.shopOverrides || null;
       migrateLegacyKeys(state);
       saveState(true);
       renderMealsTab();
@@ -3741,6 +3874,7 @@ document.getElementById('saveGymBtn').addEventListener('click', () => {
     id: 'w_' + Date.now(),
     person: 'ster',
     type: 'whey',
+    scoops: wheyScoops,
     label: `Nutrend ISO Whey (${wheyScoops} scoop, ${liqTxt})${gymChecked ? ' + Gym' : ''}`,
     kcal: totalKcal,
     prot: totalProt
@@ -4105,9 +4239,14 @@ document.getElementById('runSwapAiBtn').addEventListener('click', async () => {
   loading.classList.remove('hidden');
 
   try {
+    const sterCtx = getPersonDayContext(_swapDayId, 'ster');
+    const wheyNote = sterCtx.wheyScoops >= 1
+      ? `ΣΗΜΑΝΤΙΚΟ: Ο Στέργιος έχει ήδη πάρει ${sterCtx.wheyScoops} scoop whey σήμερα (όριο ημέρας: max 1.5 scoop). ΜΗΝ προτείνεις ξανά scoop whey / σκόνη πρωτεΐνης στον Στέργιο — χρησιμοποίησε ΜΟΝΟ κανονικό φαγητό. Μην αφαιρείς τις θερμίδες/πρωτεΐνη του whey από τον στόχο του γεύματος.`
+      : 'ΣΗΜΑΝΤΙΚΟ: Μην προτείνεις πάνω από 1.5 scoop whey συνολικά την ημέρα στον Στέργιο.';
     const prompt = `Είσαι διατροφολόγος. Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) για ένα ζευγάρι στην Πράγα:
 - Κυριακή (θηλασμός, ισορροπημένο μεσογειακό): στόχος περίπου ${rawM.kyr.kcal} kcal και ${rawM.kyr.prot}g πρωτεΐνη.
 - Στέργιος (υψηλή πρωτεΐνη, γυμναστήριο): στόχος περίπου ${rawM.ster.kcal} kcal και ${rawM.ster.prot}g πρωτεΐνη.
+${wheyNote}
 Αίτημα χρήστη: "${userReq}"
 Δώσε κοινή βάση φαγητού με προσαρμοσμένες ποσότητες σε γραμμάρια (μαγειρεμένο βάρος) για τον καθένα.
 Απάντησε ΜΟΝΟ με έγκυρο JSON χωρίς markdown:
@@ -4152,7 +4291,8 @@ document.getElementById('applySwapMealBtn').addEventListener('click', () => {
   saveState();
   closeModal('swapMealModal');
   renderMealsTab();
-  showToast('✨ Το γεύμα ενημερώθηκε!');
+  showToast('✨ Το γεύμα ενημερώθηκε! Ενημέρωση λίστας ψωνιών...');
+  syncShoppingListWithPlan(true);
 });
 
 document.getElementById('restoreOrigMealBtn').addEventListener('click', () => {
@@ -4160,7 +4300,8 @@ document.getElementById('restoreOrigMealBtn').addEventListener('click', () => {
   saveState();
   closeModal('swapMealModal');
   renderMealsTab();
-  showToast('↺ Επαναφορά στο αρχικό γεύμα');
+  showToast('↺ Επαναφορά! Ενημέρωση λίστας ψωνιών...');
+  syncShoppingListWithPlan(true);
 });
 
 // ================= BUDGET & RECEIPT AI SCANNER =================
@@ -4664,6 +4805,358 @@ function renderSpendingCharts() {
     `;
   }
 }
+
+// ================= AI DAY COACH & WHEY CONTEXT HELPER =================
+function parseScoopsFromText(txt) {
+  const m = String(txt || '').match(/(\d+(?:[.,]\d+)?)\s*scoop/i);
+  if (m) return parseFloat(m[1].replace(',', '.')) || 1;
+  return /whey/i.test(txt || '') ? 1 : 0;
+}
+
+function getPersonDayContext(dateStr, p) {
+  const dayObj = getDayTemplate(dateStr);
+  const stats = calcDatePersonStats(dateStr, p);
+  const checkedMeals = [];
+  const uncheckedMeals = [];
+  let mealWheyScoops = 0;
+  dayObj.meals.forEach(rawM => {
+    const m = getMealData(dateStr, rawM);
+    if (state.checked[`${dateStr}_${m.key}_${p}`]) {
+      checkedMeals.push(m);
+      mealWheyScoops += parseScoopsFromText(m[p].text);
+    } else {
+      uncheckedMeals.push(m);
+    }
+  });
+  const extras = (state.extras[dateStr] || []).filter(x => x.person === p);
+  const wheyItems = extras.filter(x => x.type === 'whey' || /whey|scoop|πρωτεΐν/i.test(x.label || ''));
+  const nonWheyExtras = extras.filter(x => !wheyItems.includes(x));
+
+  // Do NOT subtract whey scoop kcal/protein from remaining meal budget
+  let wheyKcal = 0, wheyProt = 0, extraWheyScoops = 0;
+  wheyItems.forEach(x => {
+    wheyKcal += Number(x.kcal) || 0;
+    wheyProt += Number(x.prot) || 0;
+    extraWheyScoops += (x.scoops != null ? Number(x.scoops) : parseScoopsFromText(x.label)) || 1;
+  });
+
+  const wheyScoops = +(mealWheyScoops + extraWheyScoops).toFixed(1);
+  const nonWheyExtrasSummary = nonWheyExtras.map(x => `${x.label} (${x.kcal >= 0 ? '+' : ''}${x.kcal} kcal, ${x.prot || 0}g P)`).join(', ');
+  return {
+    stats,
+    checkedMeals,
+    uncheckedMeals,
+    extras,
+    nonWheyExtrasSummary,
+    hasWhey: wheyScoops > 0,
+    wheyScoops,
+    wheyLabels: wheyItems.map(x => x.label),
+    remainingKcal: stats.targetKcal - (stats.eatenKcal - wheyKcal),
+    remainingProt: stats.targetProt - (stats.eatenProt - wheyProt)
+  };
+}
+
+let _coachHistory = [];
+let _coachPendingChanges = null;
+
+function renderCoachContext() {
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const k = getPersonDayContext(selectedDate, 'kyr');
+  const s = getPersonDayContext(selectedDate, 'ster');
+  const wheyTag = s.wheyScoops > 0 ? ` • 🏋️ ${s.wheyScoops} scoop whey (χωρίς αφαίρεση)` : '';
+  document.getElementById('coachContextBox').innerHTML =
+    `<strong>⏰ Ώρα: ${timeStr}</strong> (${formatGreekShortDate(selectedDate)})<br>` +
+    `• <span style="color:var(--kyr)">Κυριακή:</span> υπόλοιπο <strong>${k.remainingKcal} kcal</strong> / ${k.remainingProt}g P (απομένουν ${k.uncheckedMeals.length} γεύματα)<br>` +
+    `• <span style="color:var(--ster)">Στέργιος:</span> υπόλοιπο <strong>${s.remainingKcal} kcal</strong> / ${s.remainingProt}g P (απομένουν ${s.uncheckedMeals.length} γεύματα)${wheyTag}`;
+}
+
+function renderCoachChat() {
+  const box = document.getElementById('coachChatBox');
+  if (_coachHistory.length === 0) {
+    box.innerHTML = `<div class="chat-msg ai">Γεια σας! Πείτε μου τι ώρα είναι, τι παραλείψατε ή τι θέλετε να αλλάξετε από εδώ και πέρα, και θα αναπροσαρμόσω το υπόλοιπο της ημέρας (χωρίς να αφαιρώ θερμίδες/πρωτεΐνη από το scoop whey και με όριο max 1,5 scoop/ημέρα).</div>`;
+  } else {
+    box.innerHTML = _coachHistory.map(m =>
+      `<div class="chat-msg ${m.role === 'user' ? 'user' : 'ai'}">${m.text}</div>`
+    ).join('');
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function useCoachPreset(txt) {
+  document.getElementById('coachInput').value = txt;
+  sendCoachMessage();
+}
+
+document.getElementById('openCoachBtn').addEventListener('click', () => {
+  _coachHistory = [];
+  _coachPendingChanges = null;
+  document.getElementById('coachPendingBox').classList.add('hidden');
+  document.getElementById('coachLoading').classList.add('hidden');
+  document.getElementById('coachInput').value = '';
+  renderCoachContext();
+  renderCoachChat();
+  openModal('coachModal');
+});
+
+async function sendCoachMessage() {
+  const apiKey = localStorage.getItem(API_KEY_STORAGE);
+  if (!apiKey) return showToast('Βάλε πρώτα το Gemini API Key στο 📷 Σάρωση AI!');
+  const inp = document.getElementById('coachInput');
+  const userText = inp.value.trim();
+  if (!userText) return;
+
+  _coachHistory.push({ role: 'user', text: userText });
+  inp.value = '';
+  renderCoachChat();
+
+  const loading = document.getElementById('coachLoading');
+  const pendBox = document.getElementById('coachPendingBox');
+  pendBox.classList.add('hidden');
+  loading.classList.remove('hidden');
+
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const dayObj = getDayTemplate(selectedDate);
+  const kCtx = getPersonDayContext(selectedDate, 'kyr');
+  const sCtx = getPersonDayContext(selectedDate, 'ster');
+
+  const fmtMeals = (arr, p) => arr.length
+    ? arr.map(m => `${m.key} (${m.title}): "${m[p].text}" (${m[p].kcal} kcal, ${m[p].prot}g P)`).join(' | ')
+    : 'Κανένα';
+
+  const historyTxt = _coachHistory.slice(-6).map(h => `${h.role === 'user' ? 'Χρήστης' : 'AI'}: ${h.text}`).join('\n');
+
+  const prompt = `Είσαι προσωπικός διατροφολόγος για ένα ζευγάρι στην Πράγα (Κυριακή: θηλασμός, ισορροπημένο μεσογειακό / Στέργιος: υψηλή πρωτεΐνη, γυμναστήριο).
+ΤΡΕΧΟΥΣΑ ΩΡΑ: ${timeStr}, Ημέρα: ${dayObj.name} (${selectedDate}).
+
+ΚΑΤΑΣΤΑΣΗ ΚΥΡΙΑΚΗΣ:
+- Ήδη έφαγε: ${fmtMeals(kCtx.checkedMeals, 'kyr')}
+- Extras σήμερα: ${kCtx.nonWheyExtrasSummary || 'Κανένα'}
+- Υπόλοιπο στόχου ημέρας: ${kCtx.remainingKcal} kcal, ${kCtx.remainingProt}g πρωτεΐνη
+- Απομένουν μη-τσεκαρισμένα γεύματα: ${fmtMeals(kCtx.uncheckedMeals, 'kyr')}
+
+ΚΑΤΑΣΤΑΣΗ ΣΤΕΡΓΙΟΥ:
+- Ήδη έφαγε: ${fmtMeals(sCtx.checkedMeals, 'ster')}
+- Extras σήμερα (εκτός whey): ${sCtx.nonWheyExtrasSummary || 'Κανένα'}
+- Scoops whey που έχει ήδη πάρει σήμερα: ${sCtx.wheyScoops} scoop (ΜΕΓΙΣΤΟ ΟΡΙΟ ΗΜΕΡΑΣ: 1.5 scoop)
+- Υπόλοιπο στόχου γευμάτων ημέρας: ${sCtx.remainingKcal} kcal, ${sCtx.remainingProt}g πρωτεΐνη (οι θερμίδες/πρωτεΐνη του post-workout whey ΔΕΝ αφαιρούνται από αυτό το υπόλοιπο)
+- Απομένουν μη-τσεκαρισμένα γεύματα: ${fmtMeals(sCtx.uncheckedMeals, 'ster')}
+
+ΚΑΝΟΝΕΣ:
+1. Προσάρμοσε ΜΟΝΟ τα μη-τσεκαρισμένα γεύματα από αυτή την ώρα (${timeStr}) και μετά.
+2. Αν ο χρήστης θέλει να παραλείψει ένα γεύμα (π.χ. απογευματινό sn), βάλε "skip": true με kcal: 0, prot: 0 και text: "Παραλείφθηκε — μεταφέρθηκε στο βραδινό", και προσάρμοσε το βραδινό (di) ώστε να είναι χορταστικό αλλά όχι υπερβολικά βαρύ για την ώρα (${timeStr}).
+3. ΑΥΣΤΗΡΟ ΟΡΙΟ WHEY (1.5 scoop/ημέρα): ΑΝ ο Στέργιος έχει ήδη πάρει >= 1 scoop whey σήμερα (${sCtx.wheyScoops} scoop), ΜΗΝ προτείνεις ξανά scoop whey / σκόνη πρωτεΐνης σε κανένα γεύμα — χρησιμοποίησε ΜΟΝΟ κανονικό φαγητό! Επίσης ΜΗΝ αφαιρείς τις θερμίδες/πρωτεΐνη του whey από τον στόχο των γευμάτων του.
+4. Αν ο χρήστης κάνει απλή ερώτηση χωρίς ανάγκη αλλαγής στο πρόγραμμα, άφησε το "changes": {}.
+
+ΣΥΖΗΤΗΣΗ:
+${historyTxt}
+
+Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown:
+{"reply":"Σύντομη, φιλική απάντηση στα ελληνικά","changes":{"sn":{"skip":true,"kyr":{"text":"Παραλείφθηκε (αργά)","kcal":0,"prot":0},"ster":{"text":"Παραλείφθηκε (αργά)","kcal":0,"prot":0}},"di":{"kyr":{"text":"...","kcal":520,"prot":45},"ster":{"text":"...","kcal":780,"prot":70}}}}`;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'Σφάλμα Gemini API');
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Δεν μπόρεσα να διαβάσω την απάντηση.');
+    const parsed = JSON.parse(jsonMatch[0]);
+
+    _coachHistory.push({ role: 'ai', text: String(parsed.reply || 'Έτοιμη η πρόταση!') });
+    renderCoachChat();
+
+    const ch = parsed.changes && typeof parsed.changes === 'object' ? parsed.changes : {};
+    const validKeys = Object.keys(ch).filter(k => ['bf','lu','sn','di'].includes(k) && ch[k] && ch[k].kyr && ch[k].ster);
+    if (validKeys.length > 0) {
+      _coachPendingChanges = {};
+      const lines = validKeys.map(k => {
+        const rawM = dayObj.meals.find(m => m.key === k);
+        const item = ch[k];
+        _coachPendingChanges[k] = {
+          skip: !!item.skip,
+          kyr: { text: String(item.kyr.text || ''), kcal: Math.round(Number(item.kyr.kcal) || 0), prot: Math.round(Number(item.kyr.prot) || 0) },
+          ster: { text: String(item.ster.text || ''), kcal: Math.round(Number(item.ster.kcal) || 0), prot: Math.round(Number(item.ster.prot) || 0) }
+        };
+        const title = rawM ? rawM.title : k;
+        if (item.skip) return `• <strong>${title}:</strong> Παράλειψη (0 kcal)`;
+        return `• <strong>${title}:</strong><br>  <span style="color:var(--kyr)">Κυρ:</span> ${_coachPendingChanges[k].kyr.text} (${_coachPendingChanges[k].kyr.kcal} kcal, ${_coachPendingChanges[k].kyr.prot}g P)<br>  <span style="color:var(--ster)">Στε:</span> ${_coachPendingChanges[k].ster.text} (${_coachPendingChanges[k].ster.kcal} kcal, ${_coachPendingChanges[k].ster.prot}g P)`;
+      });
+      document.getElementById('coachPendingPreview').innerHTML = `<strong>Προτεινόμενες αλλαγές:</strong><br>${lines.join('<br>')}`;
+      pendBox.classList.remove('hidden');
+    }
+  } catch (err) {
+    _coachHistory.push({ role: 'ai', text: '⚠️ ' + err.message });
+    renderCoachChat();
+  } finally {
+    loading.classList.add('hidden');
+  }
+}
+
+document.getElementById('sendCoachBtn').addEventListener('click', sendCoachMessage);
+
+document.getElementById('applyCoachChangesBtn').addEventListener('click', () => {
+  if (!_coachPendingChanges) return;
+  if (!state.overrides) state.overrides = {};
+  Object.entries(_coachPendingChanges).forEach(([mealKey, val]) => {
+    state.overrides[`${selectedDate}_${mealKey}`] = { kyr: val.kyr, ster: val.ster };
+    if (val.skip) {
+      state.checked[`${selectedDate}_${mealKey}_kyr`] = true;
+      state.checked[`${selectedDate}_${mealKey}_ster`] = true;
+    }
+  });
+  _coachPendingChanges = null;
+  document.getElementById('coachPendingBox').classList.add('hidden');
+  saveState();
+  renderMealsTab();
+  renderCoachContext();
+  showToast('✨ Το πρόγραμμα ενημερώθηκε! Προσαρμογή λίστας ψωνιών...');
+  syncShoppingListWithPlan(true);
+});
+
+// ================= AUTO-SYNC SHOPPING LIST WITH MEAL PLAN & CONSUMPTION =================
+function renderShopSyncBanner() {
+  const box = document.getElementById('shopSyncBanner');
+  if (!box) return;
+  const ov = state.shopOverrides;
+  if (!ov || !ov.summary) {
+    box.className = 'hidden';
+    return;
+  }
+  const dt = ov.updatedAt ? new Date(ov.updatedAt).toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }) : '';
+  box.className = 'info-box';
+  box.style.borderColor = 'var(--purple-border)';
+  box.style.background = 'var(--purple-bg)';
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+      <strong style="color:var(--purple);">✨ Λίστα προσαρμοσμένη στο πλάνο (${dt})</strong>
+      <button class="mini-act-btn" onclick="clearShopOverrides()">↺ Αρχική</button>
+    </div>
+    <div style="font-size:12.5px; color:var(--text-soft);">${ov.summary}</div>
+  `;
+}
+
+function clearShopOverrides() {
+  state.shopOverrides = null;
+  state.customShop = (state.customShop || []).filter(c => !c.fromAi);
+  saveState();
+  renderShopTab();
+  showToast('↺ Επαναφορά αρχικών ποσοτήτων λίστας');
+}
+
+async function syncShoppingListWithPlan(silent) {
+  const apiKey = localStorage.getItem(API_KEY_STORAGE);
+  if (!apiKey) {
+    if (!silent) showToast('Βάλε πρώτα το Gemini API Key στο 📷 Σάρωση AI!');
+    return;
+  }
+
+  const loading = document.getElementById('shopSyncLoading');
+  if (!silent && loading) loading.classList.remove('hidden');
+
+  const week = getWeekDates(selectedDate);
+  const consumedLines = [];
+  const remainingLines = [];
+
+  week.forEach(w => {
+    const dayObj = getDayTemplate(w.dateStr);
+    dayObj.meals.forEach(rawM => {
+      const m = getMealData(w.dateStr, rawM);
+      ['kyr', 'ster'].forEach(p => {
+        const isDone = !!state.checked[`${w.dateStr}_${m.key}_${p}`];
+        const who = p === 'kyr' ? 'Κυρ' : 'Στε';
+        const line = `${dayObj.short} ${m.title} (${who}): ${m[p].text}`;
+        if (isDone) consumedLines.push(line);
+        else if (m[p].kcal > 0) remainingLines.push(line);
+      });
+    });
+  });
+
+  const catalog = [];
+  SHOP_CATEGORIES.forEach(c => c.items.forEach(it => catalog.push(`${it.id}: ${it.gr} (${it.cz}) [αρχική: ${it.qty}]`)));
+
+  const prompt = `Είσαι βοηθός αγορών σούπερ μάρκετ (Πράγα). Προσάρμοσε την εβδομαδιαία λίστα αγορών βάσει ΜΟΝΟ των γευμάτων που ΑΠΟΜΕΝΟΥΝ να φαγωθούν αυτή την εβδομάδα (όσα έχουν ήδη καταναλωθεί ΔΕΝ χρειάζεται να αγοραστούν ξανά).
+
+ΓΕΥΜΑΤΑ ΠΟΥ ΚΑΤΑΝΑΛΩΘΗΚΑΝ ΗΔΗ (${consumedLines.length}):
+${consumedLines.slice(0, 35).join('\n') || 'Κανένα ακόμα'}
+
+ΓΕΥΜΑΤΑ ΠΟΥ ΑΠΟΜΕΝΟΥΝ (${remainingLines.length}):
+${remainingLines.join('\n') || 'Κανένα'}
+
+ΥΠΑΡΧΟΥΣΑ ΛΙΣΤΑ ΑΓΟΡΩΝ:
+${catalog.join('\n')}
+
+ΟΔΗΓΙΕΣ:
+1. Για προϊόντα της λίστας που χρειάζονται ΜΙΚΡΟΤΕΡΗ ή ΜΕΓΑΛΥΤΕΡΗ ποσότητα για τα υπόλοιπα γεύματα, βάλε το itemId και τη νέα ποσότητα στο "qtyUpdates" (ωμό βάρος, σύντομα στα ελληνικά).
+2. Για προϊόντα που ΔΕΝ χρειάζονται καθόλου πλέον αυτή την εβδομάδα (π.χ. φαγώθηκαν ήδη ή άλλαξε το μενού), βάλε το itemId τους στο "skipIds".
+3. Αν κάποια αλλαγή στο μενού έφερε ΝΕΟ υλικό που δεν υπάρχει στη λίστα, πρόσθεσέ το στο "addItems" με ελληνικό & τσέχικο όνομα και ποσότητα.
+4. Γράψε ένα σύντομο "summary" (1-2 προτάσεις στα ελληνικά).
+
+Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown:
+{"summary":"...","qtyUpdates":{"m1":"1,2 κιλά"},"skipIds":["g6"],"addItems":[{"gr":"Σολομός καπνιστός","cz":"uzený losos","qty":"200 γρ."}]}`;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'Σφάλμα Gemini API');
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Δεν μπόρεσα να διαβάσω την ενημέρωση λίστας.');
+    const parsed = JSON.parse(jsonMatch[0]);
+
+    const cleanQty = {};
+    if (parsed.qtyUpdates && typeof parsed.qtyUpdates === 'object') {
+      Object.entries(parsed.qtyUpdates).forEach(([k, v]) => {
+        if (v && String(v).trim()) cleanQty[k] = String(v).trim().slice(0, 40);
+      });
+    }
+    const cleanSkip = Array.isArray(parsed.skipIds) ? parsed.skipIds.filter(x => typeof x === 'string') : [];
+
+    // Replace previous AI-added custom items with fresh ones
+    state.customShop = (state.customShop || []).filter(c => !c.fromAi);
+    if (Array.isArray(parsed.addItems)) {
+      parsed.addItems.forEach((it, idx) => {
+        if (it && it.gr) {
+          state.customShop.push({
+            id: 'ai_shop_' + Date.now() + '_' + idx,
+            gr: String(it.gr).trim(),
+            cz: String(it.cz || it.gr).trim(),
+            qty: String(it.qty || '1×').trim(),
+            fromAi: true
+          });
+        }
+      });
+    }
+
+    state.shopOverrides = {
+      updatedAt: Date.now(),
+      summary: String(parsed.summary || 'Η λίστα προσαρμόστηκε στα υπόλοιπα γεύματα.'),
+      qtyUpdates: cleanQty,
+      skipIds: cleanSkip
+    };
+
+    saveState();
+    if (!document.getElementById('tab-shop').classList.contains('hidden')) renderShopTab();
+    showToast('🛒 Η λίστα σούπερ μάρκετ ενημερώθηκε!');
+  } catch (err) {
+    if (!silent) showToast('⚠️ ' + err.message);
+  } finally {
+    if (loading) loading.classList.add('hidden');
+  }
+}
+
+document.getElementById('syncShopPlanBtn').addEventListener('click', () => syncShoppingListWithPlan(false));
 
 // Init
 checkUrlAutoSync();
