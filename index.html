@@ -419,6 +419,82 @@
     .verdict-box.ok { background: var(--kyr-bg); border-color: var(--kyr-border); color: var(--kyr); }
     .verdict-box.warn { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
     .verdict-box.stop { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .store-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 7px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .store-card.active {
+      border-color: var(--kyr);
+      background: var(--kyr-bg);
+      transform: translateY(-1px);
+    }
+    .store-card .st-name { font-size: 11.5px; font-weight: 800; display: block; }
+    .store-card .st-price { font-size: 14px; font-weight: 800; margin-top: 2px; display: block; }
+    .store-card .st-tag { font-size: 10px; color: var(--text-muted); display: block; margin-top: 1px; }
+    .store-card.rohlik .st-name { color: #22c55e; }
+    .store-card.tesco .st-name { color: #38bdf8; }
+    .store-card.albert .st-name { color: #fb923c; }
+    .mix-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--kyr-bg), var(--card));
+      border: 1px solid var(--kyr-border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .mix-bar.active { box-shadow: 0 0 0 1px var(--kyr); }
+    .price-chip {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .price-chip.rohlik { color: #22c55e; border-color: rgba(34,197,94,0.35); background: rgba(34,197,94,0.12); }
+    .price-chip.tesco { color: #38bdf8; border-color: rgba(56,189,248,0.35); background: rgba(56,189,248,0.12); }
+    .price-chip.albert { color: #fb923c; border-color: rgba(251,146,60,0.35); background: rgba(251,146,60,0.12); }
+    .price-chip.deal { color: #fbbf24; border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.15); }
+    .mini-act-btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .shop-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
     .action-emoji { font-size: 24px; flex-shrink: 0; }
     .action-title { font-size: 13px; font-weight: 800; display: block; }
     .action-sub { font-size: 11px; color: var(--text-muted); display: block; }
@@ -1014,8 +1090,30 @@
     <!-- TAB 2: SHOPPING -->
     <section id="tab-shop" class="hidden">
       <div class="day-banner">
-        <div class="day-name">🛒 Λίστα Rohlík.cz</div>
+        <div class="day-name">🛒 Rohlík • Tesco • Albert</div>
         <span class="cook-badge" id="shopCountBadge">0 / 0</span>
+      </div>
+
+      <!-- Weekly Deals AI + Web Search -->
+      <button class="btn-primary purple" id="checkDealsBtn" style="margin-bottom:10px; display:flex; align-items:center; justify-content:center; gap:6px;">
+        <span>🔍 Προσφορές Εβδομάδας Πράγας (AI + Web)</span>
+      </button>
+      <div id="dealsLoading" class="hidden" style="text-align:center; padding:10px 0; font-size:13px;">
+        <span class="spinner"></span> Έλεγχος προσφορών (Tesco Clubcard, Albert, Rohlík / Kupi.cz)...
+      </div>
+      <div id="dealsBanner" class="hidden"></div>
+
+      <!-- Store Totals & Switcher -->
+      <div class="store-grid" id="storeGrid"></div>
+      <div class="mix-bar active" id="mixBar" onclick="setShopStore('mix')">
+        <div>
+          <strong style="color:var(--kyr);">💡 Έξυπνο Καλάθι (Φτηνότερο ανά προϊόν)</strong>
+          <div class="small-muted" id="mixSub">Πάτα εδώ για σύγκριση ή διάλεξε σούπερ μάρκετ επάνω</div>
+        </div>
+        <div style="text-align:right; white-space:nowrap;">
+          <strong id="mixTotalVal" style="font-size:15px; color:var(--kyr);">~0 Kč</strong>
+          <div id="mixSaveVal" class="small-muted" style="color:var(--amber); font-weight:700;"></div>
+        </div>
       </div>
 
       <div class="search-row">
@@ -1411,6 +1509,37 @@
     </div>
   </div>
 
+  <!-- MODAL 7: EDIT SHOPPING ITEM PRICES -->
+  <div class="modal-backdrop" id="priceModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="priceModalTitle">✏️ Τιμές (Kč)</div>
+        <button class="close-btn" onclick="closeModal('priceModal')">✕</button>
+      </div>
+      <div class="small-muted" id="priceModalSub" style="margin-bottom:10px;"></div>
+
+      <div class="grid-2" style="grid-template-columns:repeat(3,1fr);">
+        <div>
+          <label class="field-label" style="color:#22c55e;">Rohlík (Kč)</label>
+          <input type="number" step="1" class="text-input" id="prRohlik" placeholder="Kč" />
+        </div>
+        <div>
+          <label class="field-label" style="color:#38bdf8;">Tesco (Kč)</label>
+          <input type="number" step="1" class="text-input" id="prTesco" placeholder="Kč" />
+        </div>
+        <div>
+          <label class="field-label" style="color:#fb923c;">Albert (Kč)</label>
+          <input type="number" step="1" class="text-input" id="prAlbert" placeholder="Kč" />
+        </div>
+      </div>
+
+      <a id="priceKupiLink" href="#" target="_blank" rel="noopener" class="btn-secondary" style="display:block; text-align:center; text-decoration:none; margin:12px 0 8px;">
+        🔎 Έλεγχος τωρινών φυλλαδίων στο Kupi.cz
+      </a>
+      <button class="btn-primary" id="savePriceBtn">✅ Αποθήκευση Τιμών</button>
+    </div>
+  </div>
+
 <script>
 // ================= DATA =================
 const DAYS = [
@@ -1608,6 +1737,65 @@ const SHOP_CATEGORIES = [
   }
 ];
 
+
+const BASELINE_PRICES = {
+  // Meat & Fish (weekly qty)
+  m1: { rohlik: 480, tesco: 415, albert: 425 }, // 2.3kg kuřecí prsa
+  m2: { rohlik: 195, tesco: 165, albert: 175 }, // 700g hovězí mleté <10%
+  m3: { rohlik: 285, tesco: 235, albert: 245 }, // 900g vepřová panenka / hovězí
+  m4: { rohlik: 245, tesco: 210, albert: 215 }, // 350g losos filet
+  m5: { rohlik: 165, tesco: 135, albert: 145 }, // 2-3 tuňák
+  m6: { rohlik: 75,  tesco: 59,  albert: 65  }, // 150-200g krůtí šunka >90%
+  // Dairy & Eggs
+  d1: { rohlik: 195, tesco: 155, albert: 165 }, // 30 vejce
+  d2: { rohlik: 295, tesco: 245, albert: 255 }, // 2.6kg řecký jogurt 2%
+  d3: { rohlik: 29,  tesco: 24,  albert: 25  }, // 1L mléko 1.5%
+  d4: { rohlik: 165, tesco: 135, albert: 145 }, // 5x cottage
+  d5: { rohlik: 52,  tesco: 42,  albert: 44  }, // 2x 250g tvaroh
+  d6: { rohlik: 79,  tesco: 65,  albert: 69  }, // 200-250g feta
+  d7: { rohlik: 59,  tesco: 48,  albert: 52  }, // 150-200g Eidam 30%
+  // Produce
+  p1: { rohlik: 55,  tesco: 42,  albert: 45  }, // 7-8 banány
+  p2: { rohlik: 65,  tesco: 49,  albert: 52  }, // 6-7 jablka
+  p3: { rohlik: 55,  tesco: 42,  albert: 45  }, // 4-5 pomeranče
+  p4: { rohlik: 115, tesco: 95,  albert: 99  }, // 300g lesní ovoce
+  p5: { rohlik: 79,  tesco: 64,  albert: 68  }, // 2 avokádo
+  p6: { rohlik: 32,  tesco: 25,  albert: 26  }, // 3-4 citrony
+  p7: { rohlik: 145, tesco: 115, albert: 120 }, // 700g saláty
+  p8: { rohlik: 69,  tesco: 55,  albert: 58  }, // 750g rajčata
+  p9: { rohlik: 89,  tesco: 69,  albert: 74  }, // 2x250g cherry
+  p10:{ rohlik: 68,  tesco: 52,  albert: 55  }, // 3-4 okurka
+  p11:{ rohlik: 89,  tesco: 69,  albert: 75  }, // 4 papriky
+  p12:{ rohlik: 55,  tesco: 42,  albert: 45  }, // 2-3 cuketa
+  p13:{ rohlik: 79,  tesco: 62,  albert: 65  }, // 2 brokolice
+  p14:{ rohlik: 24,  tesco: 18,  albert: 19  }, // 500g mrkev
+  p15:{ rohlik: 49,  tesco: 36,  albert: 39  }, // 1.5kg brambory
+  p16:{ rohlik: 59,  tesco: 45,  albert: 49  }, // 650g batáty
+  p17:{ rohlik: 25,  tesco: 19,  albert: 20  }, // 500g cibule
+  p18:{ rohlik: 22,  tesco: 16,  albert: 18  }, // 1 česnek
+  // Grains & Legumes
+  g1: { rohlik: 29,  tesco: 23,  albert: 25  }, // 500g ovesné vločky
+  g2: { rohlik: 109, tesco: 85,  albert: 89  }, // 2x500g celozrnný chléb
+  g3: { rohlik: 65,  tesco: 52,  albert: 55  }, // celozrnná tortilla
+  g4: { rohlik: 35,  tesco: 27,  albert: 29  }, // rýžové chlebíčky
+  g5: { rohlik: 45,  tesco: 36,  albert: 39  }, // knäckebrot
+  g6: { rohlik: 42,  tesco: 33,  albert: 35  }, // 500g čočka
+  g7: { rohlik: 65,  tesco: 52,  albert: 55  }, // 2x cizrna
+  g8: { rohlik: 32,  tesco: 25,  albert: 27  }, // červené fazole
+  g9: { rohlik: 69,  tesco: 55,  albert: 59  }, // 500g rýže basmati
+  // Nuts & Basics
+  n1: { rohlik: 65,  tesco: 52,  albert: 55  }, // 100g vlašské ořechy
+  n2: { rohlik: 59,  tesco: 46,  albert: 49  }, // 100g mandle
+  n3: { rohlik: 75,  tesco: 59,  albert: 64  }, // semínka
+  n4: { rohlik: 59,  tesco: 45,  albert: 49  }, // 1-2x krájená rajčata
+  n5: { rohlik: 0,   tesco: 0,   albert: 0   }  // έλεγχος στοκ
+};
+const STORE_META = {
+  rohlik: { name: 'Rohlík', full: 'Rohlík.cz', color: '#22c55e' },
+  tesco:  { name: 'Tesco',  full: 'Tesco (Clubcard)', color: '#38bdf8' },
+  albert: { name: 'Albert', full: 'Albert', color: '#fb923c' }
+};
+
 const PIVO_SWAPS = [
   { id: 's1', label: 'Χωρίς τορτίγια ολικής στο βραδινό', kcal: 170 },
   { id: 's2', label: 'Μισό ρύζι / πατάτες στο μεσημεριανό', kcal: 130 },
@@ -1640,7 +1828,9 @@ function defaultState() {
     customShop: [],    // [ { id, gr } ]
     gym: {},           // { "mon": true }
     scale: { ster: [], kyr: [] }, // [ { id, date, weight, fat, muscle, water, visceral, bmi } ]
-    overrides: {}      // { "mon_lu": { kyr: {text,kcal,prot}, ster: {text,kcal,prot} } }
+    overrides: {},     // { "mon_lu": { kyr: {text,kcal,prot}, ster: {text,kcal,prot} } }
+    shopPrices: {},    // { "m1": { rohlik: 480, tesco: 399, albert: 420 } }
+    weeklyDeals: null  // { updatedAt, summary, deals: { "m1": { store: "tesco", price: 379, note: "Clubcard" } } }
   };
 }
 
@@ -1655,6 +1845,7 @@ function loadState() {
     if (!Array.isArray(merged.scale.kyr)) merged.scale.kyr = [];
     if (!merged.gym) merged.gym = {};
     if (!merged.overrides) merged.overrides = {};
+    if (!merged.shopPrices) merged.shopPrices = {};
     return merged;
   } catch (e) {
     return defaultState();
@@ -2364,7 +2555,67 @@ setInterval(() => {
   if (document.visibilityState === 'visible') renderTimeBanner();
 }, 60000);
 
-// ================= SHOPPING =================
+// ================= SHOPPING (ROHLÍK • TESCO • ALBERT) =================
+let shopStoreView = 'mix'; // 'mix' | 'rohlik' | 'tesco' | 'albert'
+let _editPriceItemId = null;
+
+function getItemPrices(itemId) {
+  const base = BASELINE_PRICES[itemId] || { rohlik: 0, tesco: 0, albert: 0 };
+  const custom = (state.shopPrices && state.shopPrices[itemId]) || {};
+  const deal = (state.weeklyDeals && state.weeklyDeals.deals && state.weeklyDeals.deals[itemId]) || null;
+  const p = {
+    rohlik: custom.rohlik != null ? Number(custom.rohlik) : base.rohlik,
+    tesco:  custom.tesco  != null ? Number(custom.tesco)  : base.tesco,
+    albert: custom.albert != null ? Number(custom.albert) : base.albert
+  };
+  if (deal && deal.store && deal.price > 0 && custom[deal.store] == null) {
+    p[deal.store] = Number(deal.price);
+  }
+  return { prices: p, deal, isCustom: Object.keys(custom).length > 0 };
+}
+
+function getCheapestStore(prices) {
+  const entries = Object.entries(prices).filter(([, v]) => v > 0);
+  if (entries.length === 0) return { store: null, price: 0 };
+  entries.sort((a, b) => a[1] - b[1]);
+  return { store: entries[0][0], price: entries[0][1] };
+}
+
+function setShopStore(st) {
+  shopStoreView = st;
+  renderShopTab();
+}
+
+function renderDealsBanner() {
+  const box = document.getElementById('dealsBanner');
+  if (!box) return;
+  const wd = state.weeklyDeals;
+  if (!wd || !wd.summary) {
+    box.className = 'hidden';
+    return;
+  }
+  const dt = wd.updatedAt ? new Date(wd.updatedAt).toLocaleDateString('el-GR', { day: 'numeric', month: 'short' }) : '';
+  const dealCount = wd.deals ? Object.keys(wd.deals).length : 0;
+  box.className = 'info-box';
+  box.style.borderColor = 'var(--amber-border)';
+  box.style.background = 'var(--amber-bg)';
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <strong style="color:var(--amber);">🔥 Προσφορές Εβδομάδας (${dt})</strong>
+      <button class="del-btn" style="padding:2px 7px; font-size:11px;" onclick="clearWeeklyDeals()">✕</button>
+    </div>
+    <div style="font-size:12.5px; color:var(--text-soft); white-space:pre-line;">${wd.summary}</div>
+    ${dealCount ? `<div class="small-muted" style="margin-top:6px; color:var(--amber);">✨ Ενημερώθηκαν αυτόματα οι τιμές σε ${dealCount} προϊόντα της λίστας!</div>` : ''}
+  `;
+}
+
+function clearWeeklyDeals() {
+  state.weeklyDeals = null;
+  saveState();
+  renderShopTab();
+  showToast('Καθαρίστηκαν οι προσφορές');
+}
+
 function renderShopTab() {
   const q = document.getElementById('shopSearch').value.trim().toLowerCase();
   const allCats = [...SHOP_CATEGORIES];
@@ -2372,16 +2623,44 @@ function renderShopTab() {
     allCats.unshift({
       id: 'custom',
       title: '➕ Επιπλέον Προϊόντα',
-      items: state.customShop.map(c => ({ id: c.id, gr: c.gr, cz: 'Προσθήκη χρήστη', qty: '1×', custom: true }))
+      items: state.customShop.map(c => ({ id: c.id, gr: c.gr, cz: c.gr, qty: '1×', custom: true }))
     });
   }
 
   let totalItems = 0, boughtItems = 0;
+  let totals = { rohlik: 0, tesco: 0, albert: 0, mix: 0 };
+
   allCats.forEach(c => c.items.forEach(it => {
     totalItems++;
     if (state.shopChecked[it.id]) boughtItems++;
+    const { prices } = getItemPrices(it.id);
+    totals.rohlik += prices.rohlik || 0;
+    totals.tesco  += prices.tesco  || 0;
+    totals.albert += prices.albert || 0;
+    const best = getCheapestStore(prices);
+    totals.mix += best.price || 0;
   }));
+
   document.getElementById('shopCountBadge').textContent = `${boughtItems} / ${totalItems}`;
+
+  // Store summary cards
+  const bestSingle = Math.min(totals.rohlik, totals.tesco, totals.albert);
+  const maxSingle = Math.max(totals.rohlik, totals.tesco, totals.albert);
+  document.getElementById('storeGrid').innerHTML = ['rohlik', 'tesco', 'albert'].map(st => {
+    const isBest = totals[st] === bestSingle && totals[st] > 0;
+    return `<button class="store-card ${st} ${shopStoreView === st ? 'active' : ''}" onclick="setShopStore('${st}')">
+      <span class="st-name">${STORE_META[st].name}</span>
+      <span class="st-price">~${totals[st].toLocaleString('el-GR')} Kč</span>
+      <span class="st-tag">${isBest ? '🏆 Φτηνότερο' : (st === 'tesco' ? 'με Clubcard' : (st === 'rohlik' ? 'Delivery' : 'Κατάστημα'))}</span>
+    </button>`;
+  }).join('');
+
+  document.getElementById('mixBar').classList.toggle('active', shopStoreView === 'mix');
+  document.getElementById('mixTotalVal').textContent = `~${totals.mix.toLocaleString('el-GR')} Kč`;
+  const saveDiff = Math.max(0, maxSingle - totals.mix);
+  document.getElementById('mixSaveVal').textContent = saveDiff > 0 ? `Κέρδος ~${saveDiff} Kč` : '';
+
+  renderDealsBanner();
 
   const html = allCats.map(cat => {
     const filtered = cat.items.filter(it => {
@@ -2396,14 +2675,33 @@ function renderShopTab() {
       <div class="cat-title"><span>${cat.title}</span><span class="small-muted">${filtered.length}</span></div>
       ${filtered.map(it => {
         const bought = !!state.shopChecked[it.id];
+        const { prices, deal } = getItemPrices(it.id);
+        const best = getCheapestStore(prices);
+        const showStore = shopStoreView === 'mix' ? best.store : shopStoreView;
+        const showPrice = showStore ? (prices[showStore] || 0) : 0;
+        const isDeal = deal && deal.store === showStore;
+        const kupiQ = encodeURIComponent(it.cz.split('/')[0].split('(')[0].trim());
+        const kupiUrl = `https://www.kupi.cz/hledej?f=${kupiQ}`;
+
+        let priceBadge = '';
+        if (showPrice > 0 && showStore) {
+          priceBadge = `<span class="price-chip ${isDeal ? 'deal' : showStore}">
+            ${isDeal ? '🔥 ' : ''}${STORE_META[showStore].name}: ${isDeal ? '' : '~'}${showPrice} Kč${isDeal && deal.note ? ' (' + deal.note + ')' : ''}
+          </span>`;
+        }
+
         return `<div class="shop-item ${bought ? 'bought' : ''}" onclick="toggleShop('${it.id}')">
           <div class="shop-box">✓</div>
           <div style="flex:1; min-width:0;">
             <span class="shop-gr">${it.gr}</span>
-            <span class="shop-cz">${it.cz}</span>
+            <span class="shop-cz">${it.cz} • ${it.qty}</span>
+            <div class="shop-meta-row">
+              ${priceBadge}
+              <button class="mini-act-btn" onclick="event.stopPropagation(); openPriceModal('${it.id}', '${it.gr.replace(/'/g, '')}', '${it.cz.replace(/'/g, '')}', '${it.qty.replace(/'/g, '')}')">✏️ Kč</button>
+              <a class="mini-act-btn" href="${kupiUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">🔎 Kupi</a>
+              ${it.custom ? `<button class="del-btn" style="padding:2px 6px; font-size:11px;" onclick="event.stopPropagation(); removeCustomShop('${it.id}')">✕</button>` : ''}
+            </div>
           </div>
-          <span class="shop-qty">${it.qty}</span>
-          ${it.custom ? `<button class="del-btn" onclick="event.stopPropagation(); removeCustomShop('${it.id}')">✕</button>` : ''}
         </div>`;
       }).join('')}
     </div>`;
@@ -2411,6 +2709,117 @@ function renderShopTab() {
 
   document.getElementById('shopList').innerHTML = html || '<div class="info-box" style="text-align:center;">Δεν βρέθηκαν προϊόντα.</div>';
 }
+
+function openPriceModal(id, gr, cz, qty) {
+  _editPriceItemId = id;
+  const { prices } = getItemPrices(id);
+  document.getElementById('priceModalTitle').textContent = `✏️ ${gr}`;
+  document.getElementById('priceModalSub').textContent = `${cz} • Ποσότητα εβδομάδας: ${qty}`;
+  document.getElementById('prRohlik').value = prices.rohlik || '';
+  document.getElementById('prTesco').value = prices.tesco || '';
+  document.getElementById('prAlbert').value = prices.albert || '';
+  const kupiQ = encodeURIComponent(cz.split('/')[0].split('(')[0].trim());
+  document.getElementById('priceKupiLink').href = `https://www.kupi.cz/hledej?f=${kupiQ}`;
+  openModal('priceModal');
+}
+
+document.getElementById('savePriceBtn').addEventListener('click', () => {
+  if (!_editPriceItemId) return;
+  if (!state.shopPrices) state.shopPrices = {};
+  const r = parseInt(document.getElementById('prRohlik').value, 10);
+  const t = parseInt(document.getElementById('prTesco').value, 10);
+  const a = parseInt(document.getElementById('prAlbert').value, 10);
+  const obj = {};
+  if (!isNaN(r) && r >= 0) obj.rohlik = r;
+  if (!isNaN(t) && t >= 0) obj.tesco = t;
+  if (!isNaN(a) && a >= 0) obj.albert = a;
+  state.shopPrices[_editPriceItemId] = obj;
+  saveState();
+  closeModal('priceModal');
+  renderShopTab();
+  showToast('Οι τιμές ενημερώθηκαν! ✅');
+});
+
+document.getElementById('checkDealsBtn').addEventListener('click', async () => {
+  const apiKey = localStorage.getItem(API_KEY_STORAGE);
+  if (!apiKey) return showToast('Βάλε πρώτα το Gemini API Key στο 📷 Σάρωση AI!');
+
+  const loading = document.getElementById('dealsLoading');
+  loading.classList.remove('hidden');
+
+  const todayStr = new Date().toLocaleDateString('cs-CZ');
+  const keyItemsList = [
+    'm1: kuřecí prsa (2.3 kg)',
+    'm2: hovězí mleté maso <10% (700g)',
+    'm3: vepřová panenka (900g)',
+    'm4: losos filet (350g)',
+    'd1: vejce 30 ks',
+    'd2: řecký jogurt 2% (2.6 kg)',
+    'd4: cottage cheese (5 ks)',
+    'd5: měkký tvaroh odtučněný (2x250g)',
+    'd6: balkánský sýr / řecká feta (250g)',
+    'p5: avokádo (2 ks)',
+    'p15: brambory (1.5 kg)'
+  ].join('\n');
+
+  const prompt = `Σήμερα είναι ${todayStr} στην Πράγα (Τσεχία). Ψάξε τις τρέχουσες εβδομαδιαίες προσφορές (akční letáky / slevy σε Kupi.cz, Tesco Clubcard, Albert, Rohlík.cz) για τα παρακάτω προϊόντα:
+${keyItemsList}
+Δώσε μια σύντομη πρακτική σύνοψη (3-5 γραμμές στα ελληνικά) για το πού συμφέρει να ψωνίσουμε αυτή την εβδομάδα (Tesco με Clubcard vs Albert vs Rohlík), και για όσα βρεις σίγουρη/εκτιμώμενη προσφορά δώσε τη συνολική τιμή σε Kč για την αναγραφόμενη εβδομαδιαία ποσότητα.
+Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown:
+{"summary":"Σύντομη σύνοψη προσφορών εβδομάδας στα ελληνικά (με bullet points)","deals":{"m1":{"store":"tesco","price":389,"note":"Clubcard"},"d1":{"store":"albert","price":129,"note":"Akce"}}}`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  async function callDeals(useSearch) {
+    const body = { contents: [{ parts: [{ text: prompt }] }] };
+    if (useSearch) body.tools = [{ google_search: {} }];
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'API error');
+    return data;
+  }
+
+  try {
+    let data;
+    try {
+      data = await callDeals(true);
+    } catch (e) {
+      // Fallback without google_search grounding if not enabled on key
+      data = await callDeals(false);
+    }
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    const rawText = parts.map(p => p.text || '').join('\n');
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Δεν βρέθηκαν δομημένα αποτελέσματα.');
+    const parsed = JSON.parse(jsonMatch[0]);
+
+    const cleanDeals = {};
+    if (parsed.deals && typeof parsed.deals === 'object') {
+      Object.entries(parsed.deals).forEach(([k, v]) => {
+        if (v && ['rohlik', 'tesco', 'albert'].includes(v.store) && Number(v.price) > 0) {
+          cleanDeals[k] = { store: v.store, price: Math.round(Number(v.price)), note: String(v.note || 'Akce').slice(0, 18) };
+        }
+      });
+    }
+
+    state.weeklyDeals = {
+      updatedAt: Date.now(),
+      summary: String(parsed.summary || 'Έγινε έλεγχος προσφορών.'),
+      deals: cleanDeals
+    };
+    saveState();
+    renderShopTab();
+    showToast('🔥 Ενημερώθηκαν οι προσφορές εβδομάδας!');
+  } catch (err) {
+    showToast('⚠️ ' + err.message);
+  } finally {
+    loading.classList.add('hidden');
+  }
+});
 
 function toggleShop(id) {
   state.shopChecked[id] = !state.shopChecked[id];
@@ -2421,6 +2830,7 @@ function toggleShop(id) {
 function removeCustomShop(id) {
   state.customShop = state.customShop.filter(c => c.id !== id);
   delete state.shopChecked[id];
+  if (state.shopPrices) delete state.shopPrices[id];
   saveState();
   renderShopTab();
 }
@@ -2558,7 +2968,9 @@ async function pushToFirebase() {
       customShop: state.customShop || [],
       gym: state.gym || {},
       scale: state.scale || { ster: [], kyr: [] },
-      overrides: state.overrides || {}
+      overrides: state.overrides || {},
+      shopPrices: state.shopPrices || {},
+      weeklyDeals: state.weeklyDeals || null
     };
     await fetch(ep, {
       method: 'PUT',
@@ -2603,6 +3015,8 @@ async function pullFromFirebase(manual) {
         ? { ster: Array.isArray(remote.scale.ster) ? remote.scale.ster : [], kyr: Array.isArray(remote.scale.kyr) ? remote.scale.kyr : [] }
         : { ster: [], kyr: [] };
       state.overrides = remote.overrides || {};
+      state.shopPrices = remote.shopPrices || {};
+      state.weeklyDeals = remote.weeklyDeals || null;
       saveState(true);
       renderMealsTab();
       renderShopTab();
