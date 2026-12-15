@@ -426,6 +426,30 @@
       margin-bottom: 10px;
     }
     .store-card.butcher .st-name { color: #f43f5e; }
+    .store-card { position: relative; }
+    .store-card .st-chk {
+      position: absolute;
+      top: 6px;
+      right: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--kyr);
+    }
+    .store-card:not(.active) { opacity: 0.55; }
+    .low-stock-banner {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+    .mini-act-btn.warn-on {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
     .price-chip.butcher { color: #f43f5e; border-color: rgba(244,63,94,0.35); background: rgba(244,63,94,0.12); }
     .week-nav-bar {
       display: flex;
@@ -1212,6 +1236,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button class="icon-btn" id="langBtn" title="Language / Γλώσσα">EN</button>
         <button class="icon-btn" id="themeBtn" title="Αλλαγή θέματος">☀️</button>
         <button class="icon-btn accent" id="shareBtn">📤 Sync</button>
       </div>
@@ -1377,12 +1402,21 @@
           </span>
         </button>
       </div>
+      <!-- Early-Out / Low Stock Alert Banner -->
+      <div id="lowStockBanner" class="hidden"></div>
+
+      <!-- Shopping Plan Mode: Next Week (with leftovers) vs Current Week -->
+      <div class="segmented" id="shopModeSeg" style="grid-template-columns:1fr 1fr; margin-bottom:10px;">
+        <button class="seg-btn active" data-smode="next">📅 Επόμενη Εβδομάδα</button>
+        <button class="seg-btn" data-smode="current">🥗 Τρέχουσα Εβδ.</button>
+      </div>
+
       <!-- Sync Shopping List with Meal Plan & Consumption -->
       <button class="btn-secondary" id="syncShopPlanBtn" style="margin-bottom:10px; border-color:var(--purple-border); background:var(--purple-bg); color:var(--purple); font-weight:800;">
-        ✨ Προσαρμογή Λίστας βάσει Πλάνου & Κατανάλωσης (AI)
+        ✨ Οργάνωση Λίστας Επόμενης Εβδ. με Υπόλοιπα (AI)
       </button>
       <div id="shopSyncLoading" class="hidden" style="text-align:center; padding:8px 0; font-size:12.5px;">
-        <span class="spinner"></span> Υπολογισμός υπολοίπου λίστας βάσει γευμάτων...
+        <span class="spinner"></span> Υπολογισμός λίστας βάσει γευμάτων & υπολοίπων...
       </div>
       <div id="shopSyncBanner" class="hidden"></div>
 
@@ -1391,12 +1425,13 @@
       </div>
       <div id="dealsBanner" class="hidden"></div>
 
-      <!-- Store Totals & Switcher (2x2: Rohlík, Tesco, Albert, Κρεοπωλείο) -->
+      <!-- Multi-Store Selector (2x2: tap to toggle stores you will shop from) -->
+      <div class="small-muted" id="storeSelectHint" style="margin-bottom:6px; font-weight:700;">🏪 Επίλεξε από πού θα ψωνίσεις (1 ή περισσότερα):</div>
       <div class="store-grid" id="storeGrid"></div>
-      <div class="mix-bar active" id="mixBar" onclick="setShopStore('mix')">
+      <div class="mix-bar active" id="mixBar" onclick="toggleGroupByStore()">
         <div>
-          <strong style="color:var(--kyr);">💡 Έξυπνο Καλάθι (Φτηνότερο ανά προϊόν)</strong>
-          <div class="small-muted" id="mixSub">Πάτα εδώ για σύγκριση ή διάλεξε σούπερ μάρκετ επάνω</div>
+          <strong style="color:var(--kyr);" id="mixTitle">💡 Έξυπνος Διαχωρισμός (Φτηνότερο / Προσφορά)</strong>
+          <div class="small-muted" id="mixSub">Πάτα για προβολή ανά κατάστημα ή ανά κατηγορία</div>
         </div>
         <div style="text-align:right; white-space:nowrap;">
           <strong id="mixTotalVal" style="font-size:15px; color:var(--kyr);">~0 Kč</strong>
@@ -1409,9 +1444,9 @@
       </div>
 
       <div class="segmented" id="shopFilter">
-        <button class="seg-btn active" data-sfilter="all">Όλα</button>
-        <button class="seg-btn" data-sfilter="todo">Υπόλοιπα</button>
-        <button class="seg-btn" data-sfilter="done">Αγορασμένα</button>
+        <button class="seg-btn active" data-sfilter="all" data-i18n="shopAll">Όλα</button>
+        <button class="seg-btn" data-sfilter="todo" data-i18n="shopTodo">Υπόλοιπα υλικά</button>
+        <button class="seg-btn" data-sfilter="done" data-i18n="shopDone">Αγορασμένα</button>
       </div>
 
       <!-- Add Custom Item -->
@@ -1671,6 +1706,12 @@
       <div class="info-box" style="border-color:var(--ster-border);">
         <strong style="color:var(--ster);">Nutrend ISO Whey Prozero (Vanilla Pudding)</strong><br>
         <span class="small-muted">1 scoop (25g) = 94 kcal • 21g πρωτεΐνη • 0g ζάχαρη • Low Lactose</span>
+      </div>
+
+      <label class="field-label">Για ποιον;</label>
+      <div class="segmented" id="gymPersonSeg" style="grid-template-columns:1fr 1fr;">
+        <button class="seg-btn active" data-gp="ster">Στέργιος</button>
+        <button class="seg-btn" data-gp="kyr">Κυριακή</button>
       </div>
 
       <div class="swap-option selected" id="gymToggleRow" onclick="toggleGymCheck()">
@@ -2333,6 +2374,7 @@ const FB_ROOM_STORAGE = 'diatrofi_fb_room';
 function defaultState() {
   return {
     theme: 'dark',
+    lang: 'el',
     updatedAt: 0,
     checked: {},       // { "2026-12-15_bf_kyr": true }
     water: {},         // { "2026-12-15_kyr": 4 }
@@ -2347,7 +2389,11 @@ function defaultState() {
     weeklyDeals: null, // { updatedAt, summary, deals: { ... } }
     receipts: [],      // [ { id, date, store, storeName, total, note } ]
     budget: { weekly: 3500, monthly: 14000 },
-    shopOverrides: null // { updatedAt, summary, qtyUpdates: { m1: "1,4 κιλά" }, skipIds: ["g6"] }
+    shopOverrides: null, // { updatedAt, mode, summary, qtyUpdates: { m1: "1,4 κιλά" }, skipIds: ["g6"] }
+    selectedStores: ['rohlik', 'tesco', 'albert', 'butcher'],
+    shopPlanMode: 'next', // 'next' | 'current'
+    groupByStore: false,
+    lowStock: {}          // { "m1": true }
   };
 }
 
@@ -2411,6 +2457,11 @@ function normalizeState(parsed) {
   if (!merged.budget || typeof merged.budget !== 'object') merged.budget = { weekly: 3500, monthly: 14000 };
   if (!merged.budget.weekly) merged.budget.weekly = 3500;
   if (!merged.budget.monthly) merged.budget.monthly = 14000;
+  if (!Array.isArray(merged.selectedStores) || merged.selectedStores.length === 0) {
+    merged.selectedStores = ['rohlik', 'tesco', 'albert', 'butcher'];
+  }
+  if (!merged.shopPlanMode) merged.shopPlanMode = 'next';
+  if (!merged.lowStock || typeof merged.lowStock !== 'object') merged.lowStock = {};
   return migrateLegacyKeys(merged);
 }
 
@@ -2508,7 +2559,7 @@ function renderDayStrip() {
     const s = calcDatePersonStats(w.dateStr, 'ster');
     const isDone = (k.doneMeals + s.doneMeals) === 8;
     return `<button class="day-pill ${w.dateStr === selectedDate ? 'active' : ''} ${w.dateStr === todayStr ? 'today' : ''} ${isDone ? 'done' : ''}" onclick="selectDate('${w.dateStr}')">
-      <span class="d-short">${w.short}</span>
+      <span class="d-short">${isEn() ? EN_DAYS_SHORT[w.dayId] : w.short}</span>
       <span class="d-num">${w.dayNum}/${w.month + 1}</span>
       <span class="d-dot"></span>
     </button>`;
@@ -2529,9 +2580,11 @@ document.getElementById('jumpTodayBtn').addEventListener('click', () => selectDa
 function renderMealsTab() {
   renderDayStrip();
   const dayObj = getDayTemplate(selectedDate);
-  document.getElementById('dayTitle').textContent = `${dayObj.name}, ${formatGreekShortDate(selectedDate)}`;
+  const dObj = parseDateStr(selectedDate);
+  const shortDateLbl = isEn() ? `${dObj.getDate()} ${EN_MONTHS_SHORT[dObj.getMonth()]}` : formatGreekShortDate(selectedDate);
+  document.getElementById('dayTitle').textContent = `${isEn() ? EN_DAYS_FULL[dayObj.id] : dayObj.name}, ${shortDateLbl}`;
   const badge = document.getElementById('cookBadge');
-  badge.textContent = dayObj.cook;
+  badge.textContent = isEn() ? (EN_COOK_BADGES[dayObj.cook] || dayObj.cook) : dayObj.cook;
   badge.className = 'cook-badge' + (dayObj.leftover ? ' leftover' : '');
 
   // Macros
@@ -2595,8 +2648,8 @@ function renderMealsTab() {
     }
     return `<div class="meal-card">
       <div class="meal-header">
-        <div class="meal-title">${m.title} ${m.isCustom ? '<span style="font-size:11px;color:var(--purple);font-weight:700;">(AI)</span>' : ''}</div>
-        <button class="icon-btn" style="height:28px; padding:0 9px; font-size:11.5px; color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${selectedDate}', '${m.key}')">✨ Αλλαγή</button>
+        <div class="meal-title">${isEn() ? (EN_MEAL_TITLES[m.key] || m.title) : m.title} ${m.isCustom ? '<span style="font-size:11px;color:var(--purple);font-weight:700;">(AI)</span>' : ''}</div>
+        <button class="icon-btn" style="height:28px; padding:0 9px; font-size:11.5px; color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${selectedDate}', '${m.key}')">${isEn() ? '✨ Swap' : '✨ Αλλαγή'}</button>
       </div>
       ${rows}
     </div>`;
@@ -2634,17 +2687,37 @@ function renderMealsTab() {
   document.getElementById('waterKyrRow').classList.toggle('hidden', personFilter === 'ster');
   document.getElementById('waterSterRow').classList.toggle('hidden', personFilter === 'kyr');
 
-  // Gym button status
+  // Gym & Whey button status (show who took it)
   const gymDone = !!(state.gym && state.gym[selectedDate]);
+  const dayWheyExtras = (state.extras[selectedDate] || []).filter(x => x.type === 'whey');
+  const whoSet = new Set();
+  dayWheyExtras.forEach(x => whoSet.add(x.person === 'kyr' ? 'Κυριακή' : 'Στέργιος'));
+  if (gymDone && whoSet.size === 0) whoSet.add('Στέργιος');
+
   const gb = document.getElementById('gymBtnBadge');
-  if (gymDone) {
-    gb.textContent = '✅ Gym Done';
+  const gsub = document.getElementById('gymBtnSub');
+  if (whoSet.size > 0) {
+    const names = Array.from(whoSet).join(' & ');
+    gb.textContent = `✅ ${names}`;
     gb.style.color = 'var(--kyr)';
     gb.style.borderColor = 'var(--kyr-border)';
+    if (dayWheyExtras.length > 0) {
+      const summaryParts = ['ster', 'kyr'].map(p => {
+        const items = dayWheyExtras.filter(x => x.person === p);
+        if (!items.length) return null;
+        const sc = items.reduce((a, b) => a + (Number(b.scoops) || parseScoopsFromText(b.label) || 1), 0);
+        const nm = p === 'kyr' ? 'Κυριακή' : 'Στέργιος';
+        return `${nm}: ${+sc.toFixed(1)} scoop`;
+      }).filter(Boolean);
+      gsub.textContent = `Πήρε πρωτεΐνη • ${summaryParts.join(' | ')}`;
+    } else {
+      gsub.textContent = `Nutrend Vanilla • 1 scoop = 94 kcal / 21g P`;
+    }
   } else {
     gb.textContent = '+ Προσθήκη';
     gb.style.color = 'var(--ster)';
     gb.style.borderColor = 'var(--ster-border)';
+    gsub.textContent = 'Nutrend Vanilla • 1 scoop = 94 kcal / 21g P';
   }
 
   // Time-aware alert banner
@@ -2654,10 +2727,20 @@ function renderMealsTab() {
   document.getElementById('dayNote').value = state.notes[selectedDate] || '';
 }
 
+let _mealShopSyncTimer = null;
+function scheduleShopPlanSync() {
+  if (!localStorage.getItem(API_KEY_STORAGE)) return;
+  clearTimeout(_mealShopSyncTimer);
+  _mealShopSyncTimer = setTimeout(() => {
+    syncShoppingListWithPlan(true);
+  }, 2200);
+}
+
 function toggleMeal(key) {
   state.checked[key] = !state.checked[key];
   saveState();
   renderMealsTab();
+  scheduleShopPlanSync();
 }
 
 function changeWater(p, delta) {
@@ -3171,16 +3254,82 @@ function getItemPrices(itemId) {
   return { prices: p, deal, isCustom: Object.keys(custom).length > 0 };
 }
 
-function getCheapestStore(prices) {
-  const entries = Object.entries(prices).filter(([, v]) => v > 0);
-  if (entries.length === 0) return { store: null, price: 0 };
+function getSelectedStores() {
+  const arr = Array.isArray(state.selectedStores) && state.selectedStores.length > 0
+    ? state.selectedStores
+    : ['rohlik', 'tesco', 'albert', 'butcher'];
+  return arr;
+}
+
+function getCheapestStore(prices, allowedStores) {
+  const allowed = allowedStores && allowedStores.length ? new Set(allowedStores) : null;
+  let entries = Object.entries(prices).filter(([k, v]) => v > 0 && (!allowed || allowed.has(k)));
+  if (entries.length === 0) {
+    entries = Object.entries(prices).filter(([, v]) => v > 0);
+  }
+  if (entries.length === 0) return { store: allowedStores && allowedStores[0] ? allowedStores[0] : null, price: 0 };
   entries.sort((a, b) => a[1] - b[1]);
   return { store: entries[0][0], price: entries[0][1] };
 }
 
-function setShopStore(st) {
-  shopStoreView = st;
+function toggleStoreSelection(st) {
+  let cur = [...getSelectedStores()];
+  if (cur.includes(st)) {
+    if (cur.length === 1) {
+      showToast(isEn() ? 'Keep at least 1 store selected' : 'Κράτα τουλάχιστον 1 κατάστημα επιλεγμένο');
+      return;
+    }
+    cur = cur.filter(x => x !== st);
+  } else {
+    cur.push(st);
+  }
+  state.selectedStores = cur;
+  if (cur.length >= 2) state.groupByStore = true;
+  saveState();
   renderShopTab();
+}
+
+function toggleGroupByStore() {
+  state.groupByStore = !state.groupByStore;
+  saveState();
+  renderShopTab();
+}
+
+function toggleLowStock(id) {
+  if (!state.lowStock) state.lowStock = {};
+  if (state.lowStock[id]) {
+    delete state.lowStock[id];
+    showToast(isEn() ? 'Removed early-out alert' : 'Αφαιρέθηκε η ειδοποίηση');
+  } else {
+    state.lowStock[id] = true;
+    state.shopChecked[id] = false; // needs to be bought!
+    showToast(isEn() ? '⚠️ Marked as ran out early!' : '⚠️ Σημειώθηκε ότι τελείωσε νωρίτερα!');
+  }
+  saveState();
+  renderShopTab();
+}
+
+function renderLowStockBanner(allCats) {
+  const box = document.getElementById('lowStockBanner');
+  if (!box) return;
+  const lowIds = Object.keys(state.lowStock || {}).filter(k => state.lowStock[k]);
+  if (lowIds.length === 0) {
+    box.className = 'hidden';
+    return;
+  }
+  const idMap = {};
+  allCats.forEach(c => c.items.forEach(it => { idMap[it.id] = it.gr; }));
+  const chips = lowIds.map(id => {
+    const nm = idMap[id] || id;
+    return `<span class="price-chip" style="border-color:var(--danger); color:var(--danger); background:rgba(244,63,94,0.12); cursor:pointer;" onclick="toggleLowStock('${id}')">⚠️ ${nm} ✕</span>`;
+  }).join('');
+  box.className = 'low-stock-banner';
+  box.innerHTML = `
+    <div style="font-weight:800; margin-bottom:5px;">
+      🚨 ${isEn() ? 'Ran out early — add to next shop:' : 'Τελείωσαν νωρίτερα (προτεραιότητα για ψώνια):'}
+    </div>
+    <div class="shop-meta-row" style="margin-top:0;">${chips}</div>
+  `;
 }
 
 function renderDealsBanner() {
@@ -3219,111 +3368,188 @@ function renderShopTab() {
   if (state.customShop.length > 0) {
     allCats.unshift({
       id: 'custom',
-      title: '➕ Επιπλέον Προϊόντα',
+      title: isEn() ? '➕ Extra Items' : '➕ Επιπλέον Προϊόντα',
       items: state.customShop.map(c => ({ id: c.id, gr: c.gr, cz: c.cz || c.gr, qty: c.qty || '1×', fromAi: !!c.fromAi, custom: true }))
     });
   }
 
+  // Sync mode switcher UI
+  const curMode = state.shopPlanMode || 'next';
+  document.querySelectorAll('#shopModeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.smode === curMode));
+  const syncBtn = document.getElementById('syncShopPlanBtn');
+  if (syncBtn) {
+    syncBtn.textContent = curMode === 'next'
+      ? (isEn() ? '✨ Plan Next Week\'s List (with leftovers) — AI' : '✨ Οργάνωση Λίστας Επόμενης Εβδ. με Υπόλοιπα (AI)')
+      : (isEn() ? '✨ Sync Remaining Items for This Week — AI' : '✨ Προσαρμογή Υπολοίπων Τρέχουσας Εβδ. (AI)');
+  }
+
   renderBudgetCard();
+  renderLowStockBanner(allCats);
 
-  let totalItems = 0, boughtItems = 0;
-  let totals = { rohlik: 0, tesco: 0, albert: 0, butcher: 0, mix: 0 };
-
-  allCats.forEach(c => c.items.forEach(it => {
-    totalItems++;
-    if (state.shopChecked[it.id]) boughtItems++;
-    const { prices } = getItemPrices(it.id);
-    totals.rohlik  += prices.rohlik  || 0;
-    totals.tesco   += prices.tesco   || 0;
-    totals.albert  += prices.albert  || 0;
-    totals.butcher += prices.butcher || 0;
-    const best = getCheapestStore(prices);
-    totals.mix += best.price || 0;
-  }));
-
-  document.getElementById('shopCountBadge').textContent = `${boughtItems} / ${totalItems}`;
-
-  // Store summary cards (2x2: Rohlík, Tesco, Albert, Κρεοπωλείο)
-  const bestSingle = Math.min(totals.rohlik, totals.tesco, totals.albert);
-  const maxSingle = Math.max(totals.rohlik, totals.tesco, totals.albert);
-  document.getElementById('storeGrid').innerHTML = ['rohlik', 'tesco', 'albert', 'butcher'].map(st => {
-    const isBest = st !== 'butcher' && totals[st] === bestSingle && totals[st] > 0;
-    const tag = st === 'butcher'
-      ? '🥩 Κρέατα'
-      : (isBest ? '🏆 Φτηνότερο' : (st === 'tesco' ? 'με Clubcard' : (st === 'rohlik' ? 'Delivery' : 'Κατάστημα')));
-    return `<button class="store-card ${st} ${shopStoreView === st ? 'active' : ''}" onclick="setShopStore('${st}')">
-      <span class="st-name">${st === 'butcher' ? '🥩 ' : ''}${STORE_META[st].name}</span>
-      <span class="st-price">~${totals[st].toLocaleString('el-GR')} Kč</span>
-      <span class="st-tag">${tag}</span>
-    </button>`;
-  }).join('');
-
-  document.getElementById('mixBar').classList.toggle('active', shopStoreView === 'mix');
-  document.getElementById('mixTotalVal').textContent = `~${totals.mix.toLocaleString('el-GR')} Kč`;
-  const saveDiff = Math.max(0, maxSingle - totals.mix);
-  document.getElementById('mixSaveVal').textContent = saveDiff > 0 ? `Κέρδος ~${saveDiff} Kč` : '';
-
-  renderDealsBanner();
-  renderShopSyncBanner();
-
+  const selectedStores = getSelectedStores();
   const ov = state.shopOverrides || {};
   const qtyUpd = ov.qtyUpdates || {};
   const skipSet = new Set(Array.isArray(ov.skipIds) ? ov.skipIds : []);
 
-  const html = allCats.map(cat => {
-    const filtered = cat.items.filter(it => {
-      const bought = !!state.shopChecked[it.id];
-      if (shopFilter === 'todo' && bought) return false;
-      if (shopFilter === 'done' && !bought) return false;
-      if (q && !(it.gr.toLowerCase().includes(q) || it.cz.toLowerCase().includes(q))) return false;
-      if (shopStoreView === 'butcher' && cat.id !== 'meat' && !(getItemPrices(it.id).prices.butcher > 0)) return false;
-      return true;
-    });
-    if (filtered.length === 0) return '';
-    return `<div class="cat-card">
-      <div class="cat-title"><span>${cat.title}</span><span class="small-muted">${filtered.length}</span></div>
-      ${filtered.map(it => {
-        const bought = !!state.shopChecked[it.id];
-        const { prices, deal } = getItemPrices(it.id);
-        const best = getCheapestStore(prices);
-        const showStore = shopStoreView === 'mix' ? best.store : shopStoreView;
-        const showPrice = showStore ? (prices[showStore] || 0) : 0;
-        const isDeal = deal && deal.store === showStore;
-        const kupiQ = encodeURIComponent(it.cz.split('/')[0].split('(')[0].trim());
-        const kupiUrl = `https://www.kupi.cz/hledej?f=${kupiQ}`;
+  let totalItems = 0, boughtItems = 0;
+  let splitTotals = { rohlik: 0, tesco: 0, albert: 0, butcher: 0 };
+  let splitCounts = { rohlik: 0, tesco: 0, albert: 0, butcher: 0 };
+  let singleStoreTotals = { rohlik: 0, tesco: 0, albert: 0, butcher: 0 };
+  let totalSplitSum = 0;
 
-        let priceBadge = '';
-        if (showPrice > 0 && showStore) {
-          priceBadge = `<span class="price-chip ${isDeal ? 'deal' : showStore}">
-            ${isDeal ? '🔥 ' : ''}${STORE_META[showStore].name}: ${isDeal ? '' : '~'}${showPrice} Kč${isDeal && deal.note ? ' (' + deal.note + ')' : ''}
-          </span>`;
-        }
+  // Assign each item to best store among selectedStores (prioritizing active deals)
+  const itemAssign = {};
+  allCats.forEach(c => c.items.forEach(it => {
+    totalItems++;
+    if (state.shopChecked[it.id]) boughtItems++;
+    const { prices, deal } = getItemPrices(it.id);
+    const isSkipped = skipSet.has(it.id) && !(state.lowStock && state.lowStock[it.id]);
 
-        const aiQty = qtyUpd[it.id];
-        const isSkipped = skipSet.has(it.id);
-        const displayQty = isSkipped
-          ? '<span style="color:var(--text-muted); text-decoration:line-through;">' + it.qty + '</span> <strong style="color:var(--purple);">(Δεν χρειάζεται)</strong>'
-          : (aiQty ? `<strong style="color:var(--purple);">✨ ${aiQty}</strong>` : (it.qty || '1×'));
+    singleStoreTotals.rohlik  += prices.rohlik  || 0;
+    singleStoreTotals.tesco   += prices.tesco   || 0;
+    singleStoreTotals.albert  += prices.albert  || 0;
+    singleStoreTotals.butcher += prices.butcher || 0;
 
-        return `<div class="shop-item ${bought || isSkipped ? 'bought' : ''}" onclick="toggleShop('${it.id}')">
-          <div class="shop-box">✓</div>
-          <div style="flex:1; min-width:0;">
-            <span class="shop-gr">${it.gr}${it.fromAi ? ' <span style="font-size:10.5px; color:var(--purple); font-weight:800;">(AI)</span>' : ''}</span>
-            <span class="shop-cz">${it.cz} • ${displayQty}</span>
-            <div class="shop-meta-row">
-              ${priceBadge}
-              <button class="mini-act-btn" onclick="event.stopPropagation(); openPriceModal('${it.id}', '${it.gr.replace(/'/g, '')}', '${it.cz.replace(/'/g, '')}', '${(aiQty || it.qty || '1×').replace(/'/g, '')}')">✏️ Kč</button>
-              <a class="mini-act-btn" href="${kupiUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">🔎 Kupi</a>
-              ${it.custom ? `<button class="del-btn" style="padding:2px 6px; font-size:11px;" onclick="event.stopPropagation(); removeCustomShop('${it.id}')">✕</button>` : ''}
-            </div>
-          </div>
-        </div>`;
-      }).join('')}
-    </div>`;
+    let best = getCheapestStore(prices, selectedStores);
+    // If there's an active deal at one of the selected stores and it's <= best.price, prefer it
+    if (deal && selectedStores.includes(deal.store) && prices[deal.store] > 0 && prices[deal.store] <= best.price) {
+      best = { store: deal.store, price: prices[deal.store] };
+    }
+    itemAssign[it.id] = { store: best.store, price: best.price, deal };
+
+    if (!isSkipped && best.store && splitTotals[best.store] != null) {
+      splitTotals[best.store] += best.price || 0;
+      splitCounts[best.store] += 1;
+      totalSplitSum += best.price || 0;
+    }
+  }));
+
+  document.getElementById('shopCountBadge').textContent = `${boughtItems} / ${totalItems}`;
+
+  // Multi-store selector cards (2x2)
+  document.getElementById('storeGrid').innerHTML = ['rohlik', 'tesco', 'albert', 'butcher'].map(st => {
+    const isSel = selectedStores.includes(st);
+    const subTag = isSel
+      ? `${splitCounts[st]} ${isEn() ? 'items' : 'είδη'}`
+      : (st === 'butcher' ? '🥩 Κρέατα' : (st === 'tesco' ? 'Clubcard' : (st === 'rohlik' ? 'Delivery' : 'Κατάστημα')));
+    const dispPrice = isSel ? splitTotals[st] : singleStoreTotals[st];
+    return `<button class="store-card ${st} ${isSel ? 'active' : ''}" onclick="toggleStoreSelection('${st}')">
+      <span class="st-chk">${isSel ? '✓' : '+'}</span>
+      <span class="st-name">${st === 'butcher' ? '🥩 ' : ''}${STORE_META[st].name}</span>
+      <span class="st-price">~${dispPrice.toLocaleString('el-GR')} Kč</span>
+      <span class="st-tag">${subTag}</span>
+    </button>`;
   }).join('');
 
-  document.getElementById('shopList').innerHTML = html || '<div class="info-box" style="text-align:center;">Δεν βρέθηκαν προϊόντα.</div>';
+  const selNames = selectedStores.map(s => STORE_META[s].name).join(' + ');
+  document.getElementById('mixTitle').textContent = state.groupByStore
+    ? `🏪 ${isEn() ? 'Grouped by Store' : 'Ομαδοποίηση ανά Κατάστημα'} (${selNames})`
+    : `💡 ${isEn() ? 'Smart Split' : 'Έξυπνος Διαχωρισμός'} (${selNames})`;
+  document.getElementById('mixSub').textContent = state.groupByStore
+    ? (isEn() ? 'Tap to switch back to Category view' : 'Πάτα για προβολή ανά κατηγορία')
+    : (isEn() ? 'Tap to group items by store (what to buy where)' : 'Πάτα για να δεις ξεχωριστή λίστα ανά κατάστημα');
+  document.getElementById('mixTotalVal').textContent = `~${totalSplitSum.toLocaleString('el-GR')} Kč`;
+
+  const maxSelSingle = Math.max(...selectedStores.filter(s => s !== 'butcher').map(s => singleStoreTotals[s] || 0), 0);
+  const saveDiff = Math.max(0, maxSelSingle - totalSplitSum);
+  document.getElementById('mixSaveVal').textContent = saveDiff > 20 ? `${isEn() ? 'Save' : 'Κέρδος'} ~${saveDiff} Kč` : '';
+
+  renderDealsBanner();
+  renderShopSyncBanner();
+
+  function renderOneShopItem(it) {
+    const bought = !!state.shopChecked[it.id];
+    const isLow = !!(state.lowStock && state.lowStock[it.id]);
+    const asg = itemAssign[it.id] || { store: null, price: 0, deal: null };
+    const showStore = asg.store;
+    const showPrice = asg.price || 0;
+    const isDeal = asg.deal && asg.deal.store === showStore;
+    const kupiQ = encodeURIComponent(it.cz.split('/')[0].split('(')[0].trim());
+    const kupiUrl = `https://www.kupi.cz/hledej?f=${kupiQ}`;
+
+    let priceBadge = '';
+    if (showPrice > 0 && showStore) {
+      priceBadge = `<span class="price-chip ${isDeal ? 'deal' : showStore}">
+        ${isDeal ? '🔥 ' : ''}${STORE_META[showStore].name}: ${isDeal ? '' : '~'}${showPrice} Kč${isDeal && asg.deal.note ? ' (' + asg.deal.note + ')' : ''}
+      </span>`;
+    }
+
+    const aiQty = qtyUpd[it.id];
+    const isSkipped = skipSet.has(it.id) && !isLow;
+    const displayQty = isSkipped
+      ? '<span style="color:var(--text-muted); text-decoration:line-through;">' + it.qty + '</span> <strong style="color:var(--purple);">(' + (isEn() ? 'Not needed' : 'Δεν χρειάζεται') + ')</strong>'
+      : (aiQty ? `<strong style="color:var(--purple);">✨ ${aiQty}</strong>` : (it.qty || '1×'));
+
+    return `<div class="shop-item ${bought || isSkipped ? 'bought' : ''}" onclick="toggleShop('${it.id}')">
+      <div class="shop-box">✓</div>
+      <div style="flex:1; min-width:0;">
+        <span class="shop-gr">${isLow ? '🚨 ' : ''}${it.gr}${it.fromAi ? ' <span style="font-size:10.5px; color:var(--purple); font-weight:800;">(AI)</span>' : ''}</span>
+        <span class="shop-cz">${it.cz} • ${displayQty}</span>
+        <div class="shop-meta-row">
+          ${priceBadge}
+          <button class="mini-act-btn ${isLow ? 'warn-on' : ''}" onclick="event.stopPropagation(); toggleLowStock('${it.id}')" title="Τελείωσε νωρίτερα">⚠️</button>
+          <button class="mini-act-btn" onclick="event.stopPropagation(); openPriceModal('${it.id}', '${it.gr.replace(/'/g, '')}', '${it.cz.replace(/'/g, '')}', '${(aiQty || it.qty || '1×').replace(/'/g, '')}')">✏️ Kč</button>
+          <a class="mini-act-btn" href="${kupiUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">🔎 Kupi</a>
+          ${it.custom ? `<button class="del-btn" style="padding:2px 6px; font-size:11px;" onclick="event.stopPropagation(); removeCustomShop('${it.id}')">✕</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  let html = '';
+  if (state.groupByStore) {
+    // Group items by assigned store among selectedStores
+    const byStore = {};
+    selectedStores.forEach(s => { byStore[s] = []; });
+    allCats.forEach(cat => cat.items.forEach(it => {
+      const bought = !!state.shopChecked[it.id];
+      if (shopFilter === 'todo' && bought) return;
+      if (shopFilter === 'done' && !bought) return;
+      if (q && !(it.gr.toLowerCase().includes(q) || it.cz.toLowerCase().includes(q))) return;
+      const st = (itemAssign[it.id] && itemAssign[it.id].store) || selectedStores[0];
+      if (!byStore[st]) byStore[st] = [];
+      byStore[st].push(it);
+    }));
+
+    html = selectedStores.map(st => {
+      const list = byStore[st] || [];
+      if (list.length === 0) return '';
+      const subSum = list.reduce((a, it) => a + ((itemAssign[it.id] && itemAssign[it.id].price) || 0), 0);
+      return `<div class="cat-card" style="border-top:3px solid ${STORE_META[st].color};">
+        <div class="cat-title" style="color:${STORE_META[st].color};">
+          <span>🏪 ${STORE_META[st].full} (${list.length})</span>
+          <span>~${subSum.toLocaleString('el-GR')} Kč</span>
+        </div>
+        ${list.map(renderOneShopItem).join('')}
+      </div>`;
+    }).join('');
+  } else {
+    html = allCats.map(cat => {
+      const filtered = cat.items.filter(it => {
+        const bought = !!state.shopChecked[it.id];
+        if (shopFilter === 'todo' && bought) return false;
+        if (shopFilter === 'done' && !bought) return false;
+        if (q && !(it.gr.toLowerCase().includes(q) || it.cz.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      if (filtered.length === 0) return '';
+      return `<div class="cat-card">
+        <div class="cat-title"><span>${cat.title}</span><span class="small-muted">${filtered.length}</span></div>
+        ${filtered.map(renderOneShopItem).join('')}
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('shopList').innerHTML = html || `<div class="info-box" style="text-align:center;">${isEn() ? 'No items found.' : 'Δεν βρέθηκαν προϊόντα.'}</div>`;
 }
+
+document.querySelectorAll('#shopModeSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.shopPlanMode = btn.dataset.smode;
+    saveState();
+    renderShopTab();
+  });
+});
 
 function openPriceModal(id, gr, cz, qty) {
   _editPriceItemId = id;
@@ -3611,7 +3837,11 @@ async function pushToFirebase() {
       weeklyDeals: state.weeklyDeals || null,
       receipts: state.receipts || [],
       budget: state.budget || { weekly: 3500, monthly: 14000 },
-      shopOverrides: state.shopOverrides || null
+      shopOverrides: state.shopOverrides || null,
+      selectedStores: state.selectedStores || ['rohlik', 'tesco', 'albert', 'butcher'],
+      shopPlanMode: state.shopPlanMode || 'next',
+      groupByStore: !!state.groupByStore,
+      lowStock: state.lowStock || {}
     };
     await fetch(ep, {
       method: 'PUT',
@@ -3661,6 +3891,10 @@ async function pullFromFirebase(manual) {
       state.receipts = Array.isArray(remote.receipts) ? remote.receipts : [];
       state.budget = (remote.budget && typeof remote.budget === 'object') ? remote.budget : { weekly: 3500, monthly: 14000 };
       state.shopOverrides = remote.shopOverrides || null;
+      if (Array.isArray(remote.selectedStores) && remote.selectedStores.length > 0) state.selectedStores = remote.selectedStores;
+      if (remote.shopPlanMode) state.shopPlanMode = remote.shopPlanMode;
+      if (typeof remote.groupByStore === 'boolean') state.groupByStore = remote.groupByStore;
+      state.lowStock = (remote.lowStock && typeof remote.lowStock === 'object') ? remote.lowStock : {};
       migrateLegacyKeys(state);
       saveState(true);
       renderMealsTab();
@@ -3810,6 +4044,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 // ================= GYM & NUTREND ISO WHEY PROZERO =================
+let gymPerson = 'ster';
 let gymChecked = true;
 let wheyScoops = 1;
 let wheyLiquid = 'water';
@@ -3821,9 +4056,19 @@ function updateWheySummary() {
   const liqProt = wheyLiquid === 'milk' ? 8 : 0;
   const totalKcal = baseKcal + liqKcal;
   const totalProt = baseProt + liqProt;
+  const whoName = gymPerson === 'kyr' ? 'Κυριακή' : 'Στέργιος';
   document.getElementById('wheySummary').textContent =
-    `Σύνολο: +${totalKcal} kcal • +${totalProt}g Πρωτεΐνη (Στέργιος)`;
+    `Σύνολο: +${totalKcal} kcal • +${totalProt}g Πρωτεΐνη (${whoName})`;
 }
+
+document.querySelectorAll('#gymPersonSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#gymPersonSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    gymPerson = btn.dataset.gp;
+    updateWheySummary();
+  });
+});
 
 function toggleGymCheck() {
   gymChecked = !gymChecked;
@@ -3835,9 +4080,11 @@ function toggleGymCheck() {
 }
 
 document.getElementById('openGymBtn').addEventListener('click', () => {
+  gymPerson = personFilter === 'kyr' ? 'kyr' : 'ster';
   gymChecked = true;
   wheyScoops = 1;
   wheyLiquid = 'water';
+  document.querySelectorAll('#gymPersonSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.gp === gymPerson));
   document.getElementById('gymToggleRow').classList.add('selected');
   document.getElementById('gymToggleIcon').textContent = '✅ Ναι';
   document.getElementById('gymToggleIcon').style.color = 'var(--kyr)';
@@ -3872,7 +4119,7 @@ document.getElementById('saveGymBtn').addEventListener('click', () => {
   const liqTxt = wheyLiquid === 'milk' ? 'με γάλα 1,5%' : 'με νερό';
   state.extras[selectedDate].push({
     id: 'w_' + Date.now(),
-    person: 'ster',
+    person: gymPerson,
     type: 'whey',
     scoops: wheyScoops,
     label: `Nutrend ISO Whey (${wheyScoops} scoop, ${liqTxt})${gymChecked ? ' + Gym' : ''}`,
@@ -5141,7 +5388,13 @@ async function syncShoppingListWithPlan(silent) {
   const catalog = [];
   SHOP_CATEGORIES.forEach(c => c.items.forEach(it => catalog.push(`${it.id}: ${it.gr} (${it.cz}) [αρχική: ${it.qty}]`)));
 
-  const prompt = `Είσαι βοηθός αγορών σούπερ μάρκετ (Πράγα). Προσάρμοσε την εβδομαδιαία λίστα αγορών βάσει ΜΟΝΟ των γευμάτων που ΑΠΟΜΕΝΟΥΝ να φαγωθούν αυτή την εβδομάδα (όσα έχουν ήδη καταναλωθεί ΔΕΝ χρειάζεται να αγοραστούν ξανά).
+  const mode = state.shopPlanMode || 'next';
+  const lowIds = Object.keys(state.lowStock || {}).filter(k => state.lowStock[k]);
+  const modeInstructions = mode === 'next'
+    ? `ΣΤΟΧΟΣ: Οργάνωσε τη λίστα αγορών για την ΕΠΟΜΕΝΗ ΕΒΔΟΜΑΔΑ (πλήρες πρόγραμμα 7 ημερών), ΛΑΜΒΑΝΟΝΤΑΣ ΥΠΟΨΙΝ τα υπόλοιπα από αυτή την εβδομάδα (π.χ. αν παραλείφθηκαν γεύματα ή άλλαξε το μενού και περίσσεψαν υλικά, μείωσε την ποσότητα για την επόμενη εβδομάδα· αν κάποια υλικά τελείωσαν νωρίτερα [${lowIds.join(', ') || 'κανένα'}], κράτησε πλήρη ή αυξημένη ποσότητα).`
+    : `ΣΤΟΧΟΣ: Προσάρμοσε τη λίστα αγορών ΜΟΝΟ για τα γεύματα που ΑΠΟΜΕΝΟΥΝ αυτή την εβδομάδα (όσα έχουν ήδη καταναλωθεί ΔΕΝ χρειάζεται να αγοραστούν ξανά).`;
+
+  const prompt = `Είσαι βοηθός αγορών σούπερ μάρκετ (Πράγα). ${modeInstructions}
 
 ΓΕΥΜΑΤΑ ΠΟΥ ΚΑΤΑΝΑΛΩΘΗΚΑΝ ΗΔΗ (${consumedLines.length}):
 ${consumedLines.slice(0, 35).join('\n') || 'Κανένα ακόμα'}
@@ -5149,17 +5402,20 @@ ${consumedLines.slice(0, 35).join('\n') || 'Κανένα ακόμα'}
 ΓΕΥΜΑΤΑ ΠΟΥ ΑΠΟΜΕΝΟΥΝ (${remainingLines.length}):
 ${remainingLines.join('\n') || 'Κανένα'}
 
+ΥΛΙΚΑ ΠΟΥ ΣΗΜΕΙΩΘΗΚΑΝ ΟΤΙ ΤΕΛΕΙΩΣΑΝ ΝΩΡΙΤΕΡΑ: ${lowIds.join(', ') || 'Κανένα'}
+
 ΥΠΑΡΧΟΥΣΑ ΛΙΣΤΑ ΑΓΟΡΩΝ:
 ${catalog.join('\n')}
 
 ΟΔΗΓΙΕΣ:
-1. Για προϊόντα της λίστας που χρειάζονται ΜΙΚΡΟΤΕΡΗ ή ΜΕΓΑΛΥΤΕΡΗ ποσότητα για τα υπόλοιπα γεύματα, βάλε το itemId και τη νέα ποσότητα στο "qtyUpdates" (ωμό βάρος, σύντομα στα ελληνικά).
-2. Για προϊόντα που ΔΕΝ χρειάζονται καθόλου πλέον αυτή την εβδομάδα (π.χ. φαγώθηκαν ήδη ή άλλαξε το μενού), βάλε το itemId τους στο "skipIds".
-3. Αν κάποια αλλαγή στο μενού έφερε ΝΕΟ υλικό που δεν υπάρχει στη λίστα, πρόσθεσέ το στο "addItems" με ελληνικό & τσέχικο όνομα και ποσότητα.
-4. Γράψε ένα σύντομο "summary" (1-2 προτάσεις στα ελληνικά).
+1. Για προϊόντα της λίστας που χρειάζονται ΜΙΚΡΟΤΕΡΗ ή ΜΕΓΑΛΥΤΕΡΗ ποσότητα, βάλε το itemId και τη νέα ποσότητα στο "qtyUpdates" (ωμό βάρος, σύντομα στα ελληνικά).
+2. Για προϊόντα που ΔΕΝ χρειάζονται καθόλου (π.χ. περίσσεψαν ή άλλαξε το μενού), βάλε το itemId τους στο "skipIds".
+3. Αν από τα γεύματα που φαγώθηκαν φαίνεται ότι κάποιο βασικό υλικό καταναλώθηκε ΠΕΡΙΣΣΟΤΕΡΟ από το κανονικό και θα τελειώσει νωρίτερα, βάλε το itemId στο "earlyOutIds".
+4. Αν κάποια αλλαγή στο μενού έφερε ΝΕΟ υλικό, πρόσθεσέ το στο "addItems".
+5. Γράψε ένα σύντομο "summary" (1-2 προτάσεις στα ελληνικά).
 
 Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown:
-{"summary":"...","qtyUpdates":{"m1":"1,2 κιλά"},"skipIds":["g6"],"addItems":[{"gr":"Σολομός καπνιστός","cz":"uzený losos","qty":"200 γρ."}]}`;
+{"summary":"...","qtyUpdates":{"m1":"1,8 κιλά"},"skipIds":["g6"],"earlyOutIds":[],"addItems":[{"gr":"Σολομός καπνιστός","cz":"uzený losos","qty":"200 γρ."}]}`;
 
   try {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -5199,8 +5455,19 @@ ${catalog.join('\n')}
       });
     }
 
+    if (Array.isArray(parsed.earlyOutIds) && parsed.earlyOutIds.length > 0) {
+      if (!state.lowStock) state.lowStock = {};
+      parsed.earlyOutIds.forEach(id => {
+        if (typeof id === 'string') {
+          state.lowStock[id] = true;
+          state.shopChecked[id] = false;
+        }
+      });
+    }
+
     state.shopOverrides = {
       updatedAt: Date.now(),
+      mode,
       summary: String(parsed.summary || 'Η λίστα προσαρμόστηκε στα υπόλοιπα γεύματα.'),
       qtyUpdates: cleanQty,
       skipIds: cleanSkip
@@ -5218,11 +5485,117 @@ ${catalog.join('\n')}
 
 document.getElementById('syncShopPlanBtn').addEventListener('click', () => syncShoppingListWithPlan(false));
 
+// ================= I18N (EL / EN) =================
+const EN_DAYS_SHORT = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+const EN_DAYS_FULL  = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+const EN_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const EN_MEAL_TITLES = { bf: '🌅 Breakfast', lu: '☀️ Lunch', sn: '🍎 Snack', di: '🌙 Dinner' };
+const EN_COOK_BADGES = {
+  '🍳 Μαγείρεμα': '🍳 Cooking',
+  '🍲 Διπλή δόση (και για Τετ.)': '🍲 Double batch (for Wed)',
+  '♻️ Από Τρίτη': '♻️ Leftovers (Tue)',
+  '🍲 Διπλή δόση (και για Σάβ.)': '🍲 Double batch (for Sat)',
+  '♻️ Από Παρ/κή': '♻️ Leftovers (Fri)'
+};
+
+function isEn() { return state.lang === 'en'; }
+
+function applyLanguage() {
+  const en = isEn();
+  document.documentElement.lang = en ? 'en' : 'el';
+  const lb = document.getElementById('langBtn');
+  if (lb) lb.textContent = en ? 'EL' : 'EN';
+
+  // Topbar
+  const bt = document.querySelector('.brand-title');
+  const bs = document.querySelector('.brand-sub');
+  if (bt) bt.textContent = en ? 'Diet & Shopping' : 'Διατροφή & Ψώνια';
+  if (bs) bs.textContent = en ? 'Kyriaki & Stergios • Prague' : 'Κυριακή & Στέργιος • Πράγα';
+
+  // Bottom nav
+  const navLabels = en ? ['Meals', 'Shopping', 'Progress'] : ['Γεύματα', 'Ψώνια', 'Πρόοδος'];
+  document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+    const sp = btn.querySelectorAll('span')[1];
+    if (sp && navLabels[i]) sp.textContent = navLabels[i];
+  });
+
+  // Person filter
+  const pf = document.querySelectorAll('#personFilter .seg-btn');
+  const pfLbls = en ? ['Both', 'Kyriaki', 'Stergios'] : ['Και οι δύο', 'Κυριακή', 'Στέργιος'];
+  pf.forEach((b, i) => { if (pfLbls[i]) b.textContent = pfLbls[i]; });
+
+  // Today jump button
+  const jt = document.getElementById('jumpTodayBtn');
+  if (jt) jt.textContent = en ? 'Today' : 'Σήμερα';
+
+  // Quick action cards
+  const setAct = (id, title, sub) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const t = el.querySelector('.action-title');
+    const s = el.querySelector('.action-sub');
+    if (t) t.textContent = title;
+    if (s && sub) s.textContent = sub;
+  };
+  setAct('openPivoBtn', 'Pivo Trade', en ? 'Swap calories for beer' : 'Ανταλλαγή για μπύρα');
+  setAct('openScanBtn', en ? 'AI Food Scan' : 'Σάρωση AI', en ? 'Photo → Calories' : 'Φώτο → Θερμίδες');
+  setAct('openGymBtn', en ? 'Gym & ISO Whey Prozero' : 'Γυμναστήριο & ISO Whey Prozero', null);
+  setAct('openCoachBtn', en ? 'AI Day Coach Chat' : 'Συζήτηση με AI (Πλάνο Ημέρας)', en ? 'Adjust rest of day by time & whey' : 'Προσαρμογή υπολοίπου ημέρας με βάση ώρα & whey');
+
+  // Shopping tab static labels
+  const shopName = document.querySelector('#tab-shop .day-name');
+  if (shopName) shopName.textContent = en ? '🛒 Shopping & Budget' : '🛒 Ψώνια & Budget';
+
+  const sf = document.querySelectorAll('#shopFilter .seg-btn');
+  const sfLbls = en ? ['All', 'Remaining items', 'Bought'] : ['Όλα', 'Υπόλοιπα υλικά', 'Αγορασμένα'];
+  sf.forEach((b, i) => { if (sfLbls[i]) b.textContent = sfLbls[i]; });
+
+  setAct('openReceiptBtn', en ? 'AI Receipt' : 'Απόδειξη AI', en ? 'Photo → Prices & Budget' : 'Φώτο → Τιμές & Budget');
+  setAct('checkDealsBtn', en ? 'Weekly Deals' : 'Προσφορές', en ? 'Weekly flyers' : 'Φυλλάδια εβδομάδας');
+
+  const syncShopBtn = document.getElementById('syncShopPlanBtn');
+  if (syncShopBtn) syncShopBtn.textContent = en
+    ? '✨ Sync Shopping List with Meals & Consumption (AI)'
+    : '✨ Προσαρμογή Λίστας βάσει Πλάνου & Κατανάλωσης (AI)';
+
+  const shopSearch = document.getElementById('shopSearch');
+  if (shopSearch) shopSearch.placeholder = en ? 'Search (e.g. chicken, tvaroh)...' : 'Αναζήτηση (π.χ. κοτόπουλο, tvaroh)...';
+
+  const customInp = document.getElementById('customItemInput');
+  if (customInp) customInp.placeholder = en ? '+ Add extra item...' : '+ Προσθήκη επιπλέον προϊόντος...';
+
+  const resetShop = document.getElementById('resetShopBtn');
+  if (resetShop) resetShop.textContent = en ? '↺ Reset Shopping List' : '↺ Επαναφορά Λίστας Ψωνιών';
+
+  // Progress tab
+  const progName = document.querySelector('#tab-progress .day-name');
+  if (progName) progName.textContent = en ? '📊 Weekly Progress' : '📊 Εβδομαδιαία Πρόοδος';
+
+  const scSeg = document.querySelectorAll('#spendChartSeg .seg-btn');
+  const scLbls = en ? ['Weeks', 'Months', 'Year'] : ['Εβδομάδες', 'Μήνες', 'Έτος'];
+  scSeg.forEach((b, i) => { if (scLbls[i]) b.textContent = scLbls[i]; });
+
+  const resetWk = document.getElementById('resetWeekBtn');
+  if (resetWk) resetWk.textContent = en ? '🗑️ New Week (Reset Meals & Water)' : '🗑️ Νέα Εβδομάδα (Μηδενισμός Γευμάτων & Νερού)';
+
+  // Re-render dynamic views
+  renderMealsTab();
+  if (!document.getElementById('tab-shop').classList.contains('hidden')) renderShopTab();
+  if (!document.getElementById('tab-progress').classList.contains('hidden')) renderProgressTab();
+}
+
+document.getElementById('langBtn').addEventListener('click', () => {
+  state.lang = isEn() ? 'el' : 'en';
+  saveState();
+  applyLanguage();
+  showToast(isEn() ? 'Language: English 🇬🇧' : 'Γλώσσα: Ελληνικά 🇬🇷');
+});
+
 // Init
 checkUrlAutoSync();
 applyTheme();
 updateFbUI();
-renderMealsTab();
+applyLanguage();
 pullFromFirebase(false);
 </script>
 </body>
