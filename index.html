@@ -1118,24 +1118,44 @@
   <div class="modal-backdrop" id="shareModal">
     <div class="modal-sheet">
       <div class="modal-head">
-        <div class="modal-title">📤 Κοινοποίηση & Sync</div>
+        <div class="modal-title">☁️ Αυτόματος Συγχρονισμός & Share</div>
         <button class="close-btn" onclick="closeModal('shareModal')">✕</button>
       </div>
 
-      <div class="info-box">
-        <strong>1. Στείλε το Link στην Κυριακή:</strong><br>
-        Πάτα παρακάτω για να μοιραστείς το link της εφαρμογής σε WhatsApp / Viber / Messenger.
+      <!-- Auto-Sync Firebase -->
+      <div class="info-box" style="border-color:var(--kyr-border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="color:var(--kyr);">☁️ Live Auto-Sync (Firebase)</strong>
+          <span id="fbStatusBadge" class="small-muted" style="font-weight:700;">⚪ Ανενεργό</span>
+        </div>
+        <div class="small-muted" style="margin-bottom:8px;">
+          Βάλε το URL της Firebase Realtime Database μία φορά. Ό,τι τσεκάρετε σε γεύματα & ψώνια θα συγχρονίζει αυτόματα και στα δύο κινητά!
+        </div>
+        <div id="fbConfigForm">
+          <input type="url" class="text-input" id="fbUrlInput" placeholder="https://...-default-rtdb.europe-west1.firebasedatabase.app" style="margin-bottom:6px; font-size:13px;" />
+          <div style="display:flex; gap:6px;">
+            <input type="text" class="text-input" id="fbRoomInput" placeholder="Κωδικός (π.χ. stergios-kyriaki)" value="stergios-kyriaki" style="font-size:13px;" />
+            <button class="icon-btn accent" id="saveFbBtn" style="height:auto; padding:0 14px;">Σύνδεση</button>
+          </div>
+        </div>
+        <div id="fbConnectedBar" class="hidden" style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn-secondary" id="syncNowBtn" style="padding:8px 10px; font-size:12.5px;">🔄 Συγχρονισμός Τώρα</button>
+          <button class="del-btn" id="disconnectFbBtn" style="white-space:nowrap; padding:8px 10px;">Αποσύνδεση</button>
+        </div>
       </div>
-      <button class="btn-primary" id="shareLinkBtn" style="margin-bottom:14px;">📲 Αποστολή Link Εφαρμογής</button>
 
       <div class="info-box">
-        <strong>2. Συγχρονισμός Προόδου & Ψωνιών (Sync Code):</strong><br>
-        Κάνε <em>Αντιγραφή Κωδικού</em> για να στείλεις τα τσεκαρισμένα ψώνια & γεύματα στο άλλο κινητό, ή κάνε <em>Επικόλληση</em> εδώ για να τα περάσεις.
+        <strong>📲 Στείλε το Link στην Κυριακή:</strong><br>
+        Αν έχεις ενεργοποιήσει το Auto-Sync, το link που θα στείλεις θα συνδέσει <strong>αυτόματα</strong> και το iPhone της χωρίς να χρειαστεί να βάλει το URL!
       </div>
-      <button class="btn-secondary" id="copySyncBtn" style="margin-bottom:10px;">📋 Αντιγραφή Sync Code</button>
+      <button class="btn-primary" id="shareLinkBtn" style="margin-bottom:14px;">📲 Αποστολή Link στην Κυριακή</button>
 
-      <textarea class="note-input" id="importSyncInput" rows="2" placeholder="Κάνε paste εδώ τον Sync Code από το άλλο κινητό..."></textarea>
-      <button class="btn-primary" id="importSyncBtn" style="margin-top:8px;">⬇️ Εισαγωγή Δεδομένων</button>
+      <details style="margin-top:4px;">
+        <summary class="small-muted" style="cursor:pointer; font-weight:700; margin-bottom:8px;">Χειροκίνητος Sync Code (εφεδρικό)</summary>
+        <button class="btn-secondary" id="copySyncBtn" style="margin-bottom:8px;">📋 Αντιγραφή Sync Code</button>
+        <textarea class="note-input" id="importSyncInput" rows="2" placeholder="Κάνε paste εδώ τον Sync Code..."></textarea>
+        <button class="btn-primary" id="importSyncBtn" style="margin-top:8px;">⬇️ Εισαγωγή Δεδομένων</button>
+      </details>
     </div>
   </div>
 
@@ -1348,6 +1368,8 @@ const PIVO_SWAPS = [
 // ================= STATE =================
 const STORAGE_KEY = 'diatrofi_prague_v4';
 const API_KEY_STORAGE = 'diatrofi_gemini_key';
+const FB_URL_STORAGE = 'diatrofi_fb_url';
+const FB_ROOM_STORAGE = 'diatrofi_fb_room';
 
 function getTodayId() {
   const map = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -1357,6 +1379,7 @@ function getTodayId() {
 function defaultState() {
   return {
     theme: 'dark',
+    updatedAt: 0,
     checked: {},       // { "mon_bf_kyr": true }
     water: {},         // { "mon_kyr": 4 }
     notes: {},         // { "mon": "..." }
@@ -1386,8 +1409,10 @@ let beerQty = 1;
 let selectedSwaps = new Set();
 let scanPerson = 'ster';
 
-function saveState() {
+function saveState(skipCloud) {
+  if (!skipCloud) state.updatedAt = Date.now();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (!skipCloud) scheduleCloudPush();
 }
 
 function showToast(msg) {
@@ -1964,11 +1989,170 @@ document.getElementById('resetWeekBtn').addEventListener('click', () => {
   showToast('Έτοιμοι για νέα εβδομάδα! 💪');
 });
 
-// ================= SHARE / SYNC =================
-document.getElementById('shareBtn').addEventListener('click', () => openModal('shareModal'));
+// ================= FIREBASE AUTO-SYNC & SHARE =================
+let _pushTimer = null;
+let _isPushing = false;
+
+function getFbConfig() {
+  const url = (localStorage.getItem(FB_URL_STORAGE) || '').trim().replace(/\/+$/, '');
+  const room = (localStorage.getItem(FB_ROOM_STORAGE) || 'stergios-kyriaki').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  return { url, room: room || 'stergios-kyriaki' };
+}
+
+function getFbEndpoint() {
+  const { url, room } = getFbConfig();
+  if (!url) return null;
+  return `${url}/rooms/${encodeURIComponent(room)}.json`;
+}
+
+function updateFbUI() {
+  const { url, room } = getFbConfig();
+  const active = !!url;
+  const badge = document.getElementById('fbStatusBadge');
+  const form = document.getElementById('fbConfigForm');
+  const bar = document.getElementById('fbConnectedBar');
+  const shareBtn = document.getElementById('shareBtn');
+  if (active) {
+    badge.textContent = '🟢 Ενεργό (' + room + ')';
+    badge.style.color = 'var(--kyr)';
+    form.classList.add('hidden');
+    bar.classList.remove('hidden');
+    shareBtn.textContent = '🟢 Sync';
+  } else {
+    badge.textContent = '⚪ Ανενεργό';
+    badge.style.color = 'var(--text-muted)';
+    form.classList.remove('hidden');
+    bar.classList.add('hidden');
+    shareBtn.textContent = '📤 Sync';
+  }
+}
+
+function scheduleCloudPush() {
+  const ep = getFbEndpoint();
+  if (!ep) return;
+  clearTimeout(_pushTimer);
+  _pushTimer = setTimeout(pushToFirebase, 350);
+}
+
+async function pushToFirebase() {
+  const ep = getFbEndpoint();
+  if (!ep) return;
+  _isPushing = true;
+  try {
+    const payload = {
+      updatedAt: state.updatedAt || Date.now(),
+      checked: state.checked || {},
+      water: state.water || {},
+      notes: state.notes || {},
+      extras: state.extras || {},
+      shopChecked: state.shopChecked || {},
+      customShop: state.customShop || []
+    };
+    await fetch(ep, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    // Silent fail when offline
+  } finally {
+    _isPushing = false;
+  }
+}
+
+async function pullFromFirebase(manual) {
+  const ep = getFbEndpoint();
+  if (!ep || _isPushing) return;
+  try {
+    const resp = await fetch(ep, { cache: 'no-store' });
+    if (!resp.ok) {
+      if (manual) showToast('⚠️ Σφάλμα σύνδεσης Firebase');
+      return;
+    }
+    const remote = await resp.json();
+    if (!remote) {
+      // Empty room on server -> push local state if we have any
+      if (state.updatedAt > 0) await pushToFirebase();
+      if (manual) showToast('☁️ Συγχρονίστηκε!');
+      return;
+    }
+    const remoteTs = Number(remote.updatedAt) || 0;
+    const localTs = Number(state.updatedAt) || 0;
+    if (remoteTs > localTs) {
+      state.updatedAt = remoteTs;
+      state.checked = remote.checked || {};
+      state.water = remote.water || {};
+      state.notes = remote.notes || {};
+      state.extras = remote.extras || {};
+      state.shopChecked = remote.shopChecked || {};
+      state.customShop = Array.isArray(remote.customShop) ? remote.customShop : [];
+      saveState(true);
+      renderMealsTab();
+      renderShopTab();
+      renderProgressTab();
+      if (manual) showToast('☁️ Ενημερώθηκε από το cloud!');
+    } else if (localTs > remoteTs) {
+      await pushToFirebase();
+      if (manual) showToast('☁️ Συγχρονίστηκε!');
+    } else if (manual) {
+      showToast('☁️ Όλα είναι ενημερωμένα!');
+    }
+  } catch (e) {
+    if (manual) showToast('⚠️ Χωρίς σύνδεση');
+  }
+}
+
+// Check if link has auto-sync config in hash (#sync=...)
+function checkUrlAutoSync() {
+  try {
+    const hash = window.location.hash || '';
+    const match = hash.match(/sync=([^&]+)/);
+    if (match) {
+      const decoded = JSON.parse(decodeURIComponent(escape(atob(match[1]))));
+      if (decoded.url && decoded.url.startsWith('https://')) {
+        localStorage.setItem(FB_URL_STORAGE, decoded.url);
+        if (decoded.room) localStorage.setItem(FB_ROOM_STORAGE, decoded.room);
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        showToast('☁️ Auto-Sync ενεργοποιήθηκε αυτόματα!');
+      }
+    }
+  } catch (e) {}
+}
+
+document.getElementById('shareBtn').addEventListener('click', () => {
+  updateFbUI();
+  openModal('shareModal');
+});
+
+document.getElementById('saveFbBtn').addEventListener('click', async () => {
+  const url = document.getElementById('fbUrlInput').value.trim().replace(/\/+$/, '');
+  const room = document.getElementById('fbRoomInput').value.trim() || 'stergios-kyriaki';
+  if (!url.startsWith('https://')) {
+    return showToast('Βάλε έγκυρο https:// Firebase URL');
+  }
+  localStorage.setItem(FB_URL_STORAGE, url);
+  localStorage.setItem(FB_ROOM_STORAGE, room);
+  updateFbUI();
+  showToast('☁️ Συνδέθηκε! Συγχρονισμός...');
+  await pullFromFirebase(true);
+});
+
+document.getElementById('syncNowBtn').addEventListener('click', () => pullFromFirebase(true));
+
+document.getElementById('disconnectFbBtn').addEventListener('click', () => {
+  if (!confirm('Απενεργοποίηση αυτόματου συγχρονισμού σε αυτή τη συσκευή;')) return;
+  localStorage.removeItem(FB_URL_STORAGE);
+  updateFbUI();
+  showToast('Αποσυνδέθηκε');
+});
 
 document.getElementById('shareLinkBtn').addEventListener('click', async () => {
-  const url = window.location.href;
+  let url = window.location.origin + window.location.pathname;
+  const cfg = getFbConfig();
+  if (cfg.url) {
+    const token = btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+    url += '#sync=' + token;
+  }
   if (navigator.share) {
     try {
       await navigator.share({ title: 'Διατροφή & Ψώνια (Πράγα)', text: 'Το εβδομαδιαίο μας πρόγραμμα διατροφής & ψωνιών!', url });
@@ -1981,6 +2165,14 @@ document.getElementById('shareLinkBtn').addEventListener('click', async () => {
   } catch (e) {
     prompt('Αντέγραψε το link:', url);
   }
+});
+
+// Auto-poll every 4 seconds & on app focus
+setInterval(() => {
+  if (document.visibilityState === 'visible') pullFromFirebase(false);
+}, 4000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') pullFromFirebase(false);
 });
 
 document.getElementById('copySyncBtn').addEventListener('click', async () => {
@@ -2042,8 +2234,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 // Init
+checkUrlAutoSync();
 applyTheme();
+updateFbUI();
 renderMealsTab();
+pullFromFirebase(false);
 </script>
 </body>
 </html>
