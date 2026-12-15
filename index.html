@@ -450,6 +450,37 @@
       border-color: var(--danger);
       color: var(--danger);
     }
+    .pantry-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      color: var(--kyr);
+      border: 1px solid var(--kyr-border);
+      background: var(--kyr-bg);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pantry-pill.low {
+      color: var(--amber);
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+    }
+    .pantry-bar {
+      height: 5px;
+      background: var(--card-2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 5px;
+      max-width: 180px;
+    }
+    .pantry-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--kyr);
+    }
+    .pantry-bar-fill.low { background: var(--amber); }
     .price-chip.butcher { color: #f43f5e; border-color: rgba(244,63,94,0.35); background: rgba(244,63,94,0.12); }
     .week-nav-bar {
       display: flex;
@@ -1505,15 +1536,7 @@
         </div>
       </div>
 
-      <div class="meal-card">
-        <div class="meal-header"><div class="meal-title">📱 Εγκατάσταση στην Αρχική Οθόνη</div></div>
-        <div class="info-box">
-          <strong>Android (Chrome):</strong> Πάτα τις <strong>3 τελείες (⋮)</strong> επάνω δεξιά → <em>Προσθήκη στην αρχική οθόνη</em> / <em>Εγκατάσταση εφαρμογής</em>.<br><br>
-          <strong>iPhone (Safari):</strong> Πάτα το κουμπί <strong>Κοινοποίηση (↑)</strong> κάτω → <em>Προσθήκη στην οθόνη Αφετηρίας</em> → <em>Προσθήκη</em>.
-        </div>
-      </div>
 
-      <button class="btn-danger" id="resetWeekBtn">🗑️ Νέα Εβδομάδα (Μηδενισμός Γευμάτων & Νερού)</button>
     </section>
   </main>
 
@@ -1602,10 +1625,11 @@
         <button class="icon-btn" id="editKeyBtn" style="height:28px; font-size:11px;">Αλλαγή</button>
       </div>
 
-      <label class="field-label">Για ποιον;</label>
-      <div class="segmented" id="scanPersonSeg" style="grid-template-columns:1fr 1fr;">
+      <label class="field-label">Ποιος θα το φάει;</label>
+      <div class="segmented" id="scanPersonSeg" style="grid-template-columns:1fr 1fr 1fr;">
         <button class="seg-btn active" data-sp="ster">Στέργιος</button>
-        <button class="seg-btn" data-sp="kyr">Κυριακή</button>
+        <button class="seg-btn" data-sp="kyr">Κίκα</button>
+        <button class="seg-btn" data-sp="both">Και οι δύο</button>
       </div>
 
       <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" />
@@ -1933,13 +1957,22 @@
       </div>
 
       <div id="rcMatchedBox" class="hidden" style="margin-top:10px;">
-        <div class="small-muted" style="font-weight:700; margin-bottom:6px;">Προϊόντα που αναγνωρίστηκαν στη λίστα:</div>
-        <div id="rcMatchedList" style="margin-bottom:8px;"></div>
+        <div id="rcMatchedWrap" class="hidden">
+          <div class="small-muted" style="font-weight:700; margin-bottom:6px;">✅ Προϊόντα που υπάρχουν στη λίστα (θα τικαριστούν):</div>
+          <div id="rcMatchedList" style="margin-bottom:8px;"></div>
+        </div>
+        <div id="rcExtraWrap" class="hidden">
+          <div class="small-muted" style="font-weight:700; margin-bottom:6px; color:var(--purple);">➕ Έξτρα προϊόντα απόδειξης (θα μπουν έξτρα στη λίστα):</div>
+          <div id="rcExtraList" style="margin-bottom:8px;"></div>
+        </div>
         <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-bottom:6px; cursor:pointer;">
           <input type="checkbox" id="rcUpdatePricesChk" checked /> Ενημέρωση τιμών στα προϊόντα της λίστας
         </label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-bottom:6px; cursor:pointer;">
+          <input type="checkbox" id="rcMarkBoughtChk" checked /> Τικάρισμα ως αγορασμένα
+        </label>
         <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-bottom:10px; cursor:pointer;">
-          <input type="checkbox" id="rcMarkBoughtChk" checked /> Μαρκάρισμα ως αγορασμένα
+          <input type="checkbox" id="rcAddExtrasChk" checked /> Προσθήκη έξτρα προϊόντων στη λίστα
         </label>
       </div>
 
@@ -2344,6 +2377,23 @@ function getWeekDates(dateStr) {
   return out;
 }
 
+function getWeekKey(dateStr) {
+  return getWeekDates(dateStr || selectedDate)[0].dateStr;
+}
+
+function getWeekShop(dateStr) {
+  if (!state.shopByWeek || typeof state.shopByWeek !== 'object') state.shopByWeek = {};
+  const wk = getWeekKey(dateStr);
+  if (!state.shopByWeek[wk]) {
+    state.shopByWeek[wk] = { checked: {}, meta: {}, lowStock: {}, overrides: null };
+  }
+  const bucket = state.shopByWeek[wk];
+  if (!bucket.checked) bucket.checked = {};
+  if (!bucket.meta) bucket.meta = {};
+  if (!bucket.lowStock) bucket.lowStock = {};
+  return bucket;
+}
+
 function formatWeekRange(dateStr) {
   const wk = getWeekDates(dateStr);
   const first = wk[0], last = wk[6];
@@ -2392,8 +2442,9 @@ function defaultState() {
     selectedStores: ['rohlik', 'tesco', 'albert', 'butcher'],
     shopPlanMode: 'next', // 'next' | 'current'
     groupByStore: false,
-    lowStock: {},         // { "m1": true }
-    shopBoughtMeta: {}    // { "m1": { date, price, store, fromReceipt } }
+    lowStock: {},         // legacy
+    shopBoughtMeta: {},   // legacy
+    shopByWeek: {}        // { "2026-12-14": { checked: {}, meta: {}, lowStock: {}, overrides: null } }
   };
 }
 
@@ -2442,6 +2493,24 @@ function migrateLegacyKeys(st) {
       delete st.gym[did];
     }
   });
+  if (!st.shopByWeek || typeof st.shopByWeek !== 'object') st.shopByWeek = {};
+  const curWkKey = wk[0].dateStr;
+  const hasLegacyShop = (st.shopChecked && Object.keys(st.shopChecked).length > 0) ||
+                        (st.shopBoughtMeta && Object.keys(st.shopBoughtMeta).length > 0) ||
+                        (st.lowStock && Object.keys(st.lowStock).length > 0) ||
+                        !!st.shopOverrides;
+  if (hasLegacyShop && !st.shopByWeek[curWkKey]) {
+    st.shopByWeek[curWkKey] = {
+      checked: st.shopChecked || {},
+      meta: st.shopBoughtMeta || {},
+      lowStock: st.lowStock || {},
+      overrides: st.shopOverrides || null
+    };
+    st.shopChecked = {};
+    st.shopBoughtMeta = {};
+    st.lowStock = {};
+    st.shopOverrides = null;
+  }
   return st;
 }
 
@@ -2463,6 +2532,7 @@ function normalizeState(parsed) {
   if (!merged.shopPlanMode) merged.shopPlanMode = 'next';
   if (!merged.lowStock || typeof merged.lowStock !== 'object') merged.lowStock = {};
   if (!merged.shopBoughtMeta || typeof merged.shopBoughtMeta !== 'object') merged.shopBoughtMeta = {};
+  if (!merged.shopByWeek || typeof merged.shopByWeek !== 'object') merged.shopByWeek = {};
   return migrateLegacyKeys(merged);
 }
 
@@ -3001,48 +3071,59 @@ function getUncheckedMealsForPerson(dateStr, p) {
   return dayObj.meals.filter(m => !state.checked[`${dateStr}_${m.key}_${p}`]).map(m => getMealData(dateStr, m));
 }
 
+function getScanTargets() {
+  return scanPerson === 'both' ? ['ster', 'kyr'] : [scanPerson];
+}
+
 function evaluateScanVerdict() {
   const vBox = document.getElementById('scanVerdictBox');
   const adjBtn = document.getElementById('addAndAdjustBtn');
   const addBtn = document.getElementById('addScanMealBtn');
   const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
-  const ctx = getPersonDayContext(selectedDate, scanPerson);
-  const remaining = ctx.remainingKcal;
-  const afterEating = remaining - kcal;
-  const unchecked = getUncheckedMealsForPerson(selectedDate, scanPerson);
+  const targets = getScanTargets();
+  const whoLabel = scanPerson === 'both' ? 'Και οι δύο' : (scanPerson === 'kyr' ? 'Κίκα' : 'Στέργιος');
+
   const now = new Date();
   const hour = now.getHours();
   const timeStr = now.toTimeString().slice(0, 5);
   const isLateNight = (selectedDate === getTodayDateStr()) && (hour >= 22 || hour < 5);
 
-  vBox.classList.remove('hidden', 'ok', 'warn', 'stop');
-  adjBtn.classList.add('hidden');
-  addBtn.textContent = '✅ Να το φάω (Προσθήκη όπως είναι)';
+  // Check remaining kcal & unchecked meals across selected target(s)
+  let minAfter = Infinity;
+  let totalUnchecked = 0;
+  const details = targets.map(p => {
+    const ctx = getPersonDayContext(selectedDate, p);
+    const after = ctx.remainingKcal - kcal;
+    if (after < minAfter) minAfter = after;
+    const unch = getUncheckedMealsForPerson(selectedDate, p);
+    totalUnchecked += unch.length;
+    const nm = p === 'kyr' ? 'Κίκα' : 'Στέργιος';
+    return `${nm}: ${after >= 0 ? 'υπόλοιπο ' + after : 'υπέρβαση +' + Math.abs(after)} kcal`;
+  });
 
-  if (isLateNight && afterEating < -100) {
+  vBox.classList.remove('hidden', 'ok', 'warn', 'stop');
+  addBtn.textContent = `✅ Προσθήκη στα γεύματα (${whoLabel}) χωρίς αλλαγή`;
+
+  if (isLateNight && minAfter < -100) {
     vBox.classList.add('stop');
-    vBox.innerHTML = `🚫 <strong>Δεν συνιστάται!</strong> Είναι ήδη <strong>${timeStr}</strong> (πολύ βράδυ) και ξεφεύγεις κατά <strong>+${Math.abs(afterEating)} kcal</strong> από τον στόχο σου.`;
-    addBtn.textContent = '⚠️ Να το φάω παρόλα αυτά';
-  } else if (isLateNight) {
-    vBox.classList.add('warn');
-    vBox.innerHTML = `🌙 <strong>Προσοχή στην ώρα (${timeStr}):</strong> Θερμιδικά χωράει (υπόλοιπο: ${afterEating} kcal), αλλά είναι πολύ βράδυ για φαγητό.`;
-  } else if (afterEating >= 0) {
+    vBox.innerHTML = `🚫 <strong>Προσοχή (${timeStr}):</strong> Πολύ βράδυ & ${details.join(' • ')}.`;
+  } else if (minAfter >= 0) {
     vBox.classList.add('ok');
-    vBox.innerHTML = `✅ <strong>Χωράει άνετα!</strong> Μετά από αυτό θα σου μένουν ακόμα <strong>${afterEating} kcal</strong> για σήμερα.`;
-    if (unchecked.length > 0 && kcal >= 250) {
-      adjBtn.classList.remove('hidden');
-      adjBtn.textContent = `✨ Να το φάω & Προσαρμογή των ${unchecked.length} υπολοίπων γευμάτων (AI)`;
-    }
-  } else if (unchecked.length > 0) {
+    vBox.innerHTML = `✅ <strong>Χωράει στον στόχο!</strong> (${details.join(' • ')})`;
+  } else if (totalUnchecked > 0) {
     vBox.classList.add('warn');
-    vBox.innerHTML = `⚠️ <strong>Ξεφεύγεις κατά +${Math.abs(afterEating)} kcal</strong>, αλλά έχεις ακόμα <strong>${unchecked.length}</strong> γεύμα(τα) σήμερα. Μπορώ να τα ελαφρύνω αυτόματα!`;
-    adjBtn.classList.remove('hidden');
-    adjBtn.textContent = `✨ Να το φάω & Αναπροσαρμογή Υπολοίπου (AI)`;
-    addBtn.textContent = '⚠️ Προσθήκη χωρίς αναπροσαρμογή';
+    vBox.innerHTML = `⚠️ <strong>Υπέρβαση θερμίδων</strong> (${details.join(' • ')}). Πάτα παρακάτω για αυτόματη αναπροσαρμογή των υπολοίπων γευμάτων!`;
   } else {
     vBox.classList.add('stop');
-    vBox.innerHTML = `🚫 <strong>Ξεφεύγεις κατά +${Math.abs(afterEating)} kcal!</strong> Έχεις ολοκληρώσει τα γεύματα της ημέρας (υπόλοιπο: ${remaining} kcal). Καλύτερα να το αποφύγεις.`;
-    addBtn.textContent = '⚠️ Να το φάω παρόλα αυτά';
+    vBox.innerHTML = `🚫 <strong>Ξεφεύγεις από τον στόχο</strong> (${details.join(' • ')}) — έχουν ολοκληρωθεί όλα τα γεύματα της ημέρας.`;
+  }
+
+  // Always show the AI adjust button whenever there is at least 1 remaining meal today
+  if (totalUnchecked > 0) {
+    adjBtn.classList.remove('hidden');
+    adjBtn.textContent = `✨ Να το φάει (${whoLabel}) & Αναπροσαρμογή Υπολοίπου (AI)`;
+  } else {
+    adjBtn.classList.add('hidden');
   }
 }
 
@@ -3065,18 +3146,20 @@ document.getElementById('addScanMealBtn').addEventListener('click', () => {
   const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
   const prot = Math.round(Number(document.getElementById('scanMealProt').value) || 0);
   if (!state.extras[selectedDate]) state.extras[selectedDate] = [];
-  state.extras[selectedDate].push({
-    id: 'ai_' + Date.now(),
-    person: scanPerson,
-    type: 'scan',
-    label: name,
-    kcal,
-    prot
+  getScanTargets().forEach((p, idx) => {
+    state.extras[selectedDate].push({
+      id: 'ai_' + Date.now() + '_' + idx,
+      person: p,
+      type: 'scan',
+      label: name,
+      kcal,
+      prot
+    });
   });
   saveState();
   closeModal('scanModal');
   renderMealsTab();
-  showToast('Προστέθηκε στη μέρα! ✅');
+  showToast('Προστέθηκε στα γεύματα! ✅');
 });
 
 document.getElementById('addAndAdjustBtn').addEventListener('click', async () => {
@@ -3086,13 +3169,7 @@ document.getElementById('addAndAdjustBtn').addEventListener('click', async () =>
   const name = document.getElementById('scanMealName').value.trim() || 'Σαρωμένο γεύμα';
   const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
   const prot = Math.round(Number(document.getElementById('scanMealProt').value) || 0);
-  const unchecked = getUncheckedMealsForPerson(selectedDate, scanPerson);
-  if (unchecked.length === 0) return;
-
-  const ctx = getPersonDayContext(selectedDate, scanPerson);
-  const newRemainingKcal = Math.max(200, ctx.remainingKcal - kcal);
-  const newRemainingProt = Math.max(20, ctx.remainingProt - prot);
-  const whoName = scanPerson === 'kyr' ? 'Κυριακή (θηλασμός)' : 'Στέργιος (υψηλή πρωτεΐνη)';
+  const targets = getScanTargets();
 
   const adjLoading = document.getElementById('scanAdjustLoading');
   const errBox = document.getElementById('scanError');
@@ -3100,12 +3177,37 @@ document.getElementById('addAndAdjustBtn').addEventListener('click', async () =>
   adjLoading.classList.remove('hidden');
 
   try {
-    const mealsDesc = unchecked.map(m => `${m.key} (${m.title}): "${m[scanPerson].text}" (${m[scanPerson].kcal} kcal, ${m[scanPerson].prot}g P)`).join('\n');
-    const wheyRule = ctx.wheyScoops >= 1
-      ? `ΣΗΜΑΝΤΙΚΟ: Ο χρήστης έχει ήδη πάρει ${ctx.wheyScoops} scoop whey σήμερα (όριο ημέρας: max 1.5 scoop). ΜΗΝ προτείνεις ξανά scoop whey / σκόνη πρωτεΐνης σε κανένα γεύμα — βάλε ΜΟΝΟ κανονικό φαγητό. Μην αφαιρείς τις θερμίδες/πρωτεΐνη του whey από τον στόχο των γευμάτων.`
-      : 'ΣΗΜΑΝΤΙΚΟ: Μην προτείνεις πάνω από 1.5 scoop whey συνολικά την ημέρα.';
-    const extrasInfo = ctx.nonWheyExtrasSummary ? `Ήδη καταγεγραμμένα extras σήμερα: ${ctx.nonWheyExtrasSummary}.` : '';
-    const prompt = `Ο χρήστης ${whoName} μόλις έφαγε επιπλέον: "${name}" (${kcal} kcal, ${prot}g πρωτεΐνη).
+    if (!state.extras[selectedDate]) state.extras[selectedDate] = [];
+    if (!state.overrides) state.overrides = {};
+
+    for (let i = 0; i < targets.length; i++) {
+      const p = targets[i];
+      const unchecked = getUncheckedMealsForPerson(selectedDate, p);
+
+      // 1. Log the scanned food as an entry in today's meals
+      state.extras[selectedDate].push({
+        id: 'ai_' + Date.now() + '_' + i,
+        person: p,
+        type: 'scan',
+        label: name,
+        kcal,
+        prot
+      });
+
+      if (unchecked.length === 0) continue;
+
+      // 2. Ask Gemini to adjust the remaining unchecked meals for this person
+      const ctx = getPersonDayContext(selectedDate, p);
+      const newRemainingKcal = Math.max(200, ctx.remainingKcal);
+      const newRemainingProt = Math.max(20, ctx.remainingProt);
+      const whoName = p === 'kyr' ? 'Κίκα / Κυριακή (θηλασμός)' : 'Στέργιος (υψηλή πρωτεΐνη)';
+
+      const mealsDesc = unchecked.map(m => `${m.key} (${m.title}): "${m[p].text}" (${m[p].kcal} kcal, ${m[p].prot}g P)`).join('\n');
+      const wheyRule = (p === 'ster' && ctx.wheyScoops >= 1)
+        ? `ΣΗΜΑΝΤΙΚΟ: Ο χρήστης έχει ήδη πάρει ${ctx.wheyScoops} scoop whey σήμερα (όριο ημέρας: max 1.5 scoop). ΜΗΝ προτείνεις ξανά scoop whey / σκόνη πρωτεΐνης σε κανένα γεύμα — βάλε ΜΟΝΟ κανονικό φαγητό. Μην αφαιρείς τις θερμίδες/πρωτεΐνη του whey από τον στόχο των γευμάτων.`
+        : (p === 'ster' ? 'ΣΗΜΑΝΤΙΚΟ: Μην προτείνεις πάνω από 1.5 scoop whey συνολικά την ημέρα.' : '');
+      const extrasInfo = ctx.nonWheyExtrasSummary ? `Ήδη καταγεγραμμένα extras σήμερα: ${ctx.nonWheyExtrasSummary}.` : '';
+      const prompt = `Ο χρήστης ${whoName} μόλις έφαγε επιπλέον: "${name}" (${kcal} kcal, ${prot}g πρωτεΐνη).
 ${extrasInfo}
 ${wheyRule}
 Αναπροσάρμοσε τα υπόλοιπα μη-ολοκληρωμένα γεύματα της ημέρας ώστε το ΑΘΡΟΙΣΜΑ τους να είναι περίπου ${newRemainingKcal} kcal και ~${newRemainingProt}g πρωτεΐνη (μειώνοντας κυρίως υδατάνθρακες/λάδι):
@@ -3113,49 +3215,37 @@ ${mealsDesc}
 Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown με κλειδιά τα meal keys (${unchecked.map(m=>m.key).join(', ')}):
 {"di":{"text":"Νέα ελαφρύτερη περιγραφή με γραμμάρια στα ελληνικά","kcal":380,"prot":45}}`;
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
-    const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error?.message || 'Σφάλμα Gemini API');
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error('Δεν μπόρεσα να αναπροσαρμόσω τα γεύματα.');
-    const adjusted = JSON.parse(jsonMatch[0]);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error?.message || 'Σφάλμα Gemini API');
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('Δεν μπόρεσα να αναπροσαρμόσω τα γεύματα.');
+      const adjusted = JSON.parse(jsonMatch[0]);
 
-    // 1. Log the scanned meal
-    if (!state.extras[selectedDate]) state.extras[selectedDate] = [];
-    state.extras[selectedDate].push({
-      id: 'ai_' + Date.now(),
-      person: scanPerson,
-      type: 'scan',
-      label: name,
-      kcal,
-      prot
-    });
-
-    // 2. Apply overrides ONLY for the selected person on each adjusted meal
-    if (!state.overrides) state.overrides = {};
-    unchecked.forEach(m => {
-      if (adjusted[m.key] && adjusted[m.key].text) {
-        const ovKey = `${selectedDate}_${m.key}`;
-        const existing = state.overrides[ovKey] || { kyr: Object.assign({}, m.kyr), ster: Object.assign({}, m.ster) };
-        existing[scanPerson] = {
-          text: String(adjusted[m.key].text),
-          kcal: Math.round(Number(adjusted[m.key].kcal) || m[scanPerson].kcal),
-          prot: Math.round(Number(adjusted[m.key].prot) || m[scanPerson].prot)
-        };
-        state.overrides[ovKey] = existing;
-      }
-    });
+      unchecked.forEach(m => {
+        if (adjusted[m.key] && adjusted[m.key].text) {
+          const ovKey = `${selectedDate}_${m.key}`;
+          const existing = state.overrides[ovKey] || { kyr: Object.assign({}, m.kyr), ster: Object.assign({}, m.ster) };
+          existing[p] = {
+            text: String(adjusted[m.key].text),
+            kcal: Math.round(Number(adjusted[m.key].kcal) || m[p].kcal),
+            prot: Math.round(Number(adjusted[m.key].prot) || m[p].prot)
+          };
+          state.overrides[ovKey] = existing;
+        }
+      });
+    }
 
     saveState();
     closeModal('scanModal');
     renderMealsTab();
-    showToast('✨ Αναπροσαρμόστηκε η μέρα & η λίστα ψωνιών!');
+    showToast('✨ Καταχωρήθηκε & αναπροσαρμόστηκε η μέρα!');
     syncShoppingListWithPlan(true);
   } catch (err) {
     errBox.textContent = '⚠️ ' + err.message;
@@ -3239,6 +3329,154 @@ setInterval(() => {
 let shopStoreView = 'mix'; // 'mix' | 'rohlik' | 'tesco' | 'albert'
 let _editPriceItemId = null;
 
+// ================= PANTRY / REMAINING INGREDIENTS CALCULATOR =================
+// Calculates remaining bought ingredients by subtracting what was consumed in checked meals
+const PANTRY_SPECS = {
+  // Meat & Fish
+  m1: { base: 2300, unit: 'γρ.', rx: /κοτόπουλ/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*(?:στήθος\s*)?(?:ψητό\s*)?κοτόπουλ/i },
+  m2: { base: 680,  unit: 'γρ.', rx: /μπιφτέκ|κιμά/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*μπιφτέκ/i },
+  m3: { base: 880,  unit: 'γρ.', rx: /ψαρονέφρ|μοσχάρ/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*(?:κοτόπουλο\s*ή\s*)?(?:ψαρονέφρ|άπαχο\s*μοσχάρ)/i },
+  m4: { base: 330,  unit: 'γρ.', rx: /σολομ/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*(?:φιλέτο\s*)?σολομ/i },
+  m5: { base: 3,    unit: 'κονσ.', rx: /τόνο/i },
+  m6: { base: 180,  unit: 'γρ.', rx: /γαλοπούλ/i },
+  // Dairy & Eggs
+  d1: { base: 30,   unit: 'τεμ.', rx: /αυγ|ομελέτα/i, eggMode: true },
+  d2: { base: 2650, unit: 'γρ.', rx: /γιαούρτ/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*(?:tvaroh\s*ή\s*)?γιαούρτ/i },
+  d3: { base: 1000, unit: 'ml',  rx: /γάλα/i },
+  d4: { base: 5,    unit: 'κεσ.', rx: /cottage/i },
+  d5: { base: 500,  unit: 'γρ.', rx: /tvaroh/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*(?:cottage\/)?tvaroh/i },
+  d6: { base: 225,  unit: 'γρ.', rx: /φέτα/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*φέτα/i },
+  d7: { base: 180,  unit: 'γρ.', rx: /eidam|gouda|κίτρινο\s*τυρ/i },
+  // Produce
+  p1: { base: 8,    unit: 'τεμ.', rx: /μπανάν/i, halfRx: /1\/2\s*μπανάν/i },
+  p2: { base: 7,    unit: 'τεμ.', rx: /μήλο|φρούτο/i },
+  p3: { base: 5,    unit: 'τεμ.', rx: /πορτοκάλ|μανταρίν|φρούτο/i },
+  p4: { base: 300,  unit: 'γρ.', rx: /μούρ/i },
+  p5: { base: 2,    unit: 'τεμ.', rx: /αβοκάντ/i, halfRx: /1\/2\s*αβοκάντ/i },
+  p6: { base: 4,    unit: 'τεμ.', rx: /λεμόν|σαλάτα|σολομ/i },
+  p7: { base: 700,  unit: 'γρ.', rx: /σαλάτα|σπανάκ/i },
+  p8: { base: 6,    unit: 'τεμ.', rx: /σαλάτα|λαχανικ/i },
+  p9: { base: 500,  unit: 'γρ.', rx: /ντοματίν|σαλάτα/i },
+  p10:{ base: 4,    unit: 'τεμ.', rx: /σαλάτα|λαχανικ/i },
+  p11:{ base: 4,    unit: 'τεμ.', rx: /λαχανικ|ομελέτα|σαλάτα/i },
+  p12:{ base: 3,    unit: 'τεμ.', rx: /ψητά\s*λαχανικ|λαχανικ/i },
+  p13:{ base: 650,  unit: 'γρ.', rx: /μπρόκολ/i },
+  p14:{ base: 500,  unit: 'γρ.', rx: /φακές|λαχανικ|σαλάτα/i },
+  p15:{ base: 1500, unit: 'γρ.', rx: /πατάτες/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*πατάτες/i },
+  p16:{ base: 650,  unit: 'γρ.', rx: /γλυκοπατάτ/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*γλυκοπατάτ/i },
+  p17:{ base: 5,    unit: 'τεμ.', rx: /φακές|ρεβίθ|μπιφτέκ|σαλάτα/i },
+  p18:{ base: 1,    unit: 'κεφ.', rx: /φακές|ρεβίθ|ψητά\s*λαχανικ/i },
+  // Grains & Legumes
+  g1: { base: 500,  unit: 'γρ.', rx: /βρώμ/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*βρώμ/i },
+  g2: { base: 1000, unit: 'γρ.', rx: /ψωμ/i, numRx: /(\d+)\s*φέτ/i },
+  g3: { base: 6,    unit: 'τεμ.', rx: /τορτίγ/i },
+  g4: { base: 1,    unit: 'πακ.', rx: /ρυζογκοφρέτ/i },
+  g5: { base: 1,    unit: 'πακ.', rx: /παξιμάδ|φρυγαν/i },
+  g6: { base: 500,  unit: 'γρ.', rx: /φακές/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*φακές/i },
+  g7: { base: 800,  unit: 'γρ.', rx: /ρεβίθ/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*ρεβίθ/i },
+  g8: { base: 400,  unit: 'γρ.', rx: /φασόλ/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*(?:κόκκινα\s*)?φασόλ/i },
+  g9: { base: 500,  unit: 'γρ.', rx: /ρύζ|κινόα/i, numRx: /(\d+(?:[.,]\d+)?)\s*γρ\.?\s*ρύζ/i },
+  // Nuts & Basics
+  n1: { base: 100,  unit: 'γρ.', rx: /καρύδ/i },
+  n2: { base: 100,  unit: 'γρ.', rx: /αμύγδαλ/i },
+  n3: { base: 1,    unit: 'σετ', rx: /chia|κολοκυθόσπορ|λιναρόσπορ/i },
+  n4: { base: 600,  unit: 'γρ.', rx: /φακές|ρεβίθ/i },
+  n5: { base: 1,    unit: 'στοκ', rx: /ελαιόλαδ|λάδι|ταχίν|μέλι|κανέλ/i }
+};
+
+function formatPantryQty(val, unit) {
+  if (unit === 'γρ.') {
+    if (val >= 1000) return `${(val / 1000).toFixed(2).replace('.', ',').replace(/,?0+$/, '')} κιλά`;
+    return `${Math.max(10, Math.round(val / 10) * 10)} γρ.`;
+  }
+  if (unit === 'ml') {
+    if (val >= 1000) return `${(val / 1000).toFixed(1).replace('.', ',')} L`;
+    return `${Math.max(50, Math.round(val / 50) * 50)} ml`;
+  }
+  if (val < 1 && val > 0) return `${val.toFixed(1).replace('.', ',')} ${unit}`;
+  return `${Math.round(val * 10) / 10} ${unit}`.replace('.', ',');
+}
+
+function extractMealWeightForSpec(text, spec) {
+  const txt = String(text || '');
+  if (!spec.rx.test(txt)) return 0;
+  if (spec.eggMode) {
+    let eggs = 0;
+    const mWhole = txt.match(/(\d+)\s*(?:βραστό\s*)?αυγ/i);
+    if (mWhole) eggs += Number(mWhole[1]) || 0;
+    const mWhite = txt.match(/(\d+)\s*ασπράδ/i);
+    if (mWhite) eggs += Number(mWhite[1]) || 0;
+    return eggs > 0 ? eggs : 1;
+  }
+  if (spec.halfRx && spec.halfRx.test(txt)) return 0.5;
+  if (spec.numRx) {
+    const m = txt.match(spec.numRx);
+    if (m) return parseFloat(m[1].replace(',', '.')) || 1;
+  }
+  return 1;
+}
+
+function calcPantryStock(dateStr) {
+  const week = getWeekDates(dateStr);
+  const mealsList = [];
+  week.forEach(w => {
+    const dayObj = getDayTemplate(w.dateStr);
+    dayObj.meals.forEach(rawM => {
+      const m = getMealData(w.dateStr, rawM);
+      ['kyr', 'ster'].forEach(p => {
+        mealsList.push({
+          text: m[p].text || '',
+          checked: !!state.checked[`${w.dateStr}_${m.key}_${p}`]
+        });
+      });
+    });
+  });
+
+  // Also include milk used in whey shakes if any
+  const extraMilkCount = week.reduce((acc, w) => {
+    const ex = (state.extras[w.dateStr] || []).filter(x => /γάλα/i.test(x.label || ''));
+    return acc + ex.length;
+  }, 0);
+
+  const ws = getWeekShop(dateStr);
+  const result = {};
+  Object.entries(PANTRY_SPECS).forEach(([id, spec]) => {
+    const bought = !!ws.checked[id];
+    const isLow = !!(ws.lowStock && ws.lowStock[id]);
+    let planned = 0, consumed = 0;
+    mealsList.forEach(ml => {
+      const w = extractMealWeightForSpec(ml.text, spec);
+      if (w > 0) {
+        planned += w;
+        if (ml.checked) consumed += w;
+      }
+    });
+    if (id === 'd3' && extraMilkCount > 0) {
+      planned += extraMilkCount;
+      consumed += extraMilkCount;
+    }
+
+    const usedFrac = planned > 0 ? Math.min(1, consumed / planned) : 0;
+    const remFrac = isLow ? 0 : Math.max(0, 1 - usedFrac);
+    const remPct = Math.round(remFrac * 100);
+    const remVal = spec.base * remFrac;
+    const usedVal = spec.base - remVal;
+    const depleted = isLow || remPct <= 2;
+
+    result[id] = {
+      bought,
+      depleted,
+      remPct,
+      usedPct: 100 - remPct,
+      remLabel: depleted ? '0' : (['πακ.', 'σετ', 'στοκ', 'κεφ.'].includes(spec.unit) ? `${remPct}%` : `~${formatPantryQty(remVal, spec.unit)}`),
+      usedLabel: consumed > 0 && !['πακ.', 'σετ', 'στοκ', 'κεφ.'].includes(spec.unit)
+        ? `καταναλώθηκαν ~${formatPantryQty(usedVal, spec.unit)}`
+        : (consumed > 0 ? `χρησιμοποιήθηκε ${100 - remPct}%` : 'δεν έχει χρησιμοποιηθεί ακόμα')
+    };
+  });
+  return result;
+}
+
 function getItemPrices(itemId) {
   const base = BASELINE_PRICES[itemId] || { rohlik: 0, tesco: 0, albert: 0, butcher: 0 };
   const custom = (state.shopPrices && state.shopPrices[itemId]) || {};
@@ -3297,14 +3535,15 @@ function toggleGroupByStore() {
 }
 
 function toggleLowStock(id) {
-  if (!state.lowStock) state.lowStock = {};
-  if (state.lowStock[id]) {
-    delete state.lowStock[id];
-    showToast(isEn() ? 'Removed early-out alert' : 'Αφαιρέθηκε η ειδοποίηση');
+  const ws = getWeekShop(selectedDate);
+  if (ws.lowStock[id]) {
+    delete ws.lowStock[id];
+    showToast('Αφαιρέθηκε η ειδοποίηση');
   } else {
-    state.lowStock[id] = true;
-    state.shopChecked[id] = false; // needs to be bought!
-    showToast(isEn() ? '⚠️ Marked as ran out early!' : '⚠️ Σημειώθηκε ότι τελείωσε νωρίτερα!');
+    ws.lowStock[id] = true;
+    ws.checked[id] = false; // needs to be bought!
+    delete ws.meta[id];
+    showToast('⚠️ Σημειώθηκε ότι τελείωσε νωρίτερα!');
   }
   saveState();
   renderShopTab();
@@ -3313,7 +3552,8 @@ function toggleLowStock(id) {
 function renderLowStockBanner(allCats) {
   const box = document.getElementById('lowStockBanner');
   if (!box) return;
-  const lowIds = Object.keys(state.lowStock || {}).filter(k => state.lowStock[k]);
+  const ws = getWeekShop(selectedDate);
+  const lowIds = Object.keys(ws.lowStock || {}).filter(k => ws.lowStock[k]);
   if (lowIds.length === 0) {
     box.className = 'hidden';
     return;
@@ -3387,8 +3627,9 @@ function renderShopTab() {
   renderBudgetCard();
   renderLowStockBanner(allCats);
 
+  const ws = getWeekShop(selectedDate);
   const selectedStores = getSelectedStores();
-  const ov = state.shopOverrides || {};
+  const ov = ws.overrides || {};
   const qtyUpd = ov.qtyUpdates || {};
   const skipSet = new Set(Array.isArray(ov.skipIds) ? ov.skipIds : []);
 
@@ -3402,9 +3643,9 @@ function renderShopTab() {
   const itemAssign = {};
   allCats.forEach(c => c.items.forEach(it => {
     totalItems++;
-    if (state.shopChecked[it.id]) boughtItems++;
+    if (ws.checked[it.id]) boughtItems++;
     const { prices, deal } = getItemPrices(it.id);
-    const isSkipped = skipSet.has(it.id) && !(state.lowStock && state.lowStock[it.id]);
+    const isSkipped = skipSet.has(it.id) && !ws.lowStock[it.id];
 
     singleStoreTotals.rohlik  += prices.rohlik  || 0;
     singleStoreTotals.tesco   += prices.tesco   || 0;
@@ -3458,9 +3699,26 @@ function renderShopTab() {
   renderDealsBanner();
   renderShopSyncBanner();
 
+  const pantryMap = calcPantryStock(selectedDate);
+  const isPantryView = shopFilter === 'todo';
+
+  function matchesShopFilter(it) {
+    const bought = !!ws.checked[it.id];
+    const isLow = !!ws.lowStock[it.id];
+    if (isPantryView) {
+      // "Υπόλοιπα υλικά": ONLY bought items that still have unused quantity (Bought - Consumed in eaten meals)
+      if (!bought || isLow) return false;
+      const pm = pantryMap[it.id];
+      if (pm && pm.depleted) return false;
+      return true;
+    }
+    if (shopFilter === 'done' && !bought) return false;
+    return true;
+  }
+
   function renderOneShopItem(it) {
-    const bought = !!state.shopChecked[it.id];
-    const isLow = !!(state.lowStock && state.lowStock[it.id]);
+    const bought = !!ws.checked[it.id];
+    const isLow = !!ws.lowStock[it.id];
     const asg = itemAssign[it.id] || { store: null, price: 0, deal: null };
     const showStore = asg.store;
     const showPrice = asg.price || 0;
@@ -3469,7 +3727,7 @@ function renderShopTab() {
     const kupiUrl = `https://www.kupi.cz/hledej?f=${kupiQ}`;
 
     let priceBadge = '';
-    if (showPrice > 0 && showStore) {
+    if (!isPantryView && showPrice > 0 && showStore) {
       priceBadge = `<span class="price-chip ${isDeal ? 'deal' : showStore}">
         ${isDeal ? '🔥 ' : ''}${STORE_META[showStore].name}: ${isDeal ? '' : '~'}${showPrice} Kč${isDeal && asg.deal.note ? ' (' + asg.deal.note + ')' : ''}
       </span>`;
@@ -3477,20 +3735,35 @@ function renderShopTab() {
 
     const aiQty = qtyUpd[it.id];
     const isSkipped = skipSet.has(it.id) && !isLow;
-    const displayQty = isSkipped
-      ? '<span style="color:var(--text-muted); text-decoration:line-through;">' + it.qty + '</span> <strong style="color:var(--purple);">(' + (isEn() ? 'Not needed' : 'Δεν χρειάζεται') + ')</strong>'
-      : (aiQty ? `<strong style="color:var(--purple);">✨ ${aiQty}</strong>` : (it.qty || '1×'));
+    const pm = pantryMap[it.id];
 
-    return `<div class="shop-item ${bought || isSkipped ? 'bought' : ''}" onclick="toggleShop('${it.id}')">
-      <div class="shop-box">✓</div>
+    let subLineHtml = '';
+    let pantryBarHtml = '';
+    if (isPantryView) {
+      const remTxt = pm ? pm.remLabel : (it.qty || 'Διαθέσιμο');
+      const usedTxt = pm ? pm.usedLabel : 'από τα αγορασμένα';
+      const pct = pm ? pm.remPct : 100;
+      const lowCls = pct <= 35 ? 'low' : '';
+      subLineHtml = `<span class="pantry-pill ${lowCls}">🧊 Μένουν ${remTxt} (${pct}%)</span> <span class="small-muted">• ${usedTxt}</span>`;
+      pantryBarHtml = `<div class="pantry-bar"><div class="pantry-bar-fill ${lowCls}" style="width:${pct}%"></div></div>`;
+    } else {
+      const displayQty = isSkipped
+        ? '<span style="color:var(--text-muted); text-decoration:line-through;">' + it.qty + '</span> <strong style="color:var(--purple);">(Δεν χρειάζεται)</strong>'
+        : (aiQty ? `<strong style="color:var(--purple);">✨ ${aiQty}</strong>` : (it.qty || '1×'));
+      subLineHtml = `${it.cz} • ${displayQty}`;
+    }
+
+    return `<div class="shop-item ${!isPantryView && (bought || isSkipped) ? 'bought' : ''}" onclick="toggleShop('${it.id}')">
+      <div class="shop-box" style="${isPantryView ? 'background:var(--kyr-bg); border-color:var(--kyr); color:var(--kyr);' : ''}">${isPantryView ? '🧊' : '✓'}</div>
       <div style="flex:1; min-width:0;">
         <span class="shop-gr">${isLow ? '🚨 ' : ''}${it.gr}${it.fromAi ? ' <span style="font-size:10.5px; color:var(--purple); font-weight:800;">(AI)</span>' : ''}</span>
-        <span class="shop-cz">${it.cz} • ${displayQty}</span>
+        <span class="shop-cz" style="${isPantryView ? 'margin-top:3px;' : ''}">${subLineHtml}</span>
+        ${pantryBarHtml}
         <div class="shop-meta-row">
           ${priceBadge}
-          <button class="mini-act-btn ${isLow ? 'warn-on' : ''}" onclick="event.stopPropagation(); toggleLowStock('${it.id}')" title="Τελείωσε νωρίτερα">⚠️</button>
-          <button class="mini-act-btn" onclick="event.stopPropagation(); openPriceModal('${it.id}', '${it.gr.replace(/'/g, '')}', '${it.cz.replace(/'/g, '')}', '${(aiQty || it.qty || '1×').replace(/'/g, '')}')">✏️ Kč</button>
-          <a class="mini-act-btn" href="${kupiUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">🔎 Kupi</a>
+          <button class="mini-act-btn ${isLow ? 'warn-on' : ''}" onclick="event.stopPropagation(); toggleLowStock('${it.id}')" title="Τελείωσε νωρίτερα">${isPantryView ? '⚠️ Τελείωσε' : '⚠️'}</button>
+          ${!isPantryView ? `<button class="mini-act-btn" onclick="event.stopPropagation(); openPriceModal('${it.id}', '${it.gr.replace(/'/g, '')}', '${it.cz.replace(/'/g, '')}', '${(aiQty || it.qty || '1×').replace(/'/g, '')}')">✏️ Kč</button>` : ''}
+          ${!isPantryView ? `<a class="mini-act-btn" href="${kupiUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">🔎 Kupi</a>` : ''}
           ${it.custom ? `<button class="del-btn" style="padding:2px 6px; font-size:11px;" onclick="event.stopPropagation(); removeCustomShop('${it.id}')">✕</button>` : ''}
         </div>
       </div>
@@ -3498,21 +3771,26 @@ function renderShopTab() {
   }
 
   let html = '';
-  if (state.groupByStore) {
+  if (isPantryView) {
+    html += `<div class="info-box" style="border-color:var(--kyr-border); background:var(--kyr-bg); font-size:12.5px;">
+      <strong style="color:var(--kyr);">🧊 Υπόλοιπα υλικά (Ψυγείο / Ντουλάπι)</strong><br>
+      Υπολογίζονται αυτόματα από όσα έχετε <strong>αγοράσει</strong>, αφαιρώντας τα υλικά των γευμάτων που έχετε <strong>φάει</strong> αυτή την εβδομάδα. Αν κάτι τελείωσε νωρίτερα, πάτα <strong>⚠️ Τελείωσε</strong>.
+    </div>`;
+  }
+
+  if (state.groupByStore && !isPantryView) {
     // Group items by assigned store among selectedStores
     const byStore = {};
     selectedStores.forEach(s => { byStore[s] = []; });
     allCats.forEach(cat => cat.items.forEach(it => {
-      const bought = !!state.shopChecked[it.id];
-      if (shopFilter === 'todo' && bought) return;
-      if (shopFilter === 'done' && !bought) return;
+      if (!matchesShopFilter(it)) return;
       if (q && !(it.gr.toLowerCase().includes(q) || it.cz.toLowerCase().includes(q))) return;
       const st = (itemAssign[it.id] && itemAssign[it.id].store) || selectedStores[0];
       if (!byStore[st]) byStore[st] = [];
       byStore[st].push(it);
     }));
 
-    html = selectedStores.map(st => {
+    html += selectedStores.map(st => {
       const list = byStore[st] || [];
       if (list.length === 0) return '';
       const subSum = list.reduce((a, it) => a + ((itemAssign[it.id] && itemAssign[it.id].price) || 0), 0);
@@ -3525,11 +3803,9 @@ function renderShopTab() {
       </div>`;
     }).join('');
   } else {
-    html = allCats.map(cat => {
+    html += allCats.map(cat => {
       const filtered = cat.items.filter(it => {
-        const bought = !!state.shopChecked[it.id];
-        if (shopFilter === 'todo' && bought) return false;
-        if (shopFilter === 'done' && !bought) return false;
+        if (!matchesShopFilter(it)) return false;
         if (q && !(it.gr.toLowerCase().includes(q) || it.cz.toLowerCase().includes(q))) return false;
         return true;
       });
@@ -3541,7 +3817,14 @@ function renderShopTab() {
     }).join('');
   }
 
-  document.getElementById('shopList').innerHTML = html || `<div class="info-box" style="text-align:center;">${isEn() ? 'No items found.' : 'Δεν βρέθηκαν προϊόντα.'}</div>`;
+  const emptyMsg = isPantryView
+    ? (boughtItems === 0
+        ? 'Δεν υπάρχουν ακόμα αγορασμένα υλικά. Τσεκάρετε όσα αγοράσατε στην καρτέλα «Όλα» για να φαίνονται εδώ τα υπόλοιπα.'
+        : 'Όλα τα αγορασμένα υλικά έχουν καταναλωθεί! 🎉')
+    : 'Δεν βρέθηκαν προϊόντα.';
+
+  const hasCards = html.includes('class="cat-card"');
+  document.getElementById('shopList').innerHTML = hasCards ? html : (html + `<div class="info-box" style="text-align:center;">${emptyMsg}</div>`);
 }
 
 document.querySelectorAll('#shopModeSeg .seg-btn').forEach(btn => {
@@ -3667,9 +3950,9 @@ ${keyItemsList}
 });
 
 function toggleShop(id) {
-  const nowBought = !state.shopChecked[id];
-  state.shopChecked[id] = nowBought;
-  if (!state.shopBoughtMeta) state.shopBoughtMeta = {};
+  const ws = getWeekShop(selectedDate);
+  const nowBought = !ws.checked[id];
+  ws.checked[id] = nowBought;
   if (nowBought) {
     const { prices, deal } = getItemPrices(id);
     const sel = getSelectedStores();
@@ -3677,15 +3960,15 @@ function toggleShop(id) {
     if (deal && sel.includes(deal.store) && prices[deal.store] > 0 && prices[deal.store] <= best.price) {
       best = { store: deal.store, price: prices[deal.store] };
     }
-    state.shopBoughtMeta[id] = {
+    ws.meta[id] = {
       date: selectedDate,
       price: Math.round(Number(best.price) || 0),
       store: best.store || 'other',
       fromReceipt: false
     };
-    if (state.lowStock && state.lowStock[id]) delete state.lowStock[id];
+    if (ws.lowStock[id]) delete ws.lowStock[id];
   } else {
-    delete state.shopBoughtMeta[id];
+    delete ws.meta[id];
   }
   saveState();
   renderShopTab();
@@ -3693,7 +3976,9 @@ function toggleShop(id) {
 
 function removeCustomShop(id) {
   state.customShop = state.customShop.filter(c => c.id !== id);
-  delete state.shopChecked[id];
+  const ws = getWeekShop(selectedDate);
+  delete ws.checked[id];
+  delete ws.meta[id];
   if (state.shopPrices) delete state.shopPrices[id];
   saveState();
   renderShopTab();
@@ -3722,12 +4007,13 @@ document.querySelectorAll('#shopFilter .seg-btn').forEach(btn => {
 });
 
 document.getElementById('resetShopBtn').addEventListener('click', () => {
-  if (!confirm('Επαναφορά όλων των προϊόντων της λίστας σε μη αγορασμένα;')) return;
-  state.shopChecked = {};
-  state.shopBoughtMeta = {};
+  if (!confirm(`Επαναφορά όλων των προϊόντων της λίστας για την εβδομάδα ${formatWeekRange(selectedDate)} σε μη αγορασμένα;`)) return;
+  const ws = getWeekShop(selectedDate);
+  ws.checked = {};
+  ws.meta = {};
   saveState();
   renderShopTab();
-  showToast('Η λίστα επαναφέρθηκε');
+  showToast('Η λίστα της εβδομάδας επαναφέρθηκε');
 });
 
 // ================= PROGRESS =================
@@ -3775,23 +4061,7 @@ function renderProgressTab() {
   renderScaleSection();
 }
 
-document.getElementById('resetWeekBtn').addEventListener('click', () => {
-  const wk = getWeekDates(selectedDate);
-  if (!confirm(`Να μηδενιστούν τα γεύματα, το νερό, οι μπύρες και οι σημειώσεις ΜΟΝΟ για την εβδομάδα ${formatWeekRange(selectedDate)}; (Το ιστορικό του έτους, οι αποδείξεις & η ζυγαριά μένουν άθικτα)`)) return;
-  wk.forEach(w => {
-    const ds = w.dateStr;
-    Object.keys(state.checked || {}).forEach(k => { if (k.startsWith(ds + '_')) delete state.checked[k]; });
-    Object.keys(state.water || {}).forEach(k => { if (k.startsWith(ds + '_')) delete state.water[k]; });
-    Object.keys(state.overrides || {}).forEach(k => { if (k.startsWith(ds + '_')) delete state.overrides[k]; });
-    if (state.notes) delete state.notes[ds];
-    if (state.extras) delete state.extras[ds];
-    if (state.gym) delete state.gym[ds];
-  });
-  saveState();
-  renderMealsTab();
-  renderProgressTab();
-  showToast('Η εβδομάδα μηδενίστηκε! 💪');
-});
+
 
 // ================= FIREBASE AUTO-SYNC & SHARE =================
 let _pushTimer = null;
@@ -3863,7 +4133,8 @@ async function pushToFirebase() {
       shopPlanMode: state.shopPlanMode || 'next',
       groupByStore: !!state.groupByStore,
       lowStock: state.lowStock || {},
-      shopBoughtMeta: state.shopBoughtMeta || {}
+      shopBoughtMeta: state.shopBoughtMeta || {},
+      shopByWeek: state.shopByWeek || {}
     };
     await fetch(ep, {
       method: 'PUT',
@@ -3918,6 +4189,7 @@ async function pullFromFirebase(manual) {
       if (typeof remote.groupByStore === 'boolean') state.groupByStore = remote.groupByStore;
       state.lowStock = (remote.lowStock && typeof remote.lowStock === 'object') ? remote.lowStock : {};
       state.shopBoughtMeta = (remote.shopBoughtMeta && typeof remote.shopBoughtMeta === 'object') ? remote.shopBoughtMeta : {};
+      state.shopByWeek = (remote.shopByWeek && typeof remote.shopByWeek === 'object') ? remote.shopByWeek : {};
       migrateLegacyKeys(state);
       saveState(true);
       renderMealsTab();
@@ -4636,6 +4908,7 @@ document.getElementById('restoreOrigMealBtn').addEventListener('click', () => {
 
 // ================= BUDGET & RECEIPT AI SCANNER =================
 let _pendingReceiptMatches = [];
+let _pendingReceiptExtras = [];
 
 function getAllSpendEntries() {
   const entries = [];
@@ -4649,32 +4922,34 @@ function getAllSpendEntries() {
     });
   });
 
-  // Include checked shopping list items that are not already covered by a scanned receipt
-  const metaMap = state.shopBoughtMeta || {};
+  // Include checked shopping list items across all weeks (not already covered by a scanned receipt)
   const selStores = getSelectedStores();
-  const fallbackDate = getTodayDateStr();
-  Object.keys(state.shopChecked || {}).forEach(id => {
-    if (!state.shopChecked[id]) return;
-    const m = metaMap[id];
-    if (m && m.fromReceipt) return; // avoid double-counting with receipt
-    let price = 0, store = 'other', date = fallbackDate;
-    if (m && m.price > 0) {
-      price = Number(m.price) || 0;
-      store = STORE_META[m.store] ? m.store : 'other';
-      date = m.date || fallbackDate;
-    } else {
-      const { prices, deal } = getItemPrices(id);
-      let best = getCheapestStore(prices, selStores);
-      if (deal && selStores.includes(deal.store) && prices[deal.store] > 0 && prices[deal.store] <= best.price) {
-        best = { store: deal.store, price: prices[deal.store] };
+  Object.entries(state.shopByWeek || {}).forEach(([wkKey, bucket]) => {
+    if (!bucket || !bucket.checked) return;
+    const metaMap = bucket.meta || {};
+    Object.keys(bucket.checked).forEach(id => {
+      if (!bucket.checked[id]) return;
+      const m = metaMap[id];
+      if (m && m.fromReceipt) return; // avoid double-counting with receipt
+      let price = 0, store = 'other', date = wkKey;
+      if (m && m.price > 0) {
+        price = Number(m.price) || 0;
+        store = STORE_META[m.store] ? m.store : 'other';
+        date = m.date || wkKey;
+      } else {
+        const { prices, deal } = getItemPrices(id);
+        let best = getCheapestStore(prices, selStores);
+        if (deal && selStores.includes(deal.store) && prices[deal.store] > 0 && prices[deal.store] <= best.price) {
+          best = { store: deal.store, price: prices[deal.store] };
+        }
+        price = Math.round(Number(best.price) || 0);
+        store = (best.store && STORE_META[best.store]) ? best.store : 'other';
+        date = (m && m.date) || wkKey;
       }
-      price = Math.round(Number(best.price) || 0);
-      store = (best.store && STORE_META[best.store]) ? best.store : 'other';
-      date = (m && m.date) || fallbackDate;
-    }
-    if (price > 0) {
-      entries.push({ date, store, total: price, isReceipt: false });
-    }
+      if (price > 0) {
+        entries.push({ date, store, total: price, isReceipt: false });
+      }
+    });
   });
   return entries;
 }
@@ -4789,6 +5064,7 @@ document.getElementById('saveBudgetBtn').addEventListener('click', () => {
 // Receipt Modal & AI Photo Scanner
 document.getElementById('openReceiptBtn').addEventListener('click', () => {
   _pendingReceiptMatches = [];
+  _pendingReceiptExtras = [];
   document.getElementById('rcDate').value = selectedDate;
   document.getElementById('rcTotal').value = '';
   document.getElementById('rcNote').value = '';
@@ -4831,8 +5107,9 @@ document.getElementById('receiptPhotoInput').addEventListener('change', async (e
 4) total: συνολικό ποσό σε Kč (αριθμός)
 5) matchedItems: αντιστοίχισε όσα προϊόντα της απόδειξης ταιριάζουν με τη λίστα μας:
 ${catalog.join('\n')}
+6) extraItems: όσα άλλα προϊόντα υπάρχουν στην απόδειξη και ΔΕΝ ταιριάζουν με κανένα από την παραπάνω λίστα (με ελληνική ονομασία "gr", τσέχικη "cz" και τιμή "price" σε Kč).
 Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown:
-{"store":"butcher","storeName":"Maso","date":"2026-12-15","total":540,"matchedItems":[{"itemId":"m1","label":"Κοτόπουλο στήθος","price":320}]}`;
+{"store":"butcher","storeName":"Maso","date":"2026-12-15","total":540,"matchedItems":[{"itemId":"m1","label":"Κοτόπουλο στήθος","price":320}],"extraItems":[{"gr":"Καφές εσπρέσο","cz":"káva espresso","price":189}]}`;
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
     const resp = await fetch(url, {
@@ -4875,14 +5152,37 @@ ${catalog.join('\n')}
     _pendingReceiptMatches = Array.isArray(p.matchedItems)
       ? p.matchedItems.filter(x => x && x.itemId && Number(x.price) > 0)
       : [];
+    _pendingReceiptExtras = Array.isArray(p.extraItems)
+      ? p.extraItems.filter(x => x && (x.gr || x.cz || x.label))
+      : [];
 
+    const mWrap = document.getElementById('rcMatchedWrap');
+    const eWrap = document.getElementById('rcExtraWrap');
     if (_pendingReceiptMatches.length > 0) {
       document.getElementById('rcMatchedList').innerHTML = _pendingReceiptMatches.map(m =>
         `<div class="extra-item" style="margin-top:4px; padding:6px 8px;">
-          <span>${m.label || m.itemId}</span>
+          <span>✅ ${m.label || m.itemId}</span>
           <strong style="color:var(--kyr);">${Math.round(Number(m.price))} Kč</strong>
         </div>`
       ).join('');
+      mWrap.classList.remove('hidden');
+    } else {
+      mWrap.classList.add('hidden');
+    }
+
+    if (_pendingReceiptExtras.length > 0) {
+      document.getElementById('rcExtraList').innerHTML = _pendingReceiptExtras.map(ex =>
+        `<div class="extra-item" style="margin-top:4px; padding:6px 8px; border-color:var(--purple-border);">
+          <span>➕ ${ex.gr || ex.label || ex.cz}</span>
+          <strong style="color:var(--purple);">${Math.round(Number(ex.price) || 0)} Kč</strong>
+        </div>`
+      ).join('');
+      eWrap.classList.remove('hidden');
+    } else {
+      eWrap.classList.add('hidden');
+    }
+
+    if (_pendingReceiptMatches.length > 0 || _pendingReceiptExtras.length > 0) {
       mBox.classList.remove('hidden');
     }
 
@@ -4920,25 +5220,55 @@ document.getElementById('saveReceiptBtn').addEventListener('click', () => {
     total
   });
 
-  // Update item prices & checked state if matched
+  const updPrices = document.getElementById('rcUpdatePricesChk').checked;
+  const markBought = document.getElementById('rcMarkBoughtChk').checked;
+  const addExtras = document.getElementById('rcAddExtrasChk').checked;
+  const rws = getWeekShop(date);
+  if (!state.shopPrices) state.shopPrices = {};
+
+  // 1. Tick matched items & update their prices
   if (_pendingReceiptMatches.length > 0) {
-    const updPrices = document.getElementById('rcUpdatePricesChk').checked;
-    const markBought = document.getElementById('rcMarkBoughtChk').checked;
-    if (!state.shopPrices) state.shopPrices = {};
     _pendingReceiptMatches.forEach(m => {
       if (updPrices && ['rohlik','tesco','albert','butcher'].includes(store)) {
         if (!state.shopPrices[m.itemId]) state.shopPrices[m.itemId] = {};
         state.shopPrices[m.itemId][store] = Math.round(Number(m.price));
       }
       if (markBought) {
-        state.shopChecked[m.itemId] = true;
-        if (!state.shopBoughtMeta) state.shopBoughtMeta = {};
-        state.shopBoughtMeta[m.itemId] = {
+        rws.checked[m.itemId] = true;
+        rws.meta[m.itemId] = {
           date,
           price: Math.round(Number(m.price) || 0),
           store,
           fromReceipt: true
         };
+        if (rws.lowStock && rws.lowStock[m.itemId]) delete rws.lowStock[m.itemId];
+      }
+    });
+  }
+
+  // 2. Add extra receipt items to customShop and tick them as bought (fromReceipt: true to avoid double-counting budget)
+  if (addExtras && _pendingReceiptExtras.length > 0) {
+    if (!Array.isArray(state.customShop)) state.customShop = [];
+    _pendingReceiptExtras.forEach((ex, idx) => {
+      const grName = String(ex.gr || ex.label || ex.cz || '').trim();
+      if (!grName) return;
+      const czName = String(ex.cz || grName).trim();
+      const pr = Math.round(Number(ex.price) || 0);
+      let existing = state.customShop.find(c => c.gr.toLowerCase() === grName.toLowerCase());
+      let itemId;
+      if (existing) {
+        itemId = existing.id;
+      } else {
+        itemId = 'rc_ex_' + Date.now() + '_' + idx;
+        state.customShop.push({ id: itemId, gr: grName, cz: czName, qty: '1×', fromReceipt: true });
+      }
+      if (updPrices && pr > 0 && ['rohlik','tesco','albert','butcher'].includes(store)) {
+        if (!state.shopPrices[itemId]) state.shopPrices[itemId] = {};
+        state.shopPrices[itemId][store] = pr;
+      }
+      if (markBought) {
+        rws.checked[itemId] = true;
+        rws.meta[itemId] = { date, price: pr, store, fromReceipt: true };
       }
     });
   }
@@ -5404,7 +5734,7 @@ document.getElementById('applyCoachChangesBtn').addEventListener('click', () => 
 function renderShopSyncBanner() {
   const box = document.getElementById('shopSyncBanner');
   if (!box) return;
-  const ov = state.shopOverrides;
+  const ov = getWeekShop(selectedDate).overrides;
   if (!ov || !ov.summary) {
     box.className = 'hidden';
     return;
@@ -5423,7 +5753,7 @@ function renderShopSyncBanner() {
 }
 
 function clearShopOverrides() {
-  state.shopOverrides = null;
+  getWeekShop(selectedDate).overrides = null;
   state.customShop = (state.customShop || []).filter(c => !c.fromAi);
   saveState();
   renderShopTab();
@@ -5461,8 +5791,9 @@ async function syncShoppingListWithPlan(silent) {
   const catalog = [];
   SHOP_CATEGORIES.forEach(c => c.items.forEach(it => catalog.push(`${it.id}: ${it.gr} (${it.cz}) [αρχική: ${it.qty}]`)));
 
+  const ws = getWeekShop(selectedDate);
   const mode = state.shopPlanMode || 'next';
-  const lowIds = Object.keys(state.lowStock || {}).filter(k => state.lowStock[k]);
+  const lowIds = Object.keys(ws.lowStock || {}).filter(k => ws.lowStock[k]);
   const modeInstructions = mode === 'next'
     ? `ΣΤΟΧΟΣ: Οργάνωσε τη λίστα αγορών για την ΕΠΟΜΕΝΗ ΕΒΔΟΜΑΔΑ (πλήρες πρόγραμμα 7 ημερών), ΛΑΜΒΑΝΟΝΤΑΣ ΥΠΟΨΙΝ τα υπόλοιπα από αυτή την εβδομάδα (π.χ. αν παραλείφθηκαν γεύματα ή άλλαξε το μενού και περίσσεψαν υλικά, μείωσε την ποσότητα για την επόμενη εβδομάδα· αν κάποια υλικά τελείωσαν νωρίτερα [${lowIds.join(', ') || 'κανένα'}], κράτησε πλήρη ή αυξημένη ποσότητα).`
     : `ΣΤΟΧΟΣ: Προσάρμοσε τη λίστα αγορών ΜΟΝΟ για τα γεύματα που ΑΠΟΜΕΝΟΥΝ αυτή την εβδομάδα (όσα έχουν ήδη καταναλωθεί ΔΕΝ χρειάζεται να αγοραστούν ξανά).`;
@@ -5529,16 +5860,16 @@ ${catalog.join('\n')}
     }
 
     if (Array.isArray(parsed.earlyOutIds) && parsed.earlyOutIds.length > 0) {
-      if (!state.lowStock) state.lowStock = {};
       parsed.earlyOutIds.forEach(id => {
         if (typeof id === 'string') {
-          state.lowStock[id] = true;
-          state.shopChecked[id] = false;
+          ws.lowStock[id] = true;
+          ws.checked[id] = false;
+          delete ws.meta[id];
         }
       });
     }
 
-    state.shopOverrides = {
+    ws.overrides = {
       updatedAt: Date.now(),
       mode,
       summary: String(parsed.summary || 'Η λίστα προσαρμόστηκε στα υπόλοιπα γεύματα.'),
