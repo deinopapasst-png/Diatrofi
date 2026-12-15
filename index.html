@@ -1051,9 +1051,32 @@
       max-width: 680px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
     }
+    .cook-day-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .cook-day-card.done-day {
+      border-color: var(--kyr-border);
+      background: linear-gradient(135deg, var(--kyr-bg), var(--card));
+    }
+    .cook-day-card.leftover-day {
+      border-left: 3px solid var(--purple);
+    }
+    .cook-step-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-soft);
+      line-height: 1.5;
+    }
+    .cook-step-list li { margin-bottom: 5px; }
     .nav-btn {
       border: none;
       background: transparent;
@@ -1503,7 +1526,40 @@
       <button class="btn-secondary" id="resetShopBtn" style="margin-top:6px;">↺ Επαναφορά Λίστας Ψωνιών</button>
     </section>
 
-    <!-- TAB 3: PROGRESS & INFO -->
+    <!-- TAB 3: COOKING & RECIPES -->
+    <section id="tab-cook" class="hidden">
+      <!-- Full-Year Week Navigator (Cooking Tab) -->
+      <div class="week-nav-bar">
+        <button class="week-nav-btn" id="cookPrevWeekBtn" title="Προηγούμενη εβδομάδα">◀</button>
+        <button class="week-nav-center" id="cookOpenCalBtn">
+          <span>📅</span>
+          <span id="cookWeekRangeLabel">Εβδομάδα</span>
+        </button>
+        <button class="week-nav-btn hidden" id="cookJumpTodayBtn" style="font-size:11px; color:var(--kyr); border-color:var(--kyr-border);">Σήμερα</button>
+        <button class="week-nav-btn" id="cookNextWeekBtn" title="Επόμενη εβδομάδα">▶</button>
+      </div>
+
+      <div class="day-banner">
+        <div class="day-name">🍳 Μαγείρεμα & Συνταγές</div>
+        <span class="cook-badge" id="cookWeekProgressBadge">0 / 5 ημέρες</span>
+      </div>
+
+      <!-- AI Recipe & Weekly Meal Plan Chat Button -->
+      <button class="action-card coach" id="openCookChatBtn" style="margin-bottom:12px;">
+        <span style="display:flex; align-items:center; gap:10px;">
+          <span class="action-emoji">👨‍🍳</span>
+          <span>
+            <span class="action-title">Συζήτηση με AI για Συνταγές Εβδομάδας</span>
+            <span class="action-sub">Αλλαγή συνταγών → ενημερώνει Γεύματα & Ψώνια</span>
+          </span>
+        </span>
+        <span class="macro-pill" style="color:var(--purple); border-color:var(--purple-border);">Άνοιγμα</span>
+      </button>
+
+      <div id="cookScheduleList"></div>
+    </section>
+
+    <!-- TAB 4: PROGRESS & INFO -->
     <section id="tab-progress" class="hidden">
       <div class="day-banner">
         <div class="day-name">📊 Εβδομαδιαία Πρόοδος</div>
@@ -1561,6 +1617,10 @@
       <button class="nav-btn" data-tab="shop">
         <span class="nav-ico">🛒</span>
         <span>Ψώνια</span>
+      </button>
+      <button class="nav-btn" data-tab="cook">
+        <span class="nav-ico">🍳</span>
+        <span>Μαγείρεμα</span>
       </button>
       <button class="nav-btn" data-tab="progress">
         <span class="nav-ico">📊</span>
@@ -2074,6 +2134,40 @@
     </div>
   </div>
 
+  <!-- MODAL 12: AI RECIPE & COOKING CHAT -->
+  <div class="modal-backdrop" id="cookChatModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">👨‍🍳 AI Chef — Συνταγές Εβδομάδας</div>
+        <button class="close-btn" onclick="closeModal('cookChatModal')">✕</button>
+      </div>
+
+      <div id="cookChatContextBox" class="info-box" style="font-size:12px; padding:9px 11px; margin-bottom:8px;"></div>
+
+      <div class="chip-row">
+        <button class="quick-chip" onclick="useCookChatPreset('Πρότεινε μια νέα ιδέα για το μεσημεριανό της Πέμπτης αντί για ρεβίθια με μπιφτέκι, κρατώντας ίδιες θερμίδες και πρωτεΐνη.')">🔄 Αλλαγή Πέμπτης</button>
+        <button class="quick-chip" onclick="useCookChatPreset('Δώσε μου 3 γρήγορες μεσογειακές ιδέες για την επόμενη εβδομάδα με υψηλή πρωτεΐνη.')">💡 Νέες ιδέες εβδομάδας</button>
+        <button class="quick-chip" onclick="useCookChatPreset('Πώς να οργανώσω το batch cooking Τρίτης και Παρασκευής για να τελειώνω σε 40 λεπτά;')">⏱️ Tips γρήγορου prep</button>
+      </div>
+
+      <div id="cookChatBox" class="chat-box"></div>
+
+      <div id="cookChatLoading" class="hidden" style="text-align:center; padding:8px 0; font-size:12.5px;">
+        <span class="spinner"></span> Ο AI Chef ετοιμάζει πρόταση & συνταγή...
+      </div>
+
+      <div id="cookChatPendingBox" class="hidden" style="margin-bottom:10px;">
+        <div id="cookChatPendingPreview" class="info-box" style="border-color:var(--kyr-border); font-size:12.5px; margin-bottom:8px;"></div>
+        <button class="btn-primary" id="applyCookChatBtn">✅ Εφαρμογή (Μαγείρεμα, Γεύματα & Ψώνια)</button>
+      </div>
+
+      <div style="display:flex; gap:6px; align-items:flex-end;">
+        <textarea class="note-input" id="cookChatInput" rows="2" placeholder="π.χ. Άλλαξε τη συνταγή της Τρίτης σε κοτόπουλο λεμονάτο με πατάτες, ή δώσε συνταγή για..."></textarea>
+        <button class="icon-btn accent" id="sendCookChatBtn" style="height:44px; padding:0 14px; flex-shrink:0;">➤</button>
+      </div>
+    </div>
+  </div>
+
 <script>
 // ================= DATA =================
 const DAYS = [
@@ -2455,7 +2549,9 @@ function defaultState() {
     groupByStore: false,
     lowStock: {},         // legacy
     shopBoughtMeta: {},   // legacy
-    shopByWeek: {}        // { "2026-12-14": { checked: {}, meta: {}, lowStock: {}, overrides: null } }
+    shopByWeek: {},       // { "2026-12-14": { checked: {}, meta: {}, lowStock: {}, overrides: null } }
+    cookDone: {},         // { "2026-12-15": true }
+    cookRecipes: {}       // { "2026-12-15": { title, time, steps: [...] } }
   };
 }
 
@@ -2544,6 +2640,8 @@ function normalizeState(parsed) {
   if (!merged.lowStock || typeof merged.lowStock !== 'object') merged.lowStock = {};
   if (!merged.shopBoughtMeta || typeof merged.shopBoughtMeta !== 'object') merged.shopBoughtMeta = {};
   if (!merged.shopByWeek || typeof merged.shopByWeek !== 'object') merged.shopByWeek = {};
+  if (!merged.cookDone || typeof merged.cookDone !== 'object') merged.cookDone = {};
+  if (!merged.cookRecipes || typeof merged.cookRecipes !== 'object') merged.cookRecipes = {};
   return migrateLegacyKeys(merged);
 }
 
@@ -2639,6 +2737,10 @@ function renderDayStrip() {
   document.getElementById('jumpTodayBtn').classList.toggle('hidden', inTodayWeek && selectedDate === todayStr);
   const shopJumpBtn = document.getElementById('shopJumpTodayBtn');
   if (shopJumpBtn) shopJumpBtn.classList.toggle('hidden', inTodayWeek);
+  const cookWkLbl = document.getElementById('cookWeekRangeLabel');
+  if (cookWkLbl) cookWkLbl.textContent = wkLabel;
+  const cookJumpBtn = document.getElementById('cookJumpTodayBtn');
+  if (cookJumpBtn) cookJumpBtn.classList.toggle('hidden', inTodayWeek);
 
   const strip = document.getElementById('dayStrip');
   strip.innerHTML = week.map(w => {
@@ -2657,6 +2759,7 @@ function selectDate(ds) {
   selectedDate = ds;
   renderMealsTab();
   if (!document.getElementById('tab-shop').classList.contains('hidden')) renderShopTab();
+  if (!document.getElementById('tab-cook').classList.contains('hidden')) renderCookTab();
   if (!document.getElementById('tab-progress').classList.contains('hidden')) renderProgressTab();
 }
 
@@ -2666,6 +2769,9 @@ document.getElementById('jumpTodayBtn').addEventListener('click', () => selectDa
 document.getElementById('shopPrevWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, -7)));
 document.getElementById('shopNextWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, 7)));
 document.getElementById('shopJumpTodayBtn').addEventListener('click', () => selectDate(getTodayDateStr()));
+document.getElementById('cookPrevWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, -7)));
+document.getElementById('cookNextWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, 7)));
+document.getElementById('cookJumpTodayBtn').addEventListener('click', () => selectDate(getTodayDateStr()));
 
 function renderMealsTab() {
   renderDayStrip();
@@ -3435,9 +3541,29 @@ function extractMealWeightForSpec(text, spec) {
   return 1;
 }
 
+// Precompute baseline weekly planned weights from default DAYS template
+// so that meal swaps (e.g. yogurt instead of cottage) accurately deduct from the bought base stock
+const DEFAULT_WEEK_WEIGHTS = (() => {
+  const weights = {};
+  Object.entries(PANTRY_SPECS).forEach(([id, spec]) => {
+    let total = 0;
+    DAYS.forEach(dayObj => {
+      dayObj.meals.forEach(m => {
+        ['kyr', 'ster'].forEach(p => {
+          total += extractMealWeightForSpec(m[p].text || '', spec);
+        });
+      });
+    });
+    weights[id] = total > 0 ? total : 1;
+  });
+  return weights;
+})();
+
 function calcPantryStock(dateStr) {
   const week = getWeekDates(dateStr);
   const mealsList = [];
+  const extrasList = [];
+
   week.forEach(w => {
     const dayObj = getDayTemplate(w.dateStr);
     dayObj.meals.forEach(rawM => {
@@ -3449,38 +3575,50 @@ function calcPantryStock(dateStr) {
         });
       });
     });
+    // Include ALL logged extras (AI photo scans, whey with milk, etc.)
+    (state.extras[w.dateStr] || []).forEach(ex => {
+      if (ex && ex.label && ex.type !== 'pivo') {
+        extrasList.push(ex.label);
+      }
+    });
   });
-
-  // Also include milk used in whey shakes if any
-  const extraMilkCount = week.reduce((acc, w) => {
-    const ex = (state.extras[w.dateStr] || []).filter(x => /γάλα/i.test(x.label || ''));
-    return acc + ex.length;
-  }, 0);
 
   const ws = getWeekShop(dateStr);
   const result = {};
   Object.entries(PANTRY_SPECS).forEach(([id, spec]) => {
     const bought = !!ws.checked[id];
     const isLow = !!(ws.lowStock && ws.lowStock[id]);
-    let planned = 0, consumed = 0;
+    const basePlanned = DEFAULT_WEEK_WEIGHTS[id] || 1;
+    let currentPlanned = 0;
+    let consumed = 0;
+
     mealsList.forEach(ml => {
       const w = extractMealWeightForSpec(ml.text, spec);
       if (w > 0) {
-        planned += w;
+        currentPlanned += w;
         if (ml.checked) consumed += w;
       }
     });
-    if (id === 'd3' && extraMilkCount > 0) {
-      planned += extraMilkCount;
-      consumed += extraMilkCount;
-    }
 
-    const usedFrac = planned > 0 ? Math.min(1, consumed / planned) : 0;
+    // Also deduct ingredients used in AI-scanned meals or whey shakes (e.g. milk, yogurt, banana, eggs)
+    extrasList.forEach(lbl => {
+      const w = extractMealWeightForSpec(lbl, spec);
+      if (w > 0) consumed += w;
+    });
+
+    // Divide actual consumption by the BOUGHT baseline (basePlanned), not the mutated currentPlanned
+    const usedFrac = Math.min(1, consumed / basePlanned);
     const remFrac = isLow ? 0 : Math.max(0, 1 - usedFrac);
     const remPct = Math.round(remFrac * 100);
     const remVal = spec.base * remFrac;
     const usedVal = spec.base - remVal;
     const depleted = isLow || remPct <= 2;
+    const isSurplus = !depleted && currentPlanned < basePlanned * 0.92;
+
+    let usedTxt = consumed > 0 && !['πακ.', 'σετ', 'στοκ', 'κεφ.'].includes(spec.unit)
+      ? `καταναλώθηκαν ~${formatPantryQty(usedVal, spec.unit)}`
+      : (consumed > 0 ? `χρησιμοποιήθηκε ${100 - remPct}%` : 'δεν έχει χρησιμοποιηθεί ακόμα');
+    if (isSurplus) usedTxt += ' • περίσσευμα από αλλαγή';
 
     result[id] = {
       bought,
@@ -3488,9 +3626,7 @@ function calcPantryStock(dateStr) {
       remPct,
       usedPct: 100 - remPct,
       remLabel: depleted ? '0' : (['πακ.', 'σετ', 'στοκ', 'κεφ.'].includes(spec.unit) ? `${remPct}%` : `~${formatPantryQty(remVal, spec.unit)}`),
-      usedLabel: consumed > 0 && !['πακ.', 'σετ', 'στοκ', 'κεφ.'].includes(spec.unit)
-        ? `καταναλώθηκαν ~${formatPantryQty(usedVal, spec.unit)}`
-        : (consumed > 0 ? `χρησιμοποιήθηκε ${100 - remPct}%` : 'δεν έχει χρησιμοποιηθεί ακόμα')
+      usedLabel: usedTxt
     };
   });
   return result;
@@ -4153,7 +4289,9 @@ async function pushToFirebase() {
       groupByStore: !!state.groupByStore,
       lowStock: state.lowStock || {},
       shopBoughtMeta: state.shopBoughtMeta || {},
-      shopByWeek: state.shopByWeek || {}
+      shopByWeek: state.shopByWeek || {},
+      cookDone: state.cookDone || {},
+      cookRecipes: state.cookRecipes || {}
     };
     await fetch(ep, {
       method: 'PUT',
@@ -4209,10 +4347,13 @@ async function pullFromFirebase(manual) {
       state.lowStock = (remote.lowStock && typeof remote.lowStock === 'object') ? remote.lowStock : {};
       state.shopBoughtMeta = (remote.shopBoughtMeta && typeof remote.shopBoughtMeta === 'object') ? remote.shopBoughtMeta : {};
       state.shopByWeek = (remote.shopByWeek && typeof remote.shopByWeek === 'object') ? remote.shopByWeek : {};
+      state.cookDone = (remote.cookDone && typeof remote.cookDone === 'object') ? remote.cookDone : {};
+      state.cookRecipes = (remote.cookRecipes && typeof remote.cookRecipes === 'object') ? remote.cookRecipes : {};
       migrateLegacyKeys(state);
       saveState(true);
       renderMealsTab();
       renderShopTab();
+      renderCookTab();
       renderProgressTab();
       if (manual) showToast('☁️ Ενημερώθηκε από το cloud!');
     } else if (localTs > remoteTs) {
@@ -4338,8 +4479,10 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.classList.add('active');
     document.getElementById('tab-meals').classList.toggle('hidden', tab !== 'meals');
     document.getElementById('tab-shop').classList.toggle('hidden', tab !== 'shop');
+    document.getElementById('tab-cook').classList.toggle('hidden', tab !== 'cook');
     document.getElementById('tab-progress').classList.toggle('hidden', tab !== 'progress');
     if (tab === 'shop') renderShopTab();
+    if (tab === 'cook') renderCookTab();
     if (tab === 'progress') renderProgressTab();
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
@@ -4903,6 +5046,7 @@ document.getElementById('applySwapMealBtn').addEventListener('click', () => {
   saveState();
   closeModal('swapMealModal');
   renderMealsTab();
+  if (!document.getElementById('tab-cook').classList.contains('hidden')) renderCookTab();
   showToast('✨ Το γεύμα ενημερώθηκε! Ενημέρωση λίστας ψωνιών...');
   syncShoppingListWithPlan(true);
 });
@@ -4921,6 +5065,7 @@ document.getElementById('restoreOrigMealBtn').addEventListener('click', () => {
   saveState();
   closeModal('swapMealModal');
   renderMealsTab();
+  if (!document.getElementById('tab-cook').classList.contains('hidden')) renderCookTab();
   showToast('↺ Επαναφορά! Ενημέρωση λίστας ψωνιών...');
   syncShoppingListWithPlan(true);
 });
@@ -5313,6 +5458,7 @@ function openFullCalendar() {
 document.getElementById('openCalBtn').addEventListener('click', openFullCalendar);
 document.getElementById('openCalFromShopBtn').addEventListener('click', openFullCalendar);
 document.getElementById('shopOpenCalBtn').addEventListener('click', openFullCalendar);
+document.getElementById('cookOpenCalBtn').addEventListener('click', openFullCalendar);
 document.getElementById('calPrevYearBtn').addEventListener('click', () => { _calYear--; renderCalendarModal(); });
 document.getElementById('calNextYearBtn').addEventListener('click', () => { _calYear++; renderCalendarModal(); });
 
@@ -5908,6 +6054,306 @@ ${catalog.join('\n')}
 }
 
 document.getElementById('syncShopPlanBtn').addEventListener('click', () => syncShoppingListWithPlan(false));
+
+// ================= COOKING TAB & AI CHEF =================
+const DEFAULT_RECIPES = {
+  mon: {
+    title: 'Φακές σούπα + Ψητό κοτόπουλο (και για το βραδινό)',
+    time: '35 λεπτά',
+    when: 'Δευτέρα μεσημέρι (ή Κυριακή βράδυ)',
+    steps: [
+      'Βράσε 250 γρ. φακές με 1 ψιλοκομμένο κρεμμύδι, 1 καρότο, 1 σκελίδα σκόρδο, δάφνη και 200 γρ. ψιλοκομμένη ντομάτα (~30 λεπτά).',
+      'Παράλληλα ψήσε ~700 γρ. στήθος κοτόπουλο (ωμό) σε αντικολλητικό τηγάνι ή φούρνο με ρίγανη, λεμόνι, αλάτι & πιπέρι — φτάνει και για το μεσημεριανό και για την ομελέτα του βραδινού.',
+      'Πρόσθεσε το ωμό ελαιόλαδο στο πιάτο στο σερβίρισμα για ακριβή έλεγχο θερμίδων.'
+    ]
+  },
+  tue: {
+    title: 'Διπλή δόση: Κοτόπουλο στήθος + Ρύζι/Κινόα + Μπρόκολο (για Τρίτη & Τετάρτη)',
+    time: '40 λεπτά (Batch Cooking)',
+    when: 'Τρίτη μεσημέρι — φτιάξε διπλή ποσότητα για 2 ημέρες!',
+    steps: [
+      'Μαρίναρε ~1,3 κιλό στήθος κοτόπουλο (ωμό) με λεμόνι, μουστάρδα, ρίγανη, πάπρικα & σκόρδο. Ψήσε στον φούρνο στους 190°C για 22–25 λεπτά (φτάνει για Τρίτη μεσημέρι/βράδυ + Τετάρτη μεσημέρι/βράδυ).',
+      'Βράσε ~260 γρ. ωμό ρύζι μπασμάτι (ή κινόα) για να βγουν ~620 γρ. μαγειρεμένο (για Τρίτη & Τετάρτη).',
+      'Βράσε στον ατμό 2 κεφάλια μπρόκολο για 6–7 λεπτά ώστε να μείνει τραγανό.',
+      'Μοίρασε αμέσως τις μερίδες της Τετάρτης σε τάπερ για το ψυγείο.'
+    ]
+  },
+  wed: {
+    title: 'Χωρίς μαγείρεμα — Έτοιμο από Τρίτη',
+    time: '5 λεπτά (ζέσταμα)',
+    when: 'Τετάρτη — ξεκουράζεσαι από την κουζίνα!',
+    steps: [
+      'Μεσημεριανό: Ζέστανε τις έτοιμες μερίδες κοτόπουλο & ρύζι/κινόα από την Τρίτη και πρόσθεσε φρέσκια σαλάτα.',
+      'Βραδινό: Έτοιμη σαλάτα με τόνο (Κυριακή) ή το έτοιμο ψητό κοτόπουλο (Στέργιος) + 2 παξιμάδια ολικής.'
+    ]
+  },
+  thu: {
+    title: 'Ρεβίθια με σπανάκι + Μπιφτέκια μοσχαρίσια (μεσημέρι & βράδυ)',
+    time: '35 λεπτά',
+    when: 'Πέμπτη μεσημέρι',
+    steps: [
+      'Ζύμωσε 650–700 γρ. άπαχο μοσχαρίσιο κιμά (<10%) με 1 τριμμένο κρεμμύδι, ρίγανη, δυόσμο, αλάτι & πιπέρι. Πλάσε 6–7 μπιφτέκια και ψήσε στον φούρνο στους 190°C για ~20 λεπτά (φτάνουν για μεσημέρι & βράδυ).',
+      'Σε κατσαρόλα σόταρε λίγο κρεμμύδι & σκόρδο με 1 κ.γ. λάδι, πρόσθεσε 2 κονσέρβες στραγγισμένα ρεβίθια, 200 γρ. ντοματάκια, λεμόνι και φρέσκο σπανάκι. Σιγόβρασε 10–12 λεπτά.'
+    ]
+  },
+  fri: {
+    title: 'Διπλή δόση: Σολομός & Κοτόπουλο/Ψαρονέφρι + Πατάτες φούρνου (για Παρ. & Σάβ.)',
+    time: '45 λεπτά (Batch Cooking)',
+    when: 'Παρασκευή μεσημέρι — διπλή δόση για 2 ημέρες!',
+    steps: [
+      'Κόψε ~1 κιλό πατάτες κυδωνάτες, βάλε ρίγανη, λεμόνι, αλάτι και 1 κ.σ. ελαιόλαδο. Ψήσε στους 200°C για 40 λεπτά.',
+      'Στα τελευταία 18–20 λεπτά βάλε σε ξεχωριστό ταψάκι 320 γρ. σολομό (2 μερίδες Κυριακής) και ~500 γρ. κοτόπουλο ή ψαρονέφρι (2 μερίδες Στέργιου) + 180 γρ. επιπλέον κοτόπουλο για το βραδινό.',
+      'Αποθήκευσε τις μισές μερίδες σε τάπερ για το Σάββατο.'
+    ]
+  },
+  sat: {
+    title: 'Χωρίς μαγείρεμα — Έτοιμο από Παρασκευή',
+    time: '5 λεπτά (ζέσταμα)',
+    when: 'Σάββατο — ελεύθερη μέρα από μαγείρεμα!',
+    steps: [
+      'Μεσημεριανό: Ζέστανε σολομό (Κυριακή) / κοτόπουλο-ψαρονέφρι (Στέργιος) και πατάτες φούρνου από την Παρασκευή.',
+      'Βραδινό: Μεγάλη σαλάτα με κόκκινα φασόλια κονσέρβα (ξεπλυμένα) και τόνο ή έτοιμο κοτόπουλο.'
+    ]
+  },
+  sun: {
+    title: 'Ψαρονέφρι ή άπαχο μοσχάρι + Γλυκοπατάτα & ψητά λαχανικά',
+    time: '40 λεπτά',
+    when: 'Κυριακή μεσημέρι',
+    steps: [
+      'Κόψε 650 γρ. γλυκοπατάτες και λαχανικά (κολοκυθάκια, πιπεριές, καρότα) σε κύβους. Ψήσε στους 200°C για 30–35 λεπτά με ρίγανη & σκόρδο.',
+      'Ψήσε ~850 γρ. χοιρινό ψαρονέφρι (ή άπαχο μοσχάρι) σε τηγάνι ή φούρνο (20–25 λεπτά) — φτάνει και για το μεσημεριανό και για το βραδινό.'
+    ]
+  }
+};
+
+function toggleCookDone(dateStr) {
+  if (!state.cookDone) state.cookDone = {};
+  state.cookDone[dateStr] = !state.cookDone[dateStr];
+  saveState();
+  renderCookTab();
+}
+
+function renderCookTab() {
+  const week = getWeekDates(selectedDate);
+  const wkLabel = formatWeekRange(selectedDate);
+  const cookWkLbl = document.getElementById('cookWeekRangeLabel');
+  if (cookWkLbl) cookWkLbl.textContent = wkLabel;
+  const todayStr = getTodayDateStr();
+  const inTodayWeek = week.some(w => w.dateStr === todayStr);
+  const cookJumpBtn = document.getElementById('cookJumpTodayBtn');
+  if (cookJumpBtn) cookJumpBtn.classList.toggle('hidden', inTodayWeek);
+
+  let cookDaysTotal = 0, cookDaysDone = 0;
+  week.forEach(w => {
+    const tpl = getDayTemplate(w.dateStr);
+    if (!tpl.leftover) {
+      cookDaysTotal++;
+      if (state.cookDone && state.cookDone[w.dateStr]) cookDaysDone++;
+    }
+  });
+  const progBadge = document.getElementById('cookWeekProgressBadge');
+  if (progBadge) progBadge.textContent = `${cookDaysDone} / ${cookDaysTotal} ημέρες`;
+
+  const container = document.getElementById('cookScheduleList');
+  if (!container) return;
+
+  container.innerHTML = week.map(w => {
+    const tpl = getDayTemplate(w.dateStr);
+    const lu = getMealData(w.dateStr, tpl.meals.find(m => m.key === 'lu'));
+    const di = getMealData(w.dateStr, tpl.meals.find(m => m.key === 'di'));
+    const customRec = state.cookRecipes && state.cookRecipes[w.dateStr];
+    const rec = customRec || DEFAULT_RECIPES[w.dayId] || { title: tpl.name, time: '30 λεπτά', steps: [] };
+    const isDone = !!(state.cookDone && state.cookDone[w.dateStr]);
+    const isToday = w.dateStr === todayStr;
+
+    const stepsHtml = (Array.isArray(rec.steps) && rec.steps.length > 0)
+      ? `<ol class="cook-step-list">${rec.steps.map(st => `<li>${st}</li>`).join('')}</ol>`
+      : '';
+
+    return `<div class="cook-day-card ${isDone ? 'done-day' : ''} ${tpl.leftover ? 'leftover-day' : ''}">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
+        <div>
+          <div style="font-size:15.5px; font-weight:800;">
+            ${tpl.name}, ${formatGreekShortDate(w.dateStr)} ${isToday ? '<span style="font-size:11px; color:var(--kyr);">(Σήμερα)</span>' : ''}
+          </div>
+          <div class="small-muted" style="margin-top:2px;">
+            <span class="cook-badge ${tpl.leftover ? 'leftover' : ''}" style="font-size:10.5px; padding:2px 8px;">${tpl.cook}</span>
+            ${rec.time ? `<span style="margin-left:6px;">⏱️ ${rec.time}</span>` : ''}
+          </div>
+        </div>
+        ${!tpl.leftover ? `<button class="icon-btn ${isDone ? 'accent' : ''}" style="height:30px; font-size:11.5px; padding:0 10px;" onclick="toggleCookDone('${w.dateStr}')">${isDone ? '✅ Έγινε' : '⬜ Μαγείρεμα'}</button>` : ''}
+      </div>
+
+      <div style="font-size:13.5px; font-weight:700; color:var(--text); margin-bottom:6px;">
+        ${customRec ? '✨ ' : ''}${rec.title}
+      </div>
+
+      <div class="info-box" style="padding:8px 10px; font-size:12px; margin-bottom:8px;">
+        <div><strong>☀️ Μεσημεριανό:</strong> ${lu.ster.text}</div>
+        <div style="margin-top:4px;"><strong>🌙 Βραδινό:</strong> ${di.ster.text}</div>
+      </div>
+
+      <details ${isToday ? 'open' : ''}>
+        <summary class="small-muted" style="cursor:pointer; font-weight:700; color:var(--ster);">📖 Βήματα Προετοιμασίας & Συνταγή</summary>
+        ${rec.when ? `<div class="small-muted" style="margin-top:6px;">🕒 <strong>Πότε:</strong> ${rec.when}</div>` : ''}
+        ${stepsHtml}
+      </details>
+
+      <div class="shop-meta-row" style="margin-top:10px;">
+        <button class="mini-act-btn" style="color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${w.dateStr}', 'lu')">✨ Αλλαγή Μεσημ.</button>
+        <button class="mini-act-btn" style="color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${w.dateStr}', 'di')">✨ Αλλαγή Βραδ.</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ================= AI CHEF WEEKLY RECIPE CHAT =================
+let _cookChatHistory = [];
+let _cookChatPending = null;
+
+function renderCookChatBox() {
+  const box = document.getElementById('cookChatBox');
+  if (_cookChatHistory.length === 0) {
+    box.innerHTML = `<div class="chat-msg ai">Γεια σας! Πείτε μου ποια συνταγή ή ημέρα της εβδομάδας <strong>${formatWeekRange(selectedDate)}</strong> θέλετε να αλλάξουμε ή να οργανώσουμε, και θα ενημερώσω αυτόματα το Μαγείρεμα, τα Γεύματα και τη λίστα Ψωνιών!</div>`;
+  } else {
+    box.innerHTML = _cookChatHistory.map(m =>
+      `<div class="chat-msg ${m.role === 'user' ? 'user' : 'ai'}">${m.text}</div>`
+    ).join('');
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function useCookChatPreset(txt) {
+  document.getElementById('cookChatInput').value = txt;
+  sendCookChatMessage();
+}
+
+document.getElementById('openCookChatBtn').addEventListener('click', () => {
+  _cookChatHistory = [];
+  _cookChatPending = null;
+  document.getElementById('cookChatPendingBox').classList.add('hidden');
+  document.getElementById('cookChatLoading').classList.add('hidden');
+  document.getElementById('cookChatInput').value = '';
+  document.getElementById('cookChatContextBox').innerHTML =
+    `<strong>📅 Εβδομάδα:</strong> ${formatWeekRange(selectedDate)}<br>` +
+    `<span class="small-muted">Κάθε αλλαγή που εφαρμόζεις εδώ ενημερώνει αυτόματα τα <strong>Γεύματα</strong> & τα <strong>Ψώνια</strong> αυτής της εβδομάδας.</span>`;
+  renderCookChatBox();
+  openModal('cookChatModal');
+});
+
+async function sendCookChatMessage() {
+  const apiKey = localStorage.getItem(API_KEY_STORAGE);
+  if (!apiKey) return showToast('Βάλε πρώτα το Gemini API Key στο 📷 Σάρωση AI!');
+  const inp = document.getElementById('cookChatInput');
+  const userText = inp.value.trim();
+  if (!userText) return;
+
+  _cookChatHistory.push({ role: 'user', text: userText });
+  inp.value = '';
+  renderCookChatBox();
+
+  const loading = document.getElementById('cookChatLoading');
+  const pendBox = document.getElementById('cookChatPendingBox');
+  pendBox.classList.add('hidden');
+  loading.classList.remove('hidden');
+
+  const week = getWeekDates(selectedDate);
+  const weekSummary = week.map(w => {
+    const tpl = getDayTemplate(w.dateStr);
+    const lu = getMealData(w.dateStr, tpl.meals.find(m => m.key === 'lu'));
+    const di = getMealData(w.dateStr, tpl.meals.find(m => m.key === 'di'));
+    return `${w.dateStr} (${tpl.name}): Μεσημ.(lu) Κυρ="${lu.kyr.text}" (${lu.kyr.kcal}kcal/${lu.kyr.prot}gP) | Στε="${lu.ster.text}" (${lu.ster.kcal}kcal/${lu.ster.prot}gP) || Βραδ.(di) Κυρ="${di.kyr.text}" (${di.kyr.kcal}kcal/${di.kyr.prot}gP) | Στε="${di.ster.text}" (${di.ster.kcal}kcal/${di.ster.prot}gP)`;
+  }).join('\n');
+
+  const historyTxt = _cookChatHistory.slice(-6).map(h => `${h.role === 'user' ? 'Χρήστης' : 'AI'}: ${h.text}`).join('\n');
+
+  const prompt = `Είσαι σεφ & διατροφολόγος για ένα ζευγάρι στην Πράγα (Κυριακή/Κίκα: θηλασμός, μεσογειακή διατροφή / Στέργιος: υψηλή πρωτεΐνη, γυμναστήριο).
+ΠΡΟΓΡΑΜΜΑ ΕΒΔΟΜΑΔΑΣ (${formatWeekRange(selectedDate)}):
+${weekSummary}
+
+ΣΥΖΗΤΗΣΗ:
+${historyTxt}
+
+ΟΔΗΓΙΕΣ:
+1. Απάντησε φιλικά στα ελληνικά στο πεδίο "reply" (προτείνοντας συνταγές, βήματα ή αλλαγές).
+2. Αν ο χρήστης ζητά να αλλάξει κάποιο γεύμα (ή αν προτείνεις συγκεκριμένη αλλαγή για κάποια μέρα της εβδομάδας), συμπλήρωσε το "changes" (πίνακας αντικειμένων) με το ακριβές dateStr από την παραπάνω λίστα, mealKey ("bf", "lu", "sn", ή "di"), νέα γεύματα για "kyr" και "ster" (με ακριβή μαγειρεμένα γραμμάρια, kcal, prot) και προαιρετικά "recipe" με { "title", "time", "when", "steps": ["βήμα 1", "βήμα 2"] }.
+3. Αν είναι απλή ερώτηση / ιδέες χωρίς άμεση εφαρμογή, άφησε το "changes": [].
+
+Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown:
+{"reply":"...","changes":[{"dateStr":"2026-12-17","mealKey":"lu","kyr":{"text":"...","kcal":550,"prot":42},"ster":{"text":"...","kcal":700,"prot":60},"recipe":{"title":"...","time":"30 λεπτά","when":"Πέμπτη μεσημέρι","steps":["...","..."]}}]}`;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'Σφάλμα Gemini API');
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Δεν μπόρεσα να διαβάσω την απάντηση.');
+    const parsed = JSON.parse(jsonMatch[0]);
+
+    _cookChatHistory.push({ role: 'ai', text: String(parsed.reply || 'Έτοιμη η πρόταση!') });
+    renderCookChatBox();
+
+    const chList = Array.isArray(parsed.changes)
+      ? parsed.changes.filter(c => c && c.dateStr && ['bf','lu','sn','di'].includes(c.mealKey) && c.kyr && c.ster)
+      : [];
+
+    if (chList.length > 0) {
+      _cookChatPending = chList;
+      const lines = chList.map(c => {
+        const dTpl = getDayTemplate(c.dateStr);
+        const mLbl = c.mealKey === 'lu' ? 'Μεσημεριανό' : (c.mealKey === 'di' ? 'Βραδινό' : (c.mealKey === 'bf' ? 'Πρωινό' : 'Απογευματινό'));
+        return `• <strong>${dTpl ? dTpl.name : c.dateStr} (${mLbl}):</strong><br>` +
+          `  <span style="color:var(--kyr)">Κίκα:</span> ${c.kyr.text} (${Math.round(c.kyr.kcal)} kcal)<br>` +
+          `  <span style="color:var(--ster)">Στέργιος:</span> ${c.ster.text} (${Math.round(c.ster.kcal)} kcal)`;
+      });
+      document.getElementById('cookChatPendingPreview').innerHTML = `<strong>Προτεινόμενες αλλαγές:</strong><br>${lines.join('<br>')}`;
+      pendBox.classList.remove('hidden');
+    }
+  } catch (err) {
+    _cookChatHistory.push({ role: 'ai', text: '⚠️ ' + err.message });
+    renderCookChatBox();
+  } finally {
+    loading.classList.add('hidden');
+  }
+}
+
+document.getElementById('sendCookChatBtn').addEventListener('click', sendCookChatMessage);
+
+document.getElementById('applyCookChatBtn').addEventListener('click', () => {
+  if (!Array.isArray(_cookChatPending) || _cookChatPending.length === 0) return;
+  if (!state.overrides) state.overrides = {};
+  if (!state.cookRecipes) state.cookRecipes = {};
+
+  _cookChatPending.forEach(c => {
+    const ovKey = `${c.dateStr}_${c.mealKey}`;
+    state.overrides[ovKey] = {
+      kyr: { text: String(c.kyr.text || ''), kcal: Math.round(Number(c.kyr.kcal) || 0), prot: Math.round(Number(c.kyr.prot) || 0) },
+      ster: { text: String(c.ster.text || ''), kcal: Math.round(Number(c.ster.kcal) || 0), prot: Math.round(Number(c.ster.prot) || 0) }
+    };
+    if (c.recipe && c.recipe.title) {
+      state.cookRecipes[c.dateStr] = {
+        title: String(c.recipe.title),
+        time: String(c.recipe.time || '30 λεπτά'),
+        when: String(c.recipe.when || ''),
+        steps: Array.isArray(c.recipe.steps) ? c.recipe.steps.map(String) : []
+      };
+    }
+  });
+
+  _cookChatPending = null;
+  document.getElementById('cookChatPendingBox').classList.add('hidden');
+  saveState();
+  renderMealsTab();
+  renderCookTab();
+  showToast('👨‍🍳 Ενημερώθηκαν Μαγείρεμα, Γεύματα & Ψώνια!');
+  syncShoppingListWithPlan(true);
+});
 
 function isEn() { return false; }
 
