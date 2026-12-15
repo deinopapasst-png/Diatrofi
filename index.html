@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="el" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Διατροφή" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAG3UlEQVR4nO3cMY4URxTG8bfWEhEhhwRGwgEXMCmBj0CwZBaxRQDyMSwToI1JccARHDjFFyBYBw6cWPIJCHCwKjGemZ7unq5X9V59/1+Ilpne6e+rV90zOxd37z34bICor3ofANATBYA0CgBpFADSKACkUQBIowCQRgEgjQJAGgWANAoAaRQA0igApFEASLvsfQA13Xn3vPchyPj07G3vQ6jiIuvfAxD2eDKWIlUBCH0eWcqQogAEP6/oRQhdgNXBf/ne50Bw6PXTVT8etQghC7A4+AQ+joWFiFaEUAVYFHxCH9+CMkQpQpgCnAw/oc/rRBkilKB7AQi+iKBF6PpOMOEXcuJ89rzL120CTP7SBH98E9OgxyToMgEIv7iJ89xjEjSfAEd/SYKv68g0aDkJmk4Awo8DR85/y0nQrACEH5M6lqBJAQg/ZnUqgXsBCD8W61AC1wIQfqzWuARtb4MSfizRMCduBeAz/KjJK08uBWDrg80abYXabIEIP87RIDfVC8DWB55q58t/ArD6Ywvn/FQtwEE7CT9q2MtRzSnAN8NBWrUCsPrDldMUYAJAWpUCcOcHPdTInc8EYPsDDw65YgsEaZsLwPYHPW3NX/0JwPYHnirniy0QpFEASKMAkLapALz7iy4qvivMBIA0CgBpFADSKACkUQBIowCQRgEgjQJAGgWANAoAaZe9DwDbPHrzYfHPfnzx2PFIcqIAyawJ/Nz/pRAUII0twZ97TOUiUIDgPII/9RyKRaAAQbUI/tRzKhWBu0AB9Qh/pOdviQIEEyV8UY7DGwUIJFrooh2PB64BFvj21x8X/+zN1fVZzxE1bI/efBj6moACHLEm8HP/d0khooa/GLkEFGDHluDPPeZUEaKHvxi1BBTAfII/9RznbpHgQ7oALYI/9Zw3V9dpVv9ixCkgexeoR/gjPT9uyU2AKMG7/OeH3odwltGmgNQEiBJ+xCFTgEjhz7r6F9muXU6RKQBwjEQBIq3+iGX4AhB+nDJ8AYBThi4Aqz/mDF0AYI7cG2G9/f7HKzN7dfJnvv/m3zYHg3ELEG37cxv8ZX7762szowgtDFuAKNYEf1/UIoz0UQgK4GRL8PdFLcIIuAh2UDP8u0oRehpp9TejANV5hb+IUIKRUICKvMNf9CrBaKu/GQWoplX4CyZBHcMWgL+9rWvE1d9s4AK01Hr1L1pNgVHDb0YBMGPk8JsNXoAW26Beq3/hOQVGD7/Z4AXA+RTCbyZQAM8p0Hv1L2pPAZXwmwkUwIw7Qkt9fPFYKvxmfBYIprXi75OYAGZMgWMUV/x9UhPg5uo63N8JtKQe9mOkCmD2ZRKMVgTCfR6ZLdA+tkQwEy6A2W0JKII26QIUFEEXBdixtghPvvvF8WiWu//zw96HkJbcRfAS+yUY7YIZX1CABU5Nhfv20P7+6c+GR7P3/Kz+m7AFgjQKUEGvVZjVfzsKAGkUoJLWqzGrfx0UoKJWoST89VCAyrzDSfjrogAOvEJK+OvjfQAnJaw13iMg+H4ogLMtRSD4/ihAI2uKQPDboQCNEe5YuAiGNAoAaRQA0igApFEASKMAkEYBII0CQBoFgDQKAGlpPgrBV5Pkk+HLxlJMAMKfU4bzFr4AGV5ETIt+/sIXAPBEASCNAkAaBYA0CgBpFADSwhcgw5spmBb9/IUvgFn8FxHHZThvF3fvPfi85QHuvHv+/394+X7Lw817/dT38bFd4wx8evb27IdKMQEALxQA0igApNUvgPce3Xt/iW2SXQNuLsCWCxBgq635YwsEaT4FYBukKdn2x6xSAdgGoYcaucu7BWIKxJL0fFQrwEEbeccWNVV893dX3glglnbVGU7i81C1AEwBuHBa/c1aTADuCI0t4Z2fXdULwB0heKqdrzbXAEyBMSVf/c2cCnC0pZRgLB3C77G7cJsAbIVQk1ee2t4GZQqMYYCtT+FaALZCAxpk61O4TwBKMJDBwm/WaAtECQYwYPjNGl4DUILEBg2/WeOLYEqQ0MDhN6vwvUDnOPguocLzxeZzSet1OB+tb593+TTo5C/pGVImwToC4TfrNAGKyUlg5ncCmATzOrz2vd447fr3ACd/aa+gMglOEwq/WecJsItp0JlY8IswBTCbKUFR+0RRgi6vaYTwmwUrQLGoCGZ1T5xiETq8flGCX4QsQLG4CMXWE6pUgsavVbTgF6ELUKwuAsKIGvwiRQEKipBH9OAXqQqwizLEkyX0u9IW4BhK0U7GsB8zVAFayFCyUcLZQu5vhmssQ/jN8hxnBBQA0igApFEASKMAkEYBII0CQBoFWCHL/fUsxxkBBVgperiiH180vBMMaUwASKMAkEYBIO0/oS0wsJDmJE8AAAAASUVORK5CYII=" />
+  <title>Διατροφή & Ψώνια — Κυριακή & Στέργιος</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --card: #151f32;
+      --card-2: #1c2940;
+      --border: #26344d;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+      --kyr: #10b981;
+      --kyr-bg: rgba(16, 185, 129, 0.14);
+      --kyr-border: rgba(16, 185, 129, 0.35);
+      --ster: #38bdf8;
+      --ster-bg: rgba(56, 189, 248, 0.14);
+      --ster-border: rgba(56, 189, 248, 0.35);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.14);
+      --purple-border: rgba(167, 139, 250, 0.35);
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-h: 68px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-soft: #334155;
+      --kyr: #059669;
+      --kyr-bg: rgba(5, 150, 105, 0.1);
+      --kyr-border: rgba(5, 150, 105, 0.3);
+      --ster: #0284c7;
+      --ster-bg: rgba(2, 132, 199, 0.1);
+      --ster-border: rgba(2, 132, 199, 0.3);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.1);
+      --amber-border: rgba(217, 119, 6, 0.3);
+      --purple: #7c3aed;
+      --purple-bg: rgba(124, 58, 237, 0.1);
+      --purple-border: rgba(124, 58, 237, 0.3);
+      --danger: #e11d48;
+      --danger-bg: rgba(225, 29, 72, 0.1);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 16px) + 16px);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 12px;
+    }
+    [data-theme="light"] .topbar {
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 11px;
+      height: 36px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.accent {
+      background: var(--kyr-bg);
+      border-color: var(--kyr-border);
+      color: var(--kyr);
+    }
+
+    /* Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Day Strip */
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .day-pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 8px 2px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .day-pill .d-short {
+      font-size: 12px;
+      font-weight: 700;
+      display: block;
+    }
+    .day-pill .d-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-top: 4px;
+      background: var(--border);
+    }
+    .day-pill.today .d-short { color: var(--kyr); }
+    .day-pill.active {
+      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(56,189,248,0.18));
+      border-color: var(--kyr);
+      transform: translateY(-1px);
+    }
+    .day-pill.done .d-dot { background: var(--kyr); }
+
+    /* Day Banner */
+    .day-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .day-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .cook-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+    .cook-badge.leftover {
+      background: var(--purple-bg);
+      color: var(--purple);
+      border-color: var(--purple-border);
+    }
+
+    /* Segmented Filter */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--card-2);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    /* Macro Cards */
+    .macro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .macro-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .macro-card.kyr { border-top: 3px solid var(--kyr); }
+    .macro-card.ster { border-top: 3px solid var(--ster); }
+    .macro-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .macro-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .macro-card.kyr .macro-name { color: var(--kyr); }
+    .macro-card.ster .macro-name { color: var(--ster); }
+    .macro-meals {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .macro-kcal {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .macro-kcal span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .macro-prot {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .prog-bar {
+      height: 6px;
+      background: var(--card-2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+    .macro-card.kyr .prog-fill { background: var(--kyr); }
+    .macro-card.ster .prog-fill { background: var(--ster); }
+
+    /* Quick Action Strip (Pivo Trade & AI Scan) */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .action-card {
+      border-radius: var(--radius);
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: var(--shadow);
+    }
+    .action-card:active { transform: scale(0.98); }
+    .action-card.pivo {
+      background: linear-gradient(135deg, var(--amber-bg), var(--card));
+      border-color: var(--amber-border);
+    }
+    .action-card.scan {
+      background: linear-gradient(135deg, var(--purple-bg), var(--card));
+      border-color: var(--purple-border);
+    }
+    .action-emoji { font-size: 24px; flex-shrink: 0; }
+    .action-title { font-size: 13px; font-weight: 800; display: block; }
+    .action-sub { font-size: 11px; color: var(--text-muted); display: block; }
+
+    /* Meal Card */
+    .meal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .meal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .meal-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .person-row {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      margin-top: 8px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .person-row:first-of-type { margin-top: 0; }
+    .person-row.checked.kyr {
+      background: var(--kyr-bg);
+      border-color: var(--kyr-border);
+    }
+    .person-row.checked.ster {
+      background: var(--ster-bg);
+      border-color: var(--ster-border);
+    }
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 13px;
+      font-weight: 800;
+      color: transparent;
+      transition: all 0.15s ease;
+    }
+    .person-row.checked.kyr .check-circle {
+      background: var(--kyr);
+      border-color: var(--kyr);
+      color: #fff;
+    }
+    .person-row.checked.ster .check-circle {
+      background: var(--ster);
+      border-color: var(--ster);
+      color: #0b1120;
+    }
+    .person-content { flex: 1; min-width: 0; }
+    .person-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .person-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .person-tag.kyr { color: var(--kyr); }
+    .person-tag.ster { color: var(--ster); }
+    .macro-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .meal-desc {
+      font-size: 13.5px;
+      color: var(--text-soft);
+      line-height: 1.45;
+    }
+    .person-row.checked .meal-desc {
+      opacity: 0.72;
+      text-decoration: line-through;
+    }
+
+    /* Extra logged items (AI scans & Pivo trades) */
+    .extras-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .extra-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .del-btn {
+      border: none;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Water & Notes */
+    .water-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .water-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .round-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .round-btn.plus-kyr { background: var(--kyr); border-color: var(--kyr); color: #fff; }
+    .round-btn.plus-ster { background: var(--ster); border-color: var(--ster); color: #0b1120; }
+    .water-val { font-size: 16px; font-weight: 800; min-width: 24px; text-align: center; }
+
+    textarea.note-input, input.text-input, select.select-input {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    textarea.note-input:focus, input.text-input:focus, select.select-input:focus {
+      border-color: var(--kyr);
+    }
+
+    /* Shopping Tab */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .cat-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--kyr);
+    }
+    .shop-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .shop-item:last-child { border-bottom: none; }
+    .shop-item.bought { opacity: 0.5; }
+    .shop-item.bought .shop-gr { text-decoration: line-through; }
+    .shop-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--text-muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 800;
+      color: transparent;
+    }
+    .shop-item.bought .shop-box {
+      background: var(--kyr);
+      border-color: var(--kyr);
+      color: #fff;
+    }
+    .shop-gr { font-size: 13.5px; font-weight: 600; display: block; }
+    .shop-cz { font-size: 11.5px; color: var(--text-muted); display: block; }
+    .shop-qty {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ster);
+      background: var(--ster-bg);
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px calc(env(safe-area-inset-bottom, 8px) + 6px);
+    }
+    [data-theme="light"] .bottom-nav {
+      background: rgba(255, 255, 255, 0.95);
+    }
+    .nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn .nav-ico { font-size: 20px; }
+    .nav-btn.active {
+      color: var(--kyr);
+      background: var(--kyr-bg);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      animation: slideUp 0.18s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title { font-size: 18px; font-weight: 800; }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+    }
+    .btn-primary.amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b1120; }
+    .btn-primary.purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; }
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text);
+    }
+    .btn-danger {
+      border: 1px solid var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 10px 0 5px;
+    }
+    .swap-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      margin-bottom: 7px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .swap-option.selected {
+      background: var(--kyr-bg);
+      border-color: var(--kyr);
+    }
+    .balance-banner {
+      padding: 12px;
+      border-radius: 13px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+      margin: 12px 0;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+    .balance-banner.ok {
+      border-color: var(--kyr-border);
+      background: var(--kyr-bg);
+      color: var(--kyr);
+    }
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 64px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: #10b981;
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 16px;
+      border-radius: 99px;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+    .info-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-bottom: 10px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .stat-lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .small-muted { font-size: 12px; color: var(--text-muted); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 3px solid rgba(255,255,255,0.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">🥗</div>
+        <div>
+          <div class="brand-title">Διατροφή & Ψώνια</div>
+          <div class="brand-sub">Κυριακή & Στέργιος • Πράγα</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" title="Αλλαγή θέματος">☀️</button>
+        <button class="icon-btn accent" id="shareBtn">📤 Sync</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast">Αποθηκεύτηκε!</div>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- TAB 1: MEALS -->
+    <section id="tab-meals">
+      <div class="day-strip" id="dayStrip"></div>
+
+      <div class="day-banner">
+        <div class="day-name" id="dayTitle">Δευτέρα</div>
+        <span class="cook-badge" id="cookBadge">🍳 Μαγείρεμα</span>
+      </div>
+
+      <div class="segmented" id="personFilter">
+        <button class="seg-btn active" data-filter="both">Και οι δύο</button>
+        <button class="seg-btn" data-filter="kyr">Κυριακή</button>
+        <button class="seg-btn" data-filter="ster">Στέργιος</button>
+      </div>
+
+      <!-- Daily Macros Summary -->
+      <div class="macro-grid" id="macroGrid"></div>
+
+      <!-- Quick Actions: Pivo Trade & AI Scan -->
+      <div class="quick-actions">
+        <button class="action-card pivo" id="openPivoBtn">
+          <span class="action-emoji">🍺</span>
+          <span>
+            <span class="action-title">Pivo Trade</span>
+            <span class="action-sub">Ανταλλαγή για μπύρα</span>
+          </span>
+        </button>
+        <button class="action-card scan" id="openScanBtn">
+          <span class="action-emoji">📷</span>
+          <span>
+            <span class="action-title">Σάρωση AI</span>
+            <span class="action-sub">Φώτο → Θερμίδες</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Meals Container -->
+      <div id="mealsList"></div>
+
+      <!-- Extra Logged Items (AI Scans & Pivo Trades for selected day) -->
+      <div id="dayExtrasContainer"></div>
+
+      <!-- Water Tracker -->
+      <div class="meal-card">
+        <div class="meal-header" style="margin-bottom:4px;">
+          <div class="meal-title">💧 Ενυδάτωση Ημέρας</div>
+          <span class="small-muted">Στόχος: 8–10 ποτήρια (250ml)</span>
+        </div>
+        <div class="water-row" id="waterKyrRow">
+          <div>
+            <strong style="color:var(--kyr)">Κυριακή</strong>
+            <div class="small-muted" id="waterKyrL">0.0 L</div>
+          </div>
+          <div class="water-controls">
+            <button class="round-btn" onclick="changeWater('kyr', -1)">−</button>
+            <span class="water-val" id="waterKyrVal">0</span>
+            <button class="round-btn plus-kyr" onclick="changeWater('kyr', 1)">+</button>
+          </div>
+        </div>
+        <div class="water-row" id="waterSterRow">
+          <div>
+            <strong style="color:var(--ster)">Στέργιος</strong>
+            <div class="small-muted" id="waterSterL">0.0 L</div>
+          </div>
+          <div class="water-controls">
+            <button class="round-btn" onclick="changeWater('ster', -1)">−</button>
+            <span class="water-val" id="waterSterVal">0</span>
+            <button class="round-btn plus-ster" onclick="changeWater('ster', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shared Daily Note -->
+      <div class="meal-card">
+        <div class="meal-header" style="margin-bottom:8px;">
+          <div class="meal-title">📝 Σημείωση Ημέρας (Κοινή)</div>
+        </div>
+        <textarea class="note-input" id="dayNote" rows="2" placeholder="π.χ. Έβρασα διπλή δόση ρύζι, πήραμε επιπλέον φρούτα..."></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 2: SHOPPING -->
+    <section id="tab-shop" class="hidden">
+      <div class="day-banner">
+        <div class="day-name">🛒 Λίστα Rohlík.cz</div>
+        <span class="cook-badge" id="shopCountBadge">0 / 0</span>
+      </div>
+
+      <div class="search-row">
+        <input type="text" class="text-input" id="shopSearch" placeholder="Αναζήτηση (π.χ. κοτόπουλο, tvaroh)..." />
+      </div>
+
+      <div class="segmented" id="shopFilter">
+        <button class="seg-btn active" data-sfilter="all">Όλα</button>
+        <button class="seg-btn" data-sfilter="todo">Υπόλοιπα</button>
+        <button class="seg-btn" data-sfilter="done">Αγορασμένα</button>
+      </div>
+
+      <!-- Add Custom Item -->
+      <div class="meal-card" style="padding:12px;">
+        <div style="display:flex; gap:8px;">
+          <input type="text" class="text-input" id="customItemInput" placeholder="+ Προσθήκη επιπλέον προϊόντος..." />
+          <button class="icon-btn accent" id="addCustomItemBtn" style="height:auto; padding:0 14px;">+</button>
+        </div>
+      </div>
+
+      <div id="shopList"></div>
+
+      <button class="btn-secondary" id="resetShopBtn" style="margin-top:6px;">↺ Επαναφορά Λίστας Ψωνιών</button>
+    </section>
+
+    <!-- TAB 3: PROGRESS & INFO -->
+    <section id="tab-progress" class="hidden">
+      <div class="day-banner">
+        <div class="day-name">📊 Εβδομαδιαία Πρόοδος</div>
+      </div>
+
+      <div id="weeklyStats"></div>
+
+      <div class="meal-card">
+        <div class="meal-header"><div class="meal-title">📋 Οδηγίες Εφαρμογής</div></div>
+        <div class="info-box">
+          • <strong>Μαγείρεμα 5 ημέρες/εβδομάδα:</strong> Την <strong>Τρίτη</strong> και την <strong>Παρασκευή</strong> ετοιμάζετε διπλή δόση για την Τετάρτη και το Σάββατο αντίστοιχα.<br><br>
+          • <strong>Βάρος γευμάτων:</strong> Όλες οι ποσότητες κρέατος, ψαριού, ρυζιού και πατάτας στο πλάνο αφορούν <strong>μαγειρεμένο βάρος</strong> (στη λίστα αγορών είναι ωμό βάρος).<br><br>
+          • <strong>Κεφίρ / Γιαούρτι:</strong> Αντί για κεφίρ χρησιμοποιείτε στραγγιστό γιαούρτι 2% (αραιωμένο με λίγο νερό για smoothie).
+        </div>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-header"><div class="meal-title">📱 Εγκατάσταση στην Αρχική Οθόνη</div></div>
+        <div class="info-box">
+          <strong>Android (Chrome):</strong> Πάτα τις <strong>3 τελείες (⋮)</strong> επάνω δεξιά → <em>Προσθήκη στην αρχική οθόνη</em> / <em>Εγκατάσταση εφαρμογής</em>.<br><br>
+          <strong>iPhone (Safari):</strong> Πάτα το κουμπί <strong>Κοινοποίηση (↑)</strong> κάτω → <em>Προσθήκη στην οθόνη Αφετηρίας</em> → <em>Προσθήκη</em>.
+        </div>
+      </div>
+
+      <button class="btn-danger" id="resetWeekBtn">🗑️ Νέα Εβδομάδα (Μηδενισμός Γευμάτων & Νερού)</button>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="meals">
+        <span class="nav-ico">🍽️</span>
+        <span>Γεύματα</span>
+      </button>
+      <button class="nav-btn" data-tab="shop">
+        <span class="nav-ico">🛒</span>
+        <span>Ψώνια</span>
+      </button>
+      <button class="nav-btn" data-tab="progress">
+        <span class="nav-ico">📊</span>
+        <span>Πρόοδος</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL 1: PIVO TRADE -->
+  <div class="modal-backdrop" id="pivoModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">🍺 Pivo Trade (Πράγα Edition)</div>
+        <button class="close-btn" onclick="closeModal('pivoModal')">✕</button>
+      </div>
+
+      <label class="field-label">Για ποιον;</label>
+      <div class="segmented" id="pivoPersonSeg" style="grid-template-columns:1fr 1fr;">
+        <button class="seg-btn active" data-pp="ster">Στέργιος</button>
+        <button class="seg-btn" data-pp="kyr">Κυριακή</button>
+      </div>
+
+      <label class="field-label">Επιλογή Μπύρας</label>
+      <select class="select-input" id="beerType">
+        <option value="215">Pilsner Urquell 12° (0.5L) — 215 kcal</option>
+        <option value="185">Světlé 10° / 11° (0.5L) — 185 kcal</option>
+        <option value="130">Malé Pivo 12° (0.3L) — 130 kcal</option>
+        <option value="105">Birell Χωρίς Αλκοόλ (0.5L) — 105 kcal</option>
+        <option value="250">Dark / IPA / Craft (0.5L) — 250 kcal</option>
+      </select>
+
+      <label class="field-label">Ποσότητα (ποτήρια)</label>
+      <div class="water-row" style="margin-top:0;">
+        <span>Ποτήρια</span>
+        <div class="water-controls">
+          <button class="round-btn" onclick="changeBeerQty(-1)">−</button>
+          <span class="water-val" id="beerQtyVal">1</span>
+          <button class="round-btn plus-ster" onclick="changeBeerQty(1)">+</button>
+        </div>
+      </div>
+
+      <label class="field-label">Τι θα αφαιρέσεις από τη μέρα (χωρίς να χάσεις πρωτεΐνη);</label>
+      <div id="swapOptions"></div>
+
+      <div class="balance-banner" id="pivoBalance">Χρειάζεσαι ακόμα -215 kcal ανταλλαγή</div>
+
+      <button class="btn-primary amber" id="savePivoBtn">🍻 Καταχώρηση Pivo Trade</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: AI PHOTO SCAN -->
+  <div class="modal-backdrop" id="scanModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">📷 Σάρωση Γεύματος (AI)</div>
+        <button class="close-btn" onclick="closeModal('scanModal')">✕</button>
+      </div>
+
+      <!-- API Key Setup -->
+      <div id="apiKeySection" class="info-box">
+        <div style="font-weight:800; margin-bottom:6px; color:var(--purple);">🔑 Δωρεάν Gemini API Key</div>
+        <div class="small-muted" style="margin-bottom:8px;">
+          Αποθηκεύεται <strong>μόνο τοπικά</strong> στο κινητό σου (ποτέ στο GitHub). Η φωτογραφία διαγράφεται αυτόματα από τη μνήμη αμέσως μετά την ανάλυση.
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input type="password" class="text-input" id="geminiKeyInput" placeholder="AIza..." />
+          <button class="icon-btn accent" id="saveKeyBtn" style="height:auto;">ΟΚ</button>
+        </div>
+      </div>
+
+      <div id="apiKeySavedBar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="small-muted" style="color:var(--kyr); font-weight:700;">✅ Gemini API Key ενεργό (τοπικά)</span>
+        <button class="icon-btn" id="editKeyBtn" style="height:28px; font-size:11px;">Αλλαγή</button>
+      </div>
+
+      <label class="field-label">Για ποιον;</label>
+      <div class="segmented" id="scanPersonSeg" style="grid-template-columns:1fr 1fr;">
+        <button class="seg-btn active" data-sp="ster">Στέργιος</button>
+        <button class="seg-btn" data-sp="kyr">Κυριακή</button>
+      </div>
+
+      <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" />
+      <button class="btn-primary purple" id="triggerPhotoBtn" style="margin-top:8px;">
+        📸 Τράβα ή Επίλεξε Φωτογραφία
+      </button>
+
+      <div id="scanLoading" class="hidden" style="text-align:center; padding:18px 0;">
+        <span class="spinner"></span> Ανάλυση γεύματος & υπολογισμός θερμίδων...
+      </div>
+
+      <div id="scanError" class="hidden" style="color:var(--danger); font-size:13px; margin-top:10px; padding:10px; background:var(--danger-bg); border-radius:10px;"></div>
+
+      <div id="scanResultBox" class="hidden" style="margin-top:12px;">
+        <div style="background:var(--kyr-bg); border:1px solid var(--kyr-border); color:var(--kyr); padding:8px 10px; border-radius:10px; font-size:12px; font-weight:700; margin-bottom:10px;">
+          🗑️ Η φωτογραφία διαγράφηκε αυτόματα από τη μνήμη
+        </div>
+        <label class="field-label">Περιγραφή Γεύματος</label>
+        <input type="text" class="text-input" id="scanMealName" />
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Θερμίδες (kcal)</label>
+            <input type="number" class="text-input" id="scanMealKcal" />
+          </div>
+          <div>
+            <label class="field-label">Πρωτεΐνη (g)</label>
+            <input type="number" class="text-input" id="scanMealProt" />
+          </div>
+        </div>
+        <div id="scanNotes" class="small-muted" style="margin:8px 0 12px;"></div>
+        <button class="btn-primary" id="addScanMealBtn">✅ Προσθήκη στη μέρα</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SHARE / SYNC -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">📤 Κοινοποίηση & Sync</div>
+        <button class="close-btn" onclick="closeModal('shareModal')">✕</button>
+      </div>
+
+      <div class="info-box">
+        <strong>1. Στείλε το Link στην Κυριακή:</strong><br>
+        Πάτα παρακάτω για να μοιραστείς το link της εφαρμογής σε WhatsApp / Viber / Messenger.
+      </div>
+      <button class="btn-primary" id="shareLinkBtn" style="margin-bottom:14px;">📲 Αποστολή Link Εφαρμογής</button>
+
+      <div class="info-box">
+        <strong>2. Συγχρονισμός Προόδου & Ψωνιών (Sync Code):</strong><br>
+        Κάνε <em>Αντιγραφή Κωδικού</em> για να στείλεις τα τσεκαρισμένα ψώνια & γεύματα στο άλλο κινητό, ή κάνε <em>Επικόλληση</em> εδώ για να τα περάσεις.
+      </div>
+      <button class="btn-secondary" id="copySyncBtn" style="margin-bottom:10px;">📋 Αντιγραφή Sync Code</button>
+
+      <textarea class="note-input" id="importSyncInput" rows="2" placeholder="Κάνε paste εδώ τον Sync Code από το άλλο κινητό..."></textarea>
+      <button class="btn-primary" id="importSyncBtn" style="margin-top:8px;">⬇️ Εισαγωγή Δεδομένων</button>
+    </div>
+  </div>
+
+<script>
+// ================= DATA =================
+const DAYS = [
+  {
+    id: 'mon', short: 'Δευ', name: 'Δευτέρα', cook: '🍳 Μαγείρεμα', leftover: false,
+    meals: [
+      { key: 'bf', title: '🌅 Πρωινό',
+        kyr: { text: '200 γρ. γιαούρτι 2%, 40 γρ. βρώμη, 1 φρούτο, 15 γρ. καρύδια.', kcal: 450, prot: 24 },
+        ster: { text: '250 γρ. γιαούρτι 2%, 1 scoop whey, 40 γρ. βρώμη, μούρα ή 1/2 μπανάνα.', kcal: 500, prot: 52 } },
+      { key: 'lu', title: '☀️ Μεσημεριανό',
+        kyr: { text: '150 γρ. φακές σούπα + 120 γρ. κοτόπουλο, 40 γρ. φέτα, 1 φέτα ψωμί ολικής, 1 κ.γ. ελαιόλαδο.', kcal: 570, prot: 51 },
+        ster: { text: '200 γρ. φακές σούπα + 180 γρ. κοτόπουλο, σαλάτα με 1 κ.σ. ελαιόλαδο.', kcal: 660, prot: 68 } },
+      { key: 'sn', title: '🍎 Απογευματινό',
+        kyr: { text: '1 μήλο + 1 κ.γ. ταχίνι ή φυστικοβούτυρο.', kcal: 150, prot: 3 },
+        ster: { text: '1 scoop whey με νερό + 1 μήλο.', kcal: 210, prot: 25 } },
+      { key: 'di', title: '🌙 Βραδινό',
+        kyr: { text: 'Ομελέτα 2 αυγά + 100 γρ. κοτόπουλο, λαχανικά, 1 φέτα ψωμί, 1 κ.γ. ελαιόλαδο.', kcal: 460, prot: 46 },
+        ster: { text: 'Ομελέτα 3 αυγά + 2 ασπράδια + 140 γρ. κοτόπουλο, 1 φέτα Eidam 30%, 1 τορτίγια ολικής, 1 κ.σ. λάδι.', kcal: 820, prot: 79 } }
+    ]
+  },
+  {
+    id: 'tue', short: 'Τρι', name: 'Τρίτη', cook: '🍲 Διπλή δόση (και για Τετ.)', leftover: false,
+    meals: [
+      { key: 'bf', title: '🌅 Πρωινό',
+        kyr: { text: '2 φέτες ψωμί ολικής, 100 γρ. cottage/tvaroh, ντοματίνια, 1 βραστό αυγό.', kcal: 360, prot: 25 },
+        ster: { text: 'Ομελέτα 3 αυγά + 2 ασπράδια, λαχανικά, 2 φέτες ψωμί ολικής.', kcal: 460, prot: 34 } },
+      { key: 'lu', title: '☀️ Μεσημεριανό',
+        kyr: { text: '130 γρ. στήθος κοτόπουλο, 130 γρ. ρύζι/κινόα, μπρόκολο & 1 κ.σ. λάδι.', kcal: 530, prot: 45 },
+        ster: { text: '200 γρ. στήθος κοτόπουλο, 180 γρ. ρύζι/κινόα, μπρόκολο & 1 κ.σ. λάδι.', kcal: 710, prot: 67 } },
+      { key: 'sn', title: '🍎 Απογευματινό',
+        kyr: { text: '150 γρ. γιαούρτι 2%, 10-12 αμύγδαλα, 1 πορτοκάλι.', kcal: 245, prot: 16 },
+        ster: { text: '150 γρ. cottage + 2 ρυζογκοφρέτες με 2 φέτες γαλοπούλα.', kcal: 280, prot: 29 } },
+      { key: 'di', title: '🌙 Βραδινό',
+        kyr: { text: '1 τορτίγια ολικής με 100 γρ. κοτόπουλο, 1 φέτα Eidam 30%, λαχανικά, 1 κ.γ. ελαιόλαδο.', kcal: 460, prot: 43 },
+        ster: { text: '1 τορτίγια ολικής με 160 γρ. κοτόπουλο, 1 φέτα Eidam 30%, μεγάλη σαλάτα & 1 κ.σ. ελαιόλαδο.', kcal: 660, prot: 62 } }
+    ]
+  },
+  {
+    id: 'wed', short: 'Τετ', name: 'Τετάρτη', cook: '♻️ Από Τρίτη', leftover: true,
+    meals: [
+      { key: 'bf', title: '🌅 Πρωινό',
+        kyr: { text: 'Smoothie: 150 γρ. γιαούρτι 2% + 50 ml νερό, 1 μπανάνα, 30 γρ. βρώμη, 1 κ.σ. chia.', kcal: 380, prot: 20 },
+        ster: { text: '250 γρ. γιαούρτι 2%, 1 scoop whey, 40 γρ. βρώμη, μούρα.', kcal: 490, prot: 52 } },
+      { key: 'lu', title: '☀️ Μεσημεριανό',
+        kyr: { text: '130 γρ. κοτόπουλο, 130 γρ. ρύζι/κινόα, σαλάτα με 1 κ.σ. ελαιόλαδο.', kcal: 520, prot: 44 },
+        ster: { text: '200 γρ. κοτόπουλο, 180 γρ. ρύζι/κινόα, σαλάτα με 1 κ.σ. ελαιόλαδο.', kcal: 700, prot: 66 } },
+      { key: 'sn', title: '🍎 Απογευματινό',
+        kyr: { text: '1 μπανάνα + 1 μικρή χούφτα καρύδια.', kcal: 220, prot: 4 },
+        ster: { text: '1 scoop whey με νερό + 1 μπανάνα.', kcal: 225, prot: 25 } },
+      { key: 'di', title: '🌙 Βραδινό',
+        kyr: { text: 'Μεγάλη σαλάτα, 100 γρ. τόνος, 30 γρ. φέτα ή cottage, 2 παξιμάδια ολικής, 1 κ.γ. ελαιόλαδο.', kcal: 390, prot: 35 },
+        ster: { text: 'Μεγάλη σαλάτα, 180 γρ. ψητό κοτόπουλο, 2 παξιμάδια ολικής, 1 κ.σ. λάδι.', kcal: 540, prot: 60 } }
+    ]
+  },
+  {
+    id: 'thu', short: 'Πεμ', name: 'Πέμπτη', cook: '🍳 Μαγείρεμα', leftover: false,
+    meals: [
+      { key: 'bf', title: '🌅 Πρωινό',
+        kyr: { text: '40 γρ. βρώμη βρασμένη με γάλα 1,5%, κανέλα, 1 μήλο, 1 κ.σ. κολοκυθόσπορο.', kcal: 380, prot: 15 },
+        ster: { text: 'Ομελέτα 3 αυγά + 2 ασπράδια, λαχανικά, 1-2 φέτες ψωμί ολικής.', kcal: 440, prot: 33 } },
+      { key: 'lu', title: '☀️ Μεσημεριανό',
+        kyr: { text: '150 γρ. ρεβίθια με σπανάκι + 110 γρ. μπιφτέκι μοσχάρι, 1 φέτα ψωμί, 1 κ.σ. λάδι.', kcal: 620, prot: 42 },
+        ster: { text: '150 γρ. ρεβίθια με σπανάκι + 180 γρ. μπιφτέκια μοσχάρι, σαλάτα & 1 κ.σ. λάδι.', kcal: 700, prot: 58 } },
+      { key: 'sn', title: '🍎 Απογευματινό',
+        kyr: { text: '150 γρ. tvaroh ή γιαούρτι 2% + μούρα ή 1 αχλάδι.', kcal: 170, prot: 16 },
+        ster: { text: '150 γρ. cottage + 2 ρυζογκοφρέτες με 2 φέτες γαλοπούλα.', kcal: 280, prot: 29 } },
+      { key: 'di', title: '🌙 Βραδινό',
+        kyr: { text: '100 γρ. μπιφτέκι μοσχάρι, 1 φέτα Eidam 30% ή 1/2 αβοκάντο, 1 φέτα ψωμί ολικής, σαλάτα & 1 κ.γ. λάδι.', kcal: 440, prot: 33 },
+        ster: { text: '170 γρ. μπιφτέκια μοσχάρι, 1 φέτα Eidam 30%, 1 τορτίγια ολικής, μεγάλη σαλάτα & 1 κ.σ. λάδι.', kcal: 750, prot: 57 } }
+    ]
+  },
+  {
+    id: 'fri', short: 'Παρ', name: 'Παρασκευή', cook: '🍲 Διπλή δόση (και για Σάβ.)', leftover: false,
+    meals: [
+      { key: 'bf', title: '🌅 Πρωινό',
+        kyr: { text: '2 φέτες ψωμί ολικής με 1/2 αβοκάντο, λεμόνι και 1 βραστό αυγό.', kcal: 360, prot: 14 },
+        ster: { text: '250 γρ. γιαούρτι 2%, 1 scoop whey, 40 γρ. βρώμη, 1/2 μπανάνα.', kcal: 505, prot: 52 } },
+      { key: 'lu', title: '☀️ Μεσημεριανό',
+        kyr: { text: '130 γρ. φιλέτο σολομού, 150 γρ. πατάτες φούρνου, σαλάτα & 1 κ.γ. λάδι.', kcal: 490, prot: 32 },
+        ster: { text: '190 γρ. κοτόπουλο ή ψαρονέφρι, 200 γρ. πατάτες φούρνου, σαλάτα & 1 κ.σ. λάδι.', kcal: 630, prot: 60 } },
+      { key: 'sn', title: '🍎 Απογευματινό',
+        kyr: { text: '1 μπανάνα + 10 αμύγδαλα.', kcal: 175, prot: 4 },
+        ster: { text: '1 scoop whey με νερό + 1 μήλο.', kcal: 210, prot: 25 } },
+      { key: 'di', title: '🌙 Βραδινό',
+        kyr: { text: 'Σαλάτα με 50 γρ. φέτα ή 120 γρ. cottage (ή 100 γρ. τόνο), 2 παξιμάδια ολικής, 1 κ.σ. ελαιόλαδο.', kcal: 390, prot: 18 },
+        ster: { text: 'Σαλάτα με 150 γρ. ψητό κοτόπουλο + 50 γρ. cottage, 1 τορτίγια ολικής, 1 κ.σ. ελαιόλαδο.', kcal: 610, prot: 58 } }
+    ]
+  },
+  {
+    id: 'sat', short: 'Σαβ', name: 'Σάββατο', cook: '♻️ Από Παρ/κή', leftover: true,
+    meals: [
+      { key: 'bf', title: '🌅 Πρωινό',
+        kyr: { text: '200 γρ. γιαούρτι 2%, 40 γρ. βρώμη, 1 κ.γ. μέλι, κανέλα, 1 φρούτο.', kcal: 380, prot: 22 },
+        ster: { text: 'Ομελέτα 3 αυγά + 2 ασπράδια, λαχανικά, 2 φέτες ψωμί ολικής.', kcal: 460, prot: 34 } },
+      { key: 'lu', title: '☀️ Μεσημεριανό',
+        kyr: { text: '130 γρ. σολομός, 150 γρ. πατάτες φούρνου, σαλάτα & 1 κ.γ. ελαιόλαδο.', kcal: 490, prot: 32 },
+        ster: { text: '190 γρ. κοτόπουλο ή ψαρονέφρι, 200 γρ. πατάτες φούρνου, σαλάτα & 1 κ.σ. λάδι.', kcal: 630, prot: 60 } },
+      { key: 'sn', title: '🍎 Απογευματινό',
+        kyr: { text: '2 παξιμάδια/φρυγανιές ολικής + 100 γρ. cottage.', kcal: 210, prot: 15 },
+        ster: { text: '150 γρ. cottage + 2 ρυζογκοφρέτες με 2 φέτες γαλοπούλα.', kcal: 280, prot: 29 } },
+      { key: 'di', title: '🌙 Βραδινό',
+        kyr: { text: 'Σαλάτα με 100 γρ. τόνο ή κοτόπουλο, 100 γρ. κόκκινα φασόλια, 30 γρ. φέτα, 1 κ.γ. λάδι.', kcal: 410, prot: 38 },
+        ster: { text: 'Σαλάτα με 160 γρ. ψητό κοτόπουλο, 100 γρ. φασόλια, 2 παξιμάδια ολικής, 1 κ.σ. λάδι.', kcal: 620, prot: 61 } }
+    ]
+  },
+  {
+    id: 'sun', short: 'Κυρ', name: 'Κυριακή', cook: '🍳 Μαγείρεμα', leftover: false,
+    meals: [
+      { key: 'bf', title: '🌅 Πρωινό',
+        kyr: { text: 'Ομελέτα 2 αυγά, λαχανικά, 30 γρ. φέτα, 1 φέτα ψωμί ολικής.', kcal: 340, prot: 21 },
+        ster: { text: 'Ομελέτα 3 αυγά + 2 ασπράδια, λαχανικά, 2 φέτες ψωμί ολικής.', kcal: 460, prot: 34 } },
+      { key: 'lu', title: '☀️ Μεσημεριανό',
+        kyr: { text: '130 γρ. ψαρονέφρι ή άπαχο μοσχάρι, 150 γρ. γλυκοπατάτα, ψητά λαχανικά, 1 κ.σ. λάδι.', kcal: 500, prot: 36 },
+        ster: { text: '200 γρ. ψαρονέφρι ή άπαχο μοσχάρι, 200 γρ. γλυκοπατάτα, ψητά λαχανικά, 1 κ.σ. λάδι.', kcal: 660, prot: 54 } },
+      { key: 'sn', title: '🍎 Απογευματινό',
+        kyr: { text: '150 γρ. γιαούρτι 2% ή tvaroh + 1 φρούτο.', kcal: 170, prot: 16 },
+        ster: { text: '1 scoop whey με νερό + 1 μπανάνα.', kcal: 225, prot: 25 } },
+      { key: 'di', title: '🌙 Βραδινό',
+        kyr: { text: '110 γρ. ψαρονέφρι ή μοσχάρι, σαλάτα με 1 κ.γ. λάδι, 1 φέτα ψωμί ολικής.', kcal: 350, prot: 32 },
+        ster: { text: '170 γρ. ψαρονέφρι ή μοσχάρι, σαλάτα με 1 κ.σ. λάδι, 2 παξιμάδια ολικής.', kcal: 560, prot: 50 } }
+    ]
+  }
+];
+
+const SHOP_CATEGORIES = [
+  {
+    id: 'meat', title: '🥩 Κρέας, Ψάρι & Αλλαντικά',
+    items: [
+      { id: 'm1', gr: 'Στήθος κοτόπουλο', cz: 'kuřecí prsa', qty: '2,2–2,4 κιλά' },
+      { id: 'm2', gr: 'Άπαχος μοσχαρίσιος κιμάς (<10%)', cz: 'hovězí mleté maso <10%', qty: '650–700 γρ.' },
+      { id: 'm3', gr: 'Χοιρινό ψαρονέφρι ή άπαχο μοσχάρι', cz: 'vepřová panenka / hovězí zadní', qty: '850–900 γρ.' },
+      { id: 'm4', gr: 'Φιλέτα σολομού (2 μερίδες Κυριακή)', cz: 'losos filet', qty: '300–350 γρ.' },
+      { id: 'm5', gr: 'Τόνος σε νερό/ελαιόλαδο (Κυριακή)', cz: 'tuňák', qty: '2–3 κονσέρβες' },
+      { id: 'm6', gr: 'Φέτες βραστή γαλοπούλα (>90%)', cz: 'krůtí šunka >90% masa', qty: '150–200 γρ.' }
+    ]
+  },
+  {
+    id: 'dairy', title: '🥛 Γαλακτοκομικά & Αυγά',
+    items: [
+      { id: 'd1', gr: 'Αυγά', cz: 'vejce', qty: '30 τεμ. (1 καρτέλα)' },
+      { id: 'd2', gr: 'Στραγγιστό γιαούρτι 2%', cz: 'Řecký jogurt 2%', qty: '2,5–2,8 κιλά' },
+      { id: 'd3', gr: 'Γάλα ημιαποβουτυρωμένο 1,5%', cz: 'polotučné mléko 1,5%', qty: '1 λίτρο' },
+      { id: 'd4', gr: 'Τυρί cottage', cz: 'Cottage cheese', qty: '5 κεσεδάκια' },
+      { id: 'd5', gr: 'Tvaroh απαλό άπαχο', cz: 'měkký tvaroh odtučněný', qty: '2× 250 γρ.' },
+      { id: 'd6', gr: 'Φέτα', cz: 'balkánský sýr / řecká feta', qty: '200–250 γρ.' },
+      { id: 'd7', gr: 'Κίτρινο τυρί light σε φέτες', cz: 'Eidam 30% plátky / Gouda light', qty: '150–200 γρ.' }
+    ]
+  },
+  {
+    id: 'produce', title: '🥦 Φρούτα & Λαχανικά',
+    items: [
+      { id: 'p1', gr: 'Μπανάνες', cz: 'banány', qty: '7–8 τεμ.' },
+      { id: 'p2', gr: 'Μήλα', cz: 'jablka', qty: '6–7 τεμ.' },
+      { id: 'p3', gr: 'Πορτοκάλια / μανταρίνια', cz: 'pomeranče / mandarinky', qty: '4–5 τεμ.' },
+      { id: 'p4', gr: 'Μούρα', cz: 'lesní ovoce', qty: '300 γρ.' },
+      { id: 'p5', gr: 'Αβοκάντο', cz: 'avokádo', qty: '2 τεμ.' },
+      { id: 'p6', gr: 'Λεμόνια', cz: 'citrony', qty: '3–4 τεμ.' },
+      { id: 'p7', gr: 'Έτοιμες πλυμένες σαλάτες', cz: 'Směs salátů + Špenát + Rukola', qty: '650–750 γρ.' },
+      { id: 'p8', gr: 'Ντομάτες', cz: 'rajčata', qty: '5–6 τεμ. (~750 γρ.)' },
+      { id: 'p9', gr: 'Ντοματίνια', cz: 'rajčata cherry', qty: '2× 250 γρ.' },
+      { id: 'p10', gr: 'Αγγούρια', cz: 'okurka salátová', qty: '3–4 τεμ.' },
+      { id: 'p11', gr: 'Πιπεριές', cz: 'papriky', qty: '4 τεμ.' },
+      { id: 'p12', gr: 'Κολοκυθάκια', cz: 'cuketa', qty: '2–3 τεμ.' },
+      { id: 'p13', gr: 'Μπρόκολο', cz: 'brokolice', qty: '2 κεφάλια (~650 γρ.)' },
+      { id: 'p14', gr: 'Καρότα', cz: 'mrkev', qty: '500 γρ.' },
+      { id: 'p15', gr: 'Πατάτες', cz: 'brambory', qty: '1,5 κιλό' },
+      { id: 'p16', gr: 'Γλυκοπατάτες', cz: 'batáty', qty: '2–3 μέτριες (~650 γρ.)' },
+      { id: 'p17', gr: 'Κρεμμύδια κίτρινα/λευκά (+ μωβ)', cz: 'cibule žlutá/bílá', qty: '4–5 τεμ. (~500 γρ.)' },
+      { id: 'p18', gr: 'Σκόρδο', cz: 'česnek', qty: '1 κεφάλι' }
+    ]
+  },
+  {
+    id: 'grains', title: '🌾 Όσπρια, Δημητριακά & Αρτοσκευάσματα',
+    items: [
+      { id: 'g1', gr: 'Νιφάδες βρώμης ψιλές (μπλε)', cz: 'jemné ovesné vločky', qty: '1 πακ. (500 γρ.)' },
+      { id: 'g2', gr: 'Ψωμί ολικής άλεσης', cz: 'celozrnný chléb', qty: '2× 500 γρ.' },
+      { id: 'g3', gr: 'Τορτίγιες ολικής', cz: 'celozrnná tortilla', qty: '1 πακ. (6 τεμ.)' },
+      { id: 'g4', gr: 'Ρυζογκοφρέτες', cz: 'rýžové chlebíčky', qty: '1 πακέτο' },
+      { id: 'g5', gr: 'Παξιμάδια ολικής / φρυγανιές', cz: 'knäckebrot', qty: '1 πακέτο' },
+      { id: 'g6', gr: 'Φακές', cz: 'čočka', qty: '1 πακ. (500 γρ.)' },
+      { id: 'g7', gr: 'Ρεβίθια βρασμένα', cz: 'cizrna sterilovaná', qty: '2× 400 γρ.' },
+      { id: 'g8', gr: 'Κόκκινα φασόλια κονσέρβα', cz: 'červené fazole', qty: '1× 400 γρ.' },
+      { id: 'g9', gr: 'Ρύζι μπασμάτι ή λευκή κινόα', cz: 'rýže basmati / bílá quinoa', qty: '1 πακ. (500 γρ.)' }
+    ]
+  },
+  {
+    id: 'nuts', title: '🥜 Ξηροί Καρποί, Σπόροι & Βασικά',
+    items: [
+      { id: 'n1', gr: 'Καρύδια', cz: 'vlašské ořechy', qty: '100 γρ.' },
+      { id: 'n2', gr: 'Αμύγδαλα ανάλατα', cz: 'mandle natural', qty: '100 γρ.' },
+      { id: 'n3', gr: 'Σπόροι chia / λιναρόσπορος / κολοκυθόσπορος', cz: 'chia, lněné, dýňová semínka', qty: 'από 1 σακουλάκι' },
+      { id: 'n4', gr: 'Ψιλοκομμένα ντοματάκια κονσέρβα', cz: 'krájená rajčata', qty: '1–2× 400 γρ.' },
+      { id: 'n5', gr: 'Ελαιόλαδο, ταχίνι/φυστικοβούτυρο, μέλι, κανέλα, ρίγανη & whey', cz: 'olivový olej, med, skořice, whey', qty: 'έλεγχος στοκ' }
+    ]
+  }
+];
+
+const PIVO_SWAPS = [
+  { id: 's1', label: 'Χωρίς τορτίγια ολικής στο βραδινό', kcal: 170 },
+  { id: 's2', label: 'Μισό ρύζι / πατάτες στο μεσημεριανό', kcal: 130 },
+  { id: 's3', label: '−1 κ.σ. ελαιόλαδο (π.χ. στη σαλάτα)', kcal: 120 },
+  { id: 's4', label: 'Χωρίς 2 φέτες ψωμί / 2 παξιμάδια', kcal: 150 },
+  { id: 's5', label: 'Χωρίς φρούτο απογευματινού', kcal: 95 },
+  { id: 's6', label: 'Χωρίς ξηρούς καρπούς / φέτα Eidam', kcal: 100 }
+];
+
+// ================= STATE =================
+const STORAGE_KEY = 'diatrofi_prague_v4';
+const API_KEY_STORAGE = 'diatrofi_gemini_key';
+
+function getTodayId() {
+  const map = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  return map[new Date().getDay()];
+}
+
+function defaultState() {
+  return {
+    theme: 'dark',
+    checked: {},       // { "mon_bf_kyr": true }
+    water: {},         // { "mon_kyr": 4 }
+    notes: {},         // { "mon": "..." }
+    extras: {},        // { "mon": [ { id, person, type, label, kcal, prot } ] }
+    shopChecked: {},   // { "m1": true }
+    customShop: []     // [ { id, gr } ]
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(defaultState(), parsed);
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+let state = loadState();
+let selectedDay = getTodayId();
+let personFilter = 'both';
+let shopFilter = 'all';
+let pivoPerson = 'ster';
+let beerQty = 1;
+let selectedSwaps = new Set();
+let scanPerson = 'ster';
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ================= THEME =================
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+  document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙' : '☀️';
+  document.getElementById('theme-color-meta').setAttribute('content', state.theme === 'light' ? '#ffffff' : '#0b1120');
+}
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  saveState();
+  applyTheme();
+});
+
+// ================= RENDER MEALS =================
+function calcDayPersonStats(dayObj, p) {
+  let targetKcal = 0, targetProt = 0, eatenKcal = 0, eatenProt = 0, doneMeals = 0;
+  dayObj.meals.forEach(m => {
+    targetKcal += m[p].kcal;
+    targetProt += m[p].prot;
+    if (state.checked[`${dayObj.id}_${m.key}_${p}`]) {
+      eatenKcal += m[p].kcal;
+      eatenProt += m[p].prot;
+      doneMeals++;
+    }
+  });
+  const extras = (state.extras[dayObj.id] || []).filter(x => x.person === p);
+  extras.forEach(x => {
+    eatenKcal += Number(x.kcal) || 0;
+    eatenProt += Number(x.prot) || 0;
+  });
+  return { targetKcal, targetProt, eatenKcal, eatenProt, doneMeals, totalMeals: dayObj.meals.length };
+}
+
+function renderDayStrip() {
+  const todayId = getTodayId();
+  const strip = document.getElementById('dayStrip');
+  strip.innerHTML = DAYS.map(d => {
+    const k = calcDayPersonStats(d, 'kyr');
+    const s = calcDayPersonStats(d, 'ster');
+    const isDone = (k.doneMeals + s.doneMeals) === 8;
+    return `<button class="day-pill ${d.id === selectedDay ? 'active' : ''} ${d.id === todayId ? 'today' : ''} ${isDone ? 'done' : ''}" onclick="selectDay('${d.id}')">
+      <span class="d-short">${d.short}</span>
+      <span class="d-dot"></span>
+    </button>`;
+  }).join('');
+}
+
+function selectDay(id) {
+  selectedDay = id;
+  renderMealsTab();
+}
+
+function renderMealsTab() {
+  renderDayStrip();
+  const dayObj = DAYS.find(d => d.id === selectedDay);
+  document.getElementById('dayTitle').textContent = dayObj.name;
+  const badge = document.getElementById('cookBadge');
+  badge.textContent = dayObj.cook;
+  badge.className = 'cook-badge' + (dayObj.leftover ? ' leftover' : '');
+
+  // Macros
+  const kStats = calcDayPersonStats(dayObj, 'kyr');
+  const sStats = calcDayPersonStats(dayObj, 'ster');
+  const kPct = Math.min(100, Math.max(0, Math.round((kStats.eatenKcal / kStats.targetKcal) * 100)));
+  const sPct = Math.min(100, Math.max(0, Math.round((sStats.eatenKcal / sStats.targetKcal) * 100)));
+
+  let macroHtml = '';
+  if (personFilter === 'both' || personFilter === 'kyr') {
+    macroHtml += `<div class="macro-card kyr">
+      <div class="macro-head"><span class="macro-name">Κυριακή</span><span class="macro-meals">${kStats.doneMeals}/${kStats.totalMeals}</span></div>
+      <div class="macro-kcal">${kStats.eatenKcal} <span>/ ${kStats.targetKcal} kcal</span></div>
+      <div class="macro-prot">🥩 ${kStats.eatenProt}g / ${kStats.targetProt}g P</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${kPct}%"></div></div>
+    </div>`;
+  }
+  if (personFilter === 'both' || personFilter === 'ster') {
+    macroHtml += `<div class="macro-card ster">
+      <div class="macro-head"><span class="macro-name">Στέργιος</span><span class="macro-meals">${sStats.doneMeals}/${sStats.totalMeals}</span></div>
+      <div class="macro-kcal">${sStats.eatenKcal} <span>/ ${sStats.targetKcal} kcal</span></div>
+      <div class="macro-prot">🥩 ${sStats.eatenProt}g / ${sStats.targetProt}g P</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${sPct}%"></div></div>
+    </div>`;
+  }
+  const mg = document.getElementById('macroGrid');
+  mg.style.gridTemplateColumns = personFilter === 'both' ? '1fr 1fr' : '1fr';
+  mg.innerHTML = macroHtml;
+
+  // Meals list
+  document.getElementById('mealsList').innerHTML = dayObj.meals.map(m => {
+    let rows = '';
+    if (personFilter === 'both' || personFilter === 'kyr') {
+      const kKey = `${dayObj.id}_${m.key}_kyr`;
+      const checked = !!state.checked[kKey];
+      rows += `<div class="person-row kyr ${checked ? 'checked' : ''}" onclick="toggleMeal('${kKey}')">
+        <div class="check-circle">✓</div>
+        <div class="person-content">
+          <div class="person-meta">
+            <span class="person-tag kyr">Κυριακή</span>
+            <span class="macro-pill">${m.kyr.kcal} kcal • ${m.kyr.prot}g P</span>
+          </div>
+          <div class="meal-desc">${m.kyr.text}</div>
+        </div>
+      </div>`;
+    }
+    if (personFilter === 'both' || personFilter === 'ster') {
+      const sKey = `${dayObj.id}_${m.key}_ster`;
+      const checked = !!state.checked[sKey];
+      rows += `<div class="person-row ster ${checked ? 'checked' : ''}" onclick="toggleMeal('${sKey}')">
+        <div class="check-circle">✓</div>
+        <div class="person-content">
+          <div class="person-meta">
+            <span class="person-tag ster">Στέργιος</span>
+            <span class="macro-pill">${m.ster.kcal} kcal • ${m.ster.prot}g P</span>
+          </div>
+          <div class="meal-desc">${m.ster.text}</div>
+        </div>
+      </div>`;
+    }
+    return `<div class="meal-card">
+      <div class="meal-header"><div class="meal-title">${m.title}</div></div>
+      ${rows}
+    </div>`;
+  }).join('');
+
+  // Extras (Pivo Trade & AI Scans)
+  const extras = (state.extras[selectedDay] || []).filter(x => personFilter === 'both' || x.person === personFilter);
+  const exBox = document.getElementById('dayExtrasContainer');
+  if (extras.length > 0) {
+    exBox.innerHTML = `<div class="extras-box">
+      <div class="meal-title" style="margin-bottom:4px;">⚡ Επιπλέον Καταγραφές (Μπύρες / Σάρωση AI)</div>
+      ${extras.map(x => {
+        const who = x.person === 'kyr' ? '<span style="color:var(--kyr);font-weight:800;">Κυριακή</span>' : '<span style="color:var(--ster);font-weight:800;">Στέργιος</span>';
+        const sign = x.kcal >= 0 ? '+' : '';
+        return `<div class="extra-item">
+          <div>
+            <div>${x.type === 'pivo' ? '🍺' : '📷'} <strong>${x.label}</strong></div>
+            <div class="small-muted">${who} • ${sign}${x.kcal} kcal • ${x.prot || 0}g P</div>
+          </div>
+          <button class="del-btn" onclick="deleteExtra('${x.id}')">✕</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+  } else {
+    exBox.innerHTML = '';
+  }
+
+  // Water
+  const wk = state.water[`${selectedDay}_kyr`] || 0;
+  const ws = state.water[`${selectedDay}_ster`] || 0;
+  document.getElementById('waterKyrVal').textContent = wk;
+  document.getElementById('waterKyrL').textContent = (wk * 0.25).toFixed(2) + ' L';
+  document.getElementById('waterSterVal').textContent = ws;
+  document.getElementById('waterSterL').textContent = (ws * 0.25).toFixed(2) + ' L';
+  document.getElementById('waterKyrRow').classList.toggle('hidden', personFilter === 'ster');
+  document.getElementById('waterSterRow').classList.toggle('hidden', personFilter === 'kyr');
+
+  // Note
+  document.getElementById('dayNote').value = state.notes[selectedDay] || '';
+}
+
+function toggleMeal(key) {
+  state.checked[key] = !state.checked[key];
+  saveState();
+  renderMealsTab();
+}
+
+function changeWater(p, delta) {
+  const k = `${selectedDay}_${p}`;
+  state.water[k] = Math.max(0, (state.water[k] || 0) + delta);
+  saveState();
+  renderMealsTab();
+}
+
+function deleteExtra(id) {
+  if (!state.extras[selectedDay]) return;
+  state.extras[selectedDay] = state.extras[selectedDay].filter(x => x.id !== id);
+  saveState();
+  renderMealsTab();
+  showToast('Διαγράφηκε');
+}
+
+document.getElementById('dayNote').addEventListener('input', (e) => {
+  state.notes[selectedDay] = e.target.value;
+  saveState();
+});
+
+document.querySelectorAll('#personFilter .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#personFilter .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    personFilter = btn.dataset.filter;
+    renderMealsTab();
+  });
+});
+
+// ================= PIVO TRADE =================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.getElementById('openPivoBtn').addEventListener('click', () => {
+  beerQty = 1;
+  selectedSwaps.clear();
+  document.getElementById('beerQtyVal').textContent = beerQty;
+  renderPivoSwaps();
+  updatePivoBalance();
+  openModal('pivoModal');
+});
+
+document.querySelectorAll('#pivoPersonSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#pivoPersonSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    pivoPerson = btn.dataset.pp;
+  });
+});
+
+document.getElementById('beerType').addEventListener('change', updatePivoBalance);
+
+function changeBeerQty(d) {
+  beerQty = Math.max(1, Math.min(6, beerQty + d));
+  document.getElementById('beerQtyVal').textContent = beerQty;
+  updatePivoBalance();
+}
+
+function renderPivoSwaps() {
+  document.getElementById('swapOptions').innerHTML = PIVO_SWAPS.map(s => `
+    <div class="swap-option ${selectedSwaps.has(s.id) ? 'selected' : ''}" onclick="toggleSwap('${s.id}')">
+      <span>${selectedSwaps.has(s.id) ? '✅' : '⬜'} ${s.label}</span>
+      <strong style="color:var(--kyr); white-space:nowrap;">−${s.kcal} kcal</strong>
+    </div>
+  `).join('');
+}
+
+function toggleSwap(id) {
+  if (selectedSwaps.has(id)) selectedSwaps.delete(id);
+  else selectedSwaps.add(id);
+  renderPivoSwaps();
+  updatePivoBalance();
+}
+
+function getPivoNet() {
+  const perBeer = Number(document.getElementById('beerType').value);
+  const beerTotal = perBeer * beerQty;
+  let swapTotal = 0;
+  selectedSwaps.forEach(id => {
+    const f = PIVO_SWAPS.find(s => s.id === id);
+    if (f) swapTotal += f.kcal;
+  });
+  return { beerTotal, swapTotal, net: beerTotal - swapTotal };
+}
+
+function updatePivoBalance() {
+  const { beerTotal, swapTotal, net } = getPivoNet();
+  const el = document.getElementById('pivoBalance');
+  if (net <= 0) {
+    el.className = 'balance-banner ok';
+    el.textContent = `Ισοφαρίστηκε! (${net} kcal) Na zdraví! 🍻`;
+  } else {
+    el.className = 'balance-banner';
+    el.textContent = `Μπύρα: +${beerTotal} kcal | Ανταλλαγές: −${swapTotal} kcal → Υπόλοιπο: +${net} kcal`;
+  }
+}
+
+document.getElementById('savePivoBtn').addEventListener('click', () => {
+  const sel = document.getElementById('beerType');
+  const beerName = sel.options[sel.selectedIndex].text.split('—')[0].trim();
+  const { net } = getPivoNet();
+  if (!state.extras[selectedDay]) state.extras[selectedDay] = [];
+  state.extras[selectedDay].push({
+    id: 'p_' + Date.now(),
+    person: pivoPerson,
+    type: 'pivo',
+    label: `${beerQty}× ${beerName}${selectedSwaps.size ? ` (${selectedSwaps.size} trade)` : ''}`,
+    kcal: net,
+    prot: 0
+  });
+  saveState();
+  closeModal('pivoModal');
+  renderMealsTab();
+  showToast('Na zdraví! 🍻 Καταχωρήθηκε');
+});
+
+// ================= AI PHOTO SCAN =================
+function refreshApiKeyUI() {
+  const key = localStorage.getItem(API_KEY_STORAGE);
+  document.getElementById('apiKeySection').classList.toggle('hidden', !!key);
+  document.getElementById('apiKeySavedBar').classList.toggle('hidden', !key);
+}
+
+document.getElementById('openScanBtn').addEventListener('click', () => {
+  refreshApiKeyUI();
+  document.getElementById('scanResultBox').classList.add('hidden');
+  document.getElementById('scanError').classList.add('hidden');
+  document.getElementById('scanLoading').classList.add('hidden');
+  openModal('scanModal');
+});
+
+document.getElementById('saveKeyBtn').addEventListener('click', () => {
+  const val = document.getElementById('geminiKeyInput').value.trim();
+  if (!val) return showToast('Βάλε έγκυρο API Key');
+  localStorage.setItem(API_KEY_STORAGE, val);
+  document.getElementById('geminiKeyInput').value = '';
+  refreshApiKeyUI();
+  showToast('Το API Key αποθηκεύτηκε τοπικά!');
+});
+
+document.getElementById('editKeyBtn').addEventListener('click', () => {
+  localStorage.removeItem(API_KEY_STORAGE);
+  refreshApiKeyUI();
+});
+
+document.querySelectorAll('#scanPersonSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#scanPersonSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    scanPerson = btn.dataset.sp;
+  });
+});
+
+document.getElementById('triggerPhotoBtn').addEventListener('click', () => {
+  if (!localStorage.getItem(API_KEY_STORAGE)) {
+    return showToast('Βάλε πρώτα το δωρεάν Gemini API Key!');
+  }
+  document.getElementById('photoInput').value = '';
+  document.getElementById('photoInput').click();
+});
+
+function compressImageToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Αδυναμία ανάγνωσης φωτογραφίας.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Μη έγκυρη εικόνα.'));
+      img.onload = () => {
+        const maxDim = 900;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+          else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        // Clear canvas immediately
+        ctx.clearRect(0, 0, w, h);
+        canvas.width = 0; canvas.height = 0;
+        resolve(dataUrl.split(',')[1]);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById('photoInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const loading = document.getElementById('scanLoading');
+  const errBox = document.getElementById('scanError');
+  const resBox = document.getElementById('scanResultBox');
+  errBox.classList.add('hidden');
+  resBox.classList.add('hidden');
+  loading.classList.remove('hidden');
+
+  let base64 = null;
+  try {
+    base64 = await compressImageToBase64(file);
+    const apiKey = localStorage.getItem(API_KEY_STORAGE);
+    const prompt = `Αναγνώρισε το φαγητό στη φωτογραφία και εκτίμησε ρεαλιστικά τις θερμίδες (kcal) και την πρωτεΐνη (γραμμάρια) για τη μερίδα που φαίνεται. Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown: {"name":"Σύντομο όνομα γεύματος στα ελληνικά","kcal":450,"protein":30,"note":"Σύντομη ανάλυση υλικών στα ελληνικά"}`;
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+          ]
+        }]
+      })
+    });
+
+    // Immediately wipe image data from memory and input
+    base64 = null;
+    e.target.value = '';
+
+    const data = await resp.json();
+    if (!resp.ok) {
+      throw new Error(data.error?.message || 'Σφάλμα Gemini API. Έλεγξε το API Key σου.');
+    }
+
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Δεν μπόρεσα να διαβάσω το αποτέλεσμα. Δοκίμασε ξανά.');
+    const parsed = JSON.parse(jsonMatch[0]);
+
+    document.getElementById('scanMealName').value = parsed.name || 'Σαρωμένο γεύμα';
+    document.getElementById('scanMealKcal').value = Math.round(Number(parsed.kcal) || 0);
+    document.getElementById('scanMealProt').value = Math.round(Number(parsed.protein) || 0);
+    document.getElementById('scanNotes').textContent = parsed.note || '';
+    resBox.classList.remove('hidden');
+  } catch (err) {
+    base64 = null;
+    e.target.value = '';
+    errBox.textContent = '⚠️ ' + err.message;
+    errBox.classList.remove('hidden');
+  } finally {
+    loading.classList.add('hidden');
+  }
+});
+
+document.getElementById('addScanMealBtn').addEventListener('click', () => {
+  const name = document.getElementById('scanMealName').value.trim() || 'Σαρωμένο γεύμα';
+  const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
+  const prot = Math.round(Number(document.getElementById('scanMealProt').value) || 0);
+  if (!state.extras[selectedDay]) state.extras[selectedDay] = [];
+  state.extras[selectedDay].push({
+    id: 'ai_' + Date.now(),
+    person: scanPerson,
+    type: 'scan',
+    label: name,
+    kcal,
+    prot
+  });
+  saveState();
+  closeModal('scanModal');
+  renderMealsTab();
+  showToast('Προστέθηκε στη μέρα! ✅');
+});
+
+// ================= SHOPPING =================
+function renderShopTab() {
+  const q = document.getElementById('shopSearch').value.trim().toLowerCase();
+  const allCats = [...SHOP_CATEGORIES];
+  if (state.customShop.length > 0) {
+    allCats.unshift({
+      id: 'custom',
+      title: '➕ Επιπλέον Προϊόντα',
+      items: state.customShop.map(c => ({ id: c.id, gr: c.gr, cz: 'Προσθήκη χρήστη', qty: '1×', custom: true }))
+    });
+  }
+
+  let totalItems = 0, boughtItems = 0;
+  allCats.forEach(c => c.items.forEach(it => {
+    totalItems++;
+    if (state.shopChecked[it.id]) boughtItems++;
+  }));
+  document.getElementById('shopCountBadge').textContent = `${boughtItems} / ${totalItems}`;
+
+  const html = allCats.map(cat => {
+    const filtered = cat.items.filter(it => {
+      const bought = !!state.shopChecked[it.id];
+      if (shopFilter === 'todo' && bought) return false;
+      if (shopFilter === 'done' && !bought) return false;
+      if (q && !(it.gr.toLowerCase().includes(q) || it.cz.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    if (filtered.length === 0) return '';
+    return `<div class="cat-card">
+      <div class="cat-title"><span>${cat.title}</span><span class="small-muted">${filtered.length}</span></div>
+      ${filtered.map(it => {
+        const bought = !!state.shopChecked[it.id];
+        return `<div class="shop-item ${bought ? 'bought' : ''}" onclick="toggleShop('${it.id}')">
+          <div class="shop-box">✓</div>
+          <div style="flex:1; min-width:0;">
+            <span class="shop-gr">${it.gr}</span>
+            <span class="shop-cz">${it.cz}</span>
+          </div>
+          <span class="shop-qty">${it.qty}</span>
+          ${it.custom ? `<button class="del-btn" onclick="event.stopPropagation(); removeCustomShop('${it.id}')">✕</button>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+
+  document.getElementById('shopList').innerHTML = html || '<div class="info-box" style="text-align:center;">Δεν βρέθηκαν προϊόντα.</div>';
+}
+
+function toggleShop(id) {
+  state.shopChecked[id] = !state.shopChecked[id];
+  saveState();
+  renderShopTab();
+}
+
+function removeCustomShop(id) {
+  state.customShop = state.customShop.filter(c => c.id !== id);
+  delete state.shopChecked[id];
+  saveState();
+  renderShopTab();
+}
+
+document.getElementById('addCustomItemBtn').addEventListener('click', () => {
+  const inp = document.getElementById('customItemInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  state.customShop.push({ id: 'c_' + Date.now(), gr: val });
+  inp.value = '';
+  saveState();
+  renderShopTab();
+  showToast('Προστέθηκε στη λίστα!');
+});
+
+document.getElementById('shopSearch').addEventListener('input', renderShopTab);
+
+document.querySelectorAll('#shopFilter .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#shopFilter .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    shopFilter = btn.dataset.sfilter;
+    renderShopTab();
+  });
+});
+
+document.getElementById('resetShopBtn').addEventListener('click', () => {
+  if (!confirm('Επαναφορά όλων των προϊόντων της λίστας σε μη αγορασμένα;')) return;
+  state.shopChecked = {};
+  saveState();
+  renderShopTab();
+  showToast('Η λίστα επαναφέρθηκε');
+});
+
+// ================= PROGRESS =================
+function renderProgressTab() {
+  let kMeals = 0, sMeals = 0, kKcal = 0, sKcal = 0, kProt = 0, sProt = 0;
+  DAYS.forEach(d => {
+    const k = calcDayPersonStats(d, 'kyr');
+    const s = calcDayPersonStats(d, 'ster');
+    kMeals += k.doneMeals; sMeals += s.doneMeals;
+    kKcal += k.eatenKcal; sKcal += s.eatenKcal;
+    kProt += k.eatenProt; sProt += s.eatenProt;
+  });
+
+  document.getElementById('weeklyStats').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card" style="border-top:3px solid var(--kyr);">
+        <div class="stat-lbl" style="color:var(--kyr);">Κυριακή — Γεύματα</div>
+        <div class="stat-val">${kMeals} / 28</div>
+        <div class="small-muted">${kKcal.toLocaleString('el-GR')} kcal • ${kProt}g P</div>
+      </div>
+      <div class="stat-card" style="border-top:3px solid var(--ster);">
+        <div class="stat-lbl" style="color:var(--ster);">Στέργιος — Γεύματα</div>
+        <div class="stat-val">${sMeals} / 28</div>
+        <div class="small-muted">${sKcal.toLocaleString('el-GR')} kcal • ${sProt}g P</div>
+      </div>
+    </div>
+  `;
+}
+
+document.getElementById('resetWeekBtn').addEventListener('click', () => {
+  if (!confirm('Να μηδενιστούν όλα τα γεύματα, το νερό, οι μπύρες και οι σημειώσεις για νέα εβδομάδα; (Η λίστα ψωνιών μένει ως έχει)')) return;
+  state.checked = {};
+  state.water = {};
+  state.notes = {};
+  state.extras = {};
+  saveState();
+  renderMealsTab();
+  renderProgressTab();
+  showToast('Έτοιμοι για νέα εβδομάδα! 💪');
+});
+
+// ================= SHARE / SYNC =================
+document.getElementById('shareBtn').addEventListener('click', () => openModal('shareModal'));
+
+document.getElementById('shareLinkBtn').addEventListener('click', async () => {
+  const url = window.location.href;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Διατροφή & Ψώνια (Πράγα)', text: 'Το εβδομαδιαίο μας πρόγραμμα διατροφής & ψωνιών!', url });
+      return;
+    } catch (e) {}
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast('Το link αντιγράφηκε!');
+  } catch (e) {
+    prompt('Αντέγραψε το link:', url);
+  }
+});
+
+document.getElementById('copySyncBtn').addEventListener('click', async () => {
+  try {
+    const json = JSON.stringify(state);
+    const code = btoa(unescape(encodeURIComponent(json)));
+    await navigator.clipboard.writeText(code);
+    showToast('Ο Sync Code αντιγράφηκε! Στείλ\' τον στην Κυριακή');
+  } catch (e) {
+    showToast('Σφάλμα αντιγραφής');
+  }
+});
+
+document.getElementById('importSyncBtn').addEventListener('click', () => {
+  const code = document.getElementById('importSyncInput').value.trim();
+  if (!code) return showToast('Κάνε πρώτα paste τον Sync Code');
+  try {
+    const json = decodeURIComponent(escape(atob(code)));
+    const parsed = JSON.parse(json);
+    state = Object.assign(defaultState(), parsed);
+    saveState();
+    applyTheme();
+    renderMealsTab();
+    renderShopTab();
+    renderProgressTab();
+    document.getElementById('importSyncInput').value = '';
+    closeModal('shareModal');
+    showToast('Συγχρονίστηκε επιτυχώς! ✅');
+  } catch (e) {
+    showToast('Μη έγκυρος Sync Code');
+  }
+});
+
+// ================= TABS =================
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-meals').classList.toggle('hidden', tab !== 'meals');
+    document.getElementById('tab-shop').classList.toggle('hidden', tab !== 'shop');
+    document.getElementById('tab-progress').classList.toggle('hidden', tab !== 'progress');
+    if (tab === 'shop') renderShopTab();
+    if (tab === 'progress') renderProgressTab();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+});
+
+// Close modal on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(bg => {
+  bg.addEventListener('click', (e) => {
+    if (e.target === bg) bg.classList.remove('open');
+  });
+});
+
+// Register Service Worker for Android PWA
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// Init
+applyTheme();
+renderMealsTab();
+</script>
+</body>
+</html>
