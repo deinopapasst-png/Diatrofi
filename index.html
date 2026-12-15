@@ -560,6 +560,46 @@
     }
     .budget-fill.warn { background: var(--amber); }
     .budget-fill.over { background: var(--danger); }
+    .metric-tabs {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin: 8px 0 4px;
+      scrollbar-width: none;
+    }
+    .metric-tabs::-webkit-scrollbar { display: none; }
+    .m-tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text-muted);
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .m-tab-btn.active {
+      background: var(--kyr-bg);
+      border-color: var(--kyr);
+      color: var(--kyr);
+    }
+    .chart-svg-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px 6px;
+      margin-top: 8px;
+    }
+    .year-total-box {
+      background: linear-gradient(135deg, var(--purple-bg), var(--card-2));
+      border: 1px solid var(--purple-border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-top: 8px;
+    }
     .store-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -1317,6 +1357,20 @@
       </div>
 
       <div id="weeklyStats"></div>
+
+      <!-- Spending Analytics Charts (Week / Month / Year) -->
+      <div class="meal-card">
+        <div class="meal-header" style="margin-bottom:8px;">
+          <div class="meal-title">💸 Γραφήματα Εξόδων (Kč)</div>
+          <span class="small-muted" id="spendChartYearLbl">2026</span>
+        </div>
+        <div class="segmented" id="spendChartSeg" style="margin-bottom:8px;">
+          <button class="seg-btn active" data-scmode="week">Εβδομάδες</button>
+          <button class="seg-btn" data-scmode="month">Μήνες</button>
+          <button class="seg-btn" data-scmode="year">Έτος</button>
+        </div>
+        <div id="spendChartContent"></div>
+      </div>
 
       <!-- Xiaomi Scale Tracker -->
       <div class="meal-card">
@@ -2343,7 +2397,7 @@ function renderDayStrip() {
     const isDone = (k.doneMeals + s.doneMeals) === 8;
     return `<button class="day-pill ${w.dateStr === selectedDate ? 'active' : ''} ${w.dateStr === todayStr ? 'today' : ''} ${isDone ? 'done' : ''}" onclick="selectDate('${w.dateStr}')">
       <span class="d-short">${w.short}</span>
-      <span class="d-num">${w.dayNum}</span>
+      <span class="d-num">${w.dayNum}/${w.month + 1}</span>
       <span class="d-dot"></span>
     </button>`;
   }).join('');
@@ -3339,6 +3393,7 @@ function renderProgressTab() {
       </div>
     </div>
   `;
+  renderSpendingCharts();
   renderScaleSection();
 }
 
@@ -3869,27 +3924,81 @@ function deleteScaleEntry(p, id) {
   showToast('Διαγράφηκε');
 }
 
-function buildWeightSvg(entries, color) {
-  if (entries.length < 2) return '';
-  const pts = entries.slice(-10);
-  const ws = pts.map(p => p.weight);
-  const minW = Math.min(...ws) - 0.5;
-  const maxW = Math.max(...ws) + 0.5;
-  const range = Math.max(0.5, maxW - minW);
-  const W = 300, H = 90, padX = 16, padY = 14;
+let scaleChartMetric = 'weight';
+const SCALE_METRICS = [
+  { key: 'weight',   label: 'Βάρος',     unit: 'kg', dec: 1 },
+  { key: 'fat',      label: 'Λίπος',     unit: '%',  dec: 1 },
+  { key: 'muscle',   label: 'Μύες',      unit: 'kg', dec: 1 },
+  { key: 'water',    label: 'Νερό',      unit: '%',  dec: 1 },
+  { key: 'visceral', label: 'Σπλαχνικό', unit: '',   dec: 0 },
+  { key: 'bmi',      label: 'BMI',       unit: '',   dec: 1 },
+  { key: 'score',    label: 'Score',     unit: '',   dec: 0 }
+];
+
+function setScaleMetric(mKey) {
+  scaleChartMetric = mKey;
+  renderScaleSection();
+}
+
+function buildScaleMetricSvg(entries, metricKey, color) {
+  const meta = SCALE_METRICS.find(m => m.key === metricKey) || SCALE_METRICS[0];
+  const valid = entries.filter(e => e[metricKey] != null && !isNaN(Number(e[metricKey])));
+  const tabsHtml = `<div class="metric-tabs">${SCALE_METRICS.map(m =>
+    `<button class="m-tab-btn ${m.key === metricKey ? 'active' : ''}" onclick="setScaleMetric('${m.key}')">${m.label}</button>`
+  ).join('')}</div>`;
+
+  if (valid.length < 2) {
+    return `${tabsHtml}<div class="scale-chart-wrap" style="text-align:center;">
+      <span class="small-muted">Χρειάζονται τουλάχιστον 2 μετρήσεις για γράφημα (${meta.label}).</span>
+    </div>`;
+  }
+
+  const pts = valid.slice(-12);
+  const vals = pts.map(p => Number(p[metricKey]));
+  const rawMin = Math.min(...vals);
+  const rawMax = Math.max(...vals);
+  const padVal = Math.max(0.4, (rawMax - rawMin) * 0.18);
+  const minV = rawMin - padVal;
+  const maxV = rawMax + padVal;
+  const range = Math.max(0.5, maxV - minV);
+
+  const W = 320, H = 128, padL = 22, padR = 22, padT = 20, padB = 22;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
   const coords = pts.map((p, i) => {
-    const x = padX + (i / (pts.length - 1)) * (W - padX * 2);
-    const y = padY + ((maxW - p.weight) / range) * (H - padY * 2);
-    return { x: x.toFixed(1), y: y.toFixed(1), w: p.weight, d: p.date.slice(5) };
+    const x = padL + (i / (pts.length - 1)) * plotW;
+    const y = padT + ((maxV - Number(p[metricKey])) / range) * plotH;
+    const dParts = String(p.date || '').split('-');
+    const lbl = dParts.length === 3 ? `${Number(dParts[2])}/${Number(dParts[1])}` : '';
+    return { x, y, val: Number(p[metricKey]), lbl };
   });
-  const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
-  const dots = coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="3.5" fill="${color}" />`).join('');
-  return `<div class="scale-chart-wrap">
+
+  const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+  const area = `${coords[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ${poly} ${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)}`;
+  const dots = coords.map((c, idx) => {
+    const showVal = idx === 0 || idx === coords.length - 1 || coords.length <= 6;
+    const showLbl = idx === 0 || idx === coords.length - 1 || idx === Math.floor(coords.length / 2);
+    return `
+      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="${color}" />
+      ${showVal ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 7).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">${c.val.toFixed(meta.dec)}</text>` : ''}
+      ${showLbl ? `<text x="${c.x.toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="#94a3b8" font-size="9">${c.lbl}</text>` : ''}
+    `;
+  }).join('');
+
+  const diff = +(vals[vals.length - 1] - vals[0]).toFixed(meta.dec);
+  const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
+
+  return `${tabsHtml}<div class="scale-chart-wrap">
     <div class="small-muted" style="margin-bottom:4px; display:flex; justify-content:space-between;">
-      <span>Πορεία Βάρους (τελ. ${pts.length} μετρήσεις)</span>
-      <span>${Math.min(...ws).toFixed(1)} – ${Math.max(...ws).toFixed(1)} kg</span>
+      <span>Πορεία: <strong>${meta.label}</strong> (τελ. ${pts.length})</span>
+      <span>${rawMin.toFixed(meta.dec)}–${rawMax.toFixed(meta.dec)}${meta.unit ? ' ' + meta.unit : ''} (${diffStr})</span>
     </div>
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:90px; display:block;">
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:128px; display:block;">
+      <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3,3" />
+      <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3,3" />
+      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.25)" />
+      <polygon points="${area}" fill="${color}" fill-opacity="0.12" />
       <polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
       ${dots}
     </svg>
@@ -3947,7 +4056,7 @@ function renderScaleSection() {
       ${deltaHtml}
     </div>
     ${metricsHtml}
-    ${buildWeightSvg(list, color)}
+    ${buildScaleMetricSvg(list, scaleChartMetric, color)}
     <div class="small-muted" style="font-weight:700; margin-top:8px;">Ιστορικό</div>
     ${historyHtml}
   `;
@@ -4396,6 +4505,164 @@ function renderCalendarModal() {
   document.getElementById('calMonthSummary').innerHTML =
     `<strong>${GREEK_MONTHS[_calMonth]} ${_calYear}:</strong> ` +
     `🥗 ${monthMealsDone} ημέρες διατροφής • 🏋️ ${monthGymDays} gym • 💰 ${monthSpend.toLocaleString('el-GR')} / ${mLimit.toLocaleString('el-GR')} Kč`;
+}
+
+// ================= SPENDING CHARTS (WEEK / MONTH / YEAR) =================
+let spendChartMode = 'week';
+
+document.querySelectorAll('#spendChartSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#spendChartSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    spendChartMode = btn.dataset.scmode;
+    renderSpendingCharts();
+  });
+});
+
+function buildBarChartSvg(items, limitVal, barColor) {
+  const W = 320, H = 136, padL = 10, padR = 10, padT = 20, padB = 24;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const maxData = Math.max(...items.map(i => i.val), limitVal || 0, 100);
+  const maxV = maxData * 1.15;
+  const step = plotW / items.length;
+  const barW = Math.max(8, Math.min(26, step * 0.62));
+
+  let limitLine = '';
+  if (limitVal && limitVal > 0) {
+    const ly = padT + (1 - limitVal / maxV) * plotH;
+    limitLine = `<line x1="${padL}" y1="${ly.toFixed(1)}" x2="${W - padR}" y2="${ly.toFixed(1)}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4,3" />`;
+  }
+
+  const bars = items.map((it, idx) => {
+    const cx = padL + idx * step + step / 2;
+    const h = Math.max(it.val > 0 ? 3 : 0, (it.val / maxV) * plotH);
+    const y = padT + plotH - h;
+    const fill = (limitVal && it.val > limitVal) ? '#f43f5e' : (it.highlight ? '#10b981' : barColor);
+    const valLbl = it.val > 0 ? (it.val >= 1000 ? (it.val / 1000).toFixed(1) + 'k' : String(it.val)) : '';
+    return `
+      <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3.5" fill="${fill}" fill-opacity="0.9" />
+      ${valLbl ? `<text x="${cx.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="700">${valLbl}</text>` : ''}
+      <text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${it.highlight ? '#10b981' : '#94a3b8'}" font-size="8.5" font-weight="${it.highlight ? '800' : '600'}">${it.label}</text>
+    `;
+  }).join('');
+
+  return `<div class="chart-svg-box">
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:136px; display:block;">
+      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.25)" />
+      ${limitLine}
+      ${bars}
+    </svg>
+  </div>`;
+}
+
+function renderSpendingCharts() {
+  const box = document.getElementById('spendChartContent');
+  if (!box) return;
+  const selD = parseDateStr(selectedDate);
+  const year = selD.getFullYear();
+  const yLbl = document.getElementById('spendChartYearLbl');
+  if (yLbl) yLbl.textContent = String(year);
+
+  const receipts = Array.isArray(state.receipts) ? state.receipts : [];
+  const weeklyLimit = (state.budget && Number(state.budget.weekly)) || 3500;
+  const monthlyLimit = (state.budget && Number(state.budget.monthly)) || 14000;
+
+  if (spendChartMode === 'week') {
+    // Last 8 weeks ending with selectedDate's week
+    const items = [];
+    for (let i = 7; i >= 0; i--) {
+      const refDs = shiftDateByDays(selectedDate, -i * 7);
+      const wk = getWeekDates(refDs);
+      const wkSet = new Set(wk.map(w => w.dateStr));
+      let sum = 0;
+      receipts.forEach(r => { if (wkSet.has(r.date)) sum += Number(r.total) || 0; });
+      items.push({
+        label: `${wk[0].dayNum}/${wk[0].month + 1}`,
+        val: Math.round(sum),
+        highlight: i === 0
+      });
+    }
+    const total8 = items.reduce((a, b) => a + b.val, 0);
+    const avgW = Math.round(total8 / 8);
+    box.innerHTML = `
+      <div class="small-muted" style="display:flex; justify-content:space-between;">
+        <span>Τελευταίες 8 εβδομάδες</span>
+        <span>Μ.Ο.: <strong>${avgW.toLocaleString('el-GR')} Kč/εβδ.</strong> (όριο ${weeklyLimit.toLocaleString('el-GR')})</span>
+      </div>
+      ${buildBarChartSvg(items, weeklyLimit, '#38bdf8')}
+    `;
+  } else if (spendChartMode === 'month') {
+    // All 12 months of selected year
+    const curMonth = selD.getMonth();
+    const items = [];
+    let yearSum = 0;
+    for (let m = 0; m < 12; m++) {
+      const pref = `${year}-${String(m + 1).padStart(2, '0')}`;
+      let sum = 0;
+      receipts.forEach(r => { if (String(r.date || '').startsWith(pref)) sum += Number(r.total) || 0; });
+      yearSum += sum;
+      items.push({
+        label: GREEK_MONTHS_SHORT[m].slice(0, 3),
+        val: Math.round(sum),
+        highlight: m === curMonth
+      });
+    }
+    box.innerHTML = `
+      <div class="small-muted" style="display:flex; justify-content:space-between;">
+        <span>Μήνες ${year}</span>
+        <span>Σύνολο: <strong>${yearSum.toLocaleString('el-GR')} Kč</strong> (όριο ${monthlyLimit.toLocaleString('el-GR')}/μήνα)</span>
+      </div>
+      ${buildBarChartSvg(items, monthlyLimit, '#a78bfa')}
+    `;
+  } else {
+    // Year overview + breakdown by store + multi-year comparison if any
+    const yearPrefix = `${year}-`;
+    let yearTotal = 0, yearCount = 0;
+    const byStore = { rohlik: 0, tesco: 0, albert: 0, butcher: 0, other: 0 };
+    const activeMonths = new Set();
+    const byYear = {};
+
+    receipts.forEach(r => {
+      const amt = Number(r.total) || 0;
+      const yKey = String(r.date || '').slice(0, 4);
+      if (yKey) byYear[yKey] = (byYear[yKey] || 0) + amt;
+      if (String(r.date || '').startsWith(yearPrefix)) {
+        yearTotal += amt;
+        yearCount++;
+        activeMonths.add(String(r.date).slice(0, 7));
+        const st = STORE_META[r.store] ? r.store : 'other';
+        byStore[st] += amt;
+      }
+    });
+
+    const annualBudget = monthlyLimit * 12;
+    const avgMonth = activeMonths.size > 0 ? Math.round(yearTotal / activeMonths.size) : 0;
+    const storeChips = Object.entries(byStore)
+      .filter(([, v]) => v > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([st, v]) => {
+        const pct = yearTotal > 0 ? Math.round((v / yearTotal) * 100) : 0;
+        return `<span class="price-chip ${st}">${STORE_META[st].name}: ${v.toLocaleString('el-GR')} Kč (${pct}%)</span>`;
+      }).join('');
+
+    const yearsSorted = Object.keys(byYear).sort();
+    let multiYearHtml = '';
+    if (yearsSorted.length >= 2) {
+      const yItems = yearsSorted.map(y => ({ label: y, val: Math.round(byYear[y]), highlight: y === String(year) }));
+      multiYearHtml = buildBarChartSvg(yItems, annualBudget, '#f59e0b');
+    }
+
+    box.innerHTML = `
+      <div class="year-total-box">
+        <div class="small-muted">Σύνολο Εξόδων ${year} (${yearCount} αποδείξεις)</div>
+        <div style="font-size:24px; font-weight:800; color:var(--purple); margin:4px 0;">${yearTotal.toLocaleString('el-GR')} Kč</div>
+        <div class="small-muted">Μ.Ο. ενεργού μήνα: <strong>${avgMonth.toLocaleString('el-GR')} Kč</strong> • Ετήσιο όριο: ${annualBudget.toLocaleString('el-GR')} Kč</div>
+      </div>
+      ${storeChips ? `<div class="shop-meta-row" style="margin-top:8px; justify-content:center;">${storeChips}</div>` : ''}
+      ${multiYearHtml}
+    `;
+  }
 }
 
 // Init
