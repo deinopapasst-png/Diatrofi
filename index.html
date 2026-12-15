@@ -354,6 +354,37 @@
       background: linear-gradient(135deg, var(--purple-bg), var(--card));
       border-color: var(--purple-border);
     }
+    .action-card.gym {
+      background: linear-gradient(135deg, var(--ster-bg), var(--card));
+      border-color: var(--ster-border);
+      width: 100%;
+      margin-bottom: 14px;
+      justify-content: space-between;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .metric-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .metric-pill .m-lbl { font-size: 10.5px; color: var(--text-muted); display: block; }
+    .metric-pill .m-val { font-size: 14px; font-weight: 800; margin-top: 2px; display: block; }
+    .scale-chart-wrap {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    .delta-down { color: var(--kyr); font-size: 12px; font-weight: 800; }
+    .delta-up { color: var(--amber); font-size: 12px; font-weight: 800; }
     .action-emoji { font-size: 24px; flex-shrink: 0; }
     .action-title { font-size: 13px; font-weight: 800; display: block; }
     .action-sub { font-size: 11px; color: var(--text-muted); display: block; }
@@ -869,7 +900,7 @@
       <div class="macro-grid" id="macroGrid"></div>
 
       <!-- Quick Actions: Pivo Trade & AI Scan -->
-      <div class="quick-actions">
+      <div class="quick-actions" style="margin-bottom:10px;">
         <button class="action-card pivo" id="openPivoBtn">
           <span class="action-emoji">🍺</span>
           <span>
@@ -885,6 +916,18 @@
           </span>
         </button>
       </div>
+
+      <!-- Gym & Nutrend ISO Whey Prozero Quick Action -->
+      <button class="action-card gym" id="openGymBtn">
+        <span style="display:flex; align-items:center; gap:10px;">
+          <span class="action-emoji">🏋️</span>
+          <span>
+            <span class="action-title">Γυμναστήριο & ISO Whey Prozero</span>
+            <span class="action-sub" id="gymBtnSub">Nutrend Vanilla • 1 scoop = 94 kcal / 21g P</span>
+          </span>
+        </span>
+        <span class="macro-pill" id="gymBtnBadge" style="color:var(--ster); border-color:var(--ster-border);">+ Προσθήκη</span>
+      </button>
 
       <!-- Meals Container -->
       <div id="mealsList"></div>
@@ -968,6 +1011,19 @@
       </div>
 
       <div id="weeklyStats"></div>
+
+      <!-- Xiaomi Scale Tracker -->
+      <div class="meal-card">
+        <div class="meal-header" style="margin-bottom:8px;">
+          <div class="meal-title">⚖️ Ζυγαριά Xiaomi</div>
+          <button class="icon-btn accent" id="openScaleBtn" style="height:32px; font-size:12px;">+ Μέτρηση</button>
+        </div>
+        <div class="segmented" id="scalePersonSeg" style="grid-template-columns:1fr 1fr; margin-bottom:10px;">
+          <button class="seg-btn active" data-scale-p="ster">Στέργιος</button>
+          <button class="seg-btn" data-scale-p="kyr">Κυριακή</button>
+        </div>
+        <div id="scaleContent"></div>
+      </div>
 
       <div class="meal-card">
         <div class="meal-header"><div class="meal-title">📋 Οδηγίες Εφαρμογής</div></div>
@@ -1156,6 +1212,118 @@
         <textarea class="note-input" id="importSyncInput" rows="2" placeholder="Κάνε paste εδώ τον Sync Code..."></textarea>
         <button class="btn-primary" id="importSyncBtn" style="margin-top:8px;">⬇️ Εισαγωγή Δεδομένων</button>
       </details>
+    </div>
+  </div>
+
+  <!-- MODAL 4: GYM & NUTREND ISO WHEY PROZERO -->
+  <div class="modal-backdrop" id="gymModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">🏋️ Γυμναστήριο & Πρωτεΐνη</div>
+        <button class="close-btn" onclick="closeModal('gymModal')">✕</button>
+      </div>
+
+      <div class="info-box" style="border-color:var(--ster-border);">
+        <strong style="color:var(--ster);">Nutrend ISO Whey Prozero (Vanilla Pudding)</strong><br>
+        <span class="small-muted">1 scoop (25g) = 94 kcal • 21g πρωτεΐνη • 0g ζάχαρη • Low Lactose</span>
+      </div>
+
+      <div class="swap-option selected" id="gymToggleRow" onclick="toggleGymCheck()">
+        <span>🏋️ Πήγα γυμναστήριο σήμερα</span>
+        <strong id="gymToggleIcon" style="color:var(--kyr);">✅ Ναι</strong>
+      </div>
+
+      <label class="field-label">Δόση Πρωτεΐνης (Scoops)</label>
+      <div class="segmented" id="wheyScoopSeg" style="grid-template-columns:repeat(3,1fr);">
+        <button class="seg-btn active" data-scoops="1">1 scoop (25g)</button>
+        <button class="seg-btn" data-scoops="1.5">1.5 (37.5g)</button>
+        <button class="seg-btn" data-scoops="2">2 scoops (50g)</button>
+      </div>
+
+      <label class="field-label">Με τι την ήπιες;</label>
+      <div class="segmented" id="wheyLiquidSeg" style="grid-template-columns:1fr 1fr;">
+        <button class="seg-btn active" data-liq="water">💧 Νερό (+0 kcal)</button>
+        <button class="seg-btn" data-liq="milk">🥛 Γάλα 1,5% 250ml</button>
+      </div>
+
+      <div class="balance-banner ok" id="wheySummary">Σύνολο: +94 kcal • +21g Πρωτεΐνη (Στέργιος)</div>
+
+      <button class="btn-primary" id="saveGymBtn" style="background:linear-gradient(135deg,#0284c7,#0369a1);">💪 Καταχώρηση Post-Workout</button>
+    </div>
+  </div>
+
+  <!-- MODAL 5: XIAOMI SCALE ENTRY -->
+  <div class="modal-backdrop" id="scaleModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">⚖️ Νέα Μέτρηση Xiaomi / Zepp Life</div>
+        <button class="close-btn" onclick="closeModal('scaleModal')">✕</button>
+      </div>
+
+      <label class="field-label">Άτομο</label>
+      <div class="segmented" id="scaleModalPersonSeg" style="grid-template-columns:1fr 1fr;">
+        <button class="seg-btn active" data-smp="ster">Στέργιος</button>
+        <button class="seg-btn" data-smp="kyr">Κυριακή</button>
+      </div>
+
+      <!-- Zepp Life Export Image Scan -->
+      <input type="file" id="zeppPhotoInput" accept="image/*" class="hidden" />
+      <button class="btn-primary purple" id="triggerZeppBtn" style="margin-bottom:10px;">
+        📷 Εισαγωγή από Zepp Life (Εικόνα Export)
+      </button>
+      <div id="zeppLoading" class="hidden" style="text-align:center; padding:10px 0; font-size:13px;">
+        <span class="spinner"></span> Ανάγνωση δεδομένων Zepp Life...
+      </div>
+      <div id="zeppMsg" class="hidden" style="font-size:12px; font-weight:700; padding:8px 10px; border-radius:10px; margin-bottom:10px;"></div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Ημερομηνία</label>
+          <input type="date" class="text-input" id="scDate" />
+        </div>
+        <div>
+          <label class="field-label">Βάρος (kg) *</label>
+          <input type="number" step="0.01" class="text-input" id="scWeight" placeholder="π.χ. 84.40" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Λίπος (%)</label>
+          <input type="number" step="0.1" class="text-input" id="scFat" placeholder="π.χ. 24.9" />
+        </div>
+        <div>
+          <label class="field-label">Μυϊκή Μάζα (kg)</label>
+          <input type="number" step="0.01" class="text-input" id="scMuscle" placeholder="π.χ. 60.13" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Νερό (%)</label>
+          <input type="number" step="0.1" class="text-input" id="scWater" placeholder="π.χ. 51.5" />
+        </div>
+        <div>
+          <label class="field-label">Σπλαχνικό Λίπος</label>
+          <input type="number" step="1" class="text-input" id="scVisceral" placeholder="π.χ. 12" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label class="field-label">BMI</label>
+          <input type="number" step="0.1" class="text-input" id="scBmi" placeholder="π.χ. 25.2" />
+        </div>
+        <div>
+          <label class="field-label">BMR (kcal) / Score</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" step="1" class="text-input" id="scBmr" placeholder="1671" />
+            <input type="number" step="1" class="text-input" id="scScore" placeholder="61" style="width:70px;" />
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="saveScaleBtn">✅ Αποθήκευση Μέτρησης</button>
     </div>
   </div>
 
@@ -1385,7 +1553,9 @@ function defaultState() {
     notes: {},         // { "mon": "..." }
     extras: {},        // { "mon": [ { id, person, type, label, kcal, prot } ] }
     shopChecked: {},   // { "m1": true }
-    customShop: []     // [ { id, gr } ]
+    customShop: [],    // [ { id, gr } ]
+    gym: {},           // { "mon": true }
+    scale: { ster: [], kyr: [] } // [ { id, date, weight, fat, muscle, water, visceral, bmi } ]
   };
 }
 
@@ -1394,7 +1564,12 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
-    return Object.assign(defaultState(), parsed);
+    const merged = Object.assign(defaultState(), parsed);
+    if (!merged.scale) merged.scale = { ster: [], kyr: [] };
+    if (!Array.isArray(merged.scale.ster)) merged.scale.ster = [];
+    if (!Array.isArray(merged.scale.kyr)) merged.scale.kyr = [];
+    if (!merged.gym) merged.gym = {};
+    return merged;
   } catch (e) {
     return defaultState();
   }
@@ -1558,7 +1733,7 @@ function renderMealsTab() {
         const sign = x.kcal >= 0 ? '+' : '';
         return `<div class="extra-item">
           <div>
-            <div>${x.type === 'pivo' ? '🍺' : '📷'} <strong>${x.label}</strong></div>
+            <div>${x.type === 'pivo' ? '🍺' : (x.type === 'whey' ? '🏋️' : '📷')} <strong>${x.label}</strong></div>
             <div class="small-muted">${who} • ${sign}${x.kcal} kcal • ${x.prot || 0}g P</div>
           </div>
           <button class="del-btn" onclick="deleteExtra('${x.id}')">✕</button>
@@ -1578,6 +1753,19 @@ function renderMealsTab() {
   document.getElementById('waterSterL').textContent = (ws * 0.25).toFixed(2) + ' L';
   document.getElementById('waterKyrRow').classList.toggle('hidden', personFilter === 'ster');
   document.getElementById('waterSterRow').classList.toggle('hidden', personFilter === 'kyr');
+
+  // Gym button status
+  const gymDone = !!(state.gym && state.gym[selectedDay]);
+  const gb = document.getElementById('gymBtnBadge');
+  if (gymDone) {
+    gb.textContent = '✅ Gym Done';
+    gb.style.color = 'var(--kyr)';
+    gb.style.borderColor = 'var(--kyr-border)';
+  } else {
+    gb.textContent = '+ Προσθήκη';
+    gb.style.color = 'var(--ster)';
+    gb.style.borderColor = 'var(--ster-border)';
+  }
 
   // Note
   document.getElementById('dayNote').value = state.notes[selectedDay] || '';
@@ -1961,6 +2149,7 @@ function renderProgressTab() {
     kProt += k.eatenProt; sProt += s.eatenProt;
   });
 
+  const gymDays = Object.values(state.gym || {}).filter(Boolean).length;
   document.getElementById('weeklyStats').innerHTML = `
     <div class="stat-grid">
       <div class="stat-card" style="border-top:3px solid var(--kyr);">
@@ -1971,10 +2160,11 @@ function renderProgressTab() {
       <div class="stat-card" style="border-top:3px solid var(--ster);">
         <div class="stat-lbl" style="color:var(--ster);">Στέργιος — Γεύματα</div>
         <div class="stat-val">${sMeals} / 28</div>
-        <div class="small-muted">${sKcal.toLocaleString('el-GR')} kcal • ${sProt}g P</div>
+        <div class="small-muted">${sKcal.toLocaleString('el-GR')} kcal • ${sProt}g P • 🏋️ ${gymDays} gym</div>
       </div>
     </div>
   `;
+  renderScaleSection();
 }
 
 document.getElementById('resetWeekBtn').addEventListener('click', () => {
@@ -1983,6 +2173,7 @@ document.getElementById('resetWeekBtn').addEventListener('click', () => {
   state.water = {};
   state.notes = {};
   state.extras = {};
+  state.gym = {};
   saveState();
   renderMealsTab();
   renderProgressTab();
@@ -2046,7 +2237,9 @@ async function pushToFirebase() {
       notes: state.notes || {},
       extras: state.extras || {},
       shopChecked: state.shopChecked || {},
-      customShop: state.customShop || []
+      customShop: state.customShop || [],
+      gym: state.gym || {},
+      scale: state.scale || { ster: [], kyr: [] }
     };
     await fetch(ep, {
       method: 'PUT',
@@ -2086,6 +2279,10 @@ async function pullFromFirebase(manual) {
       state.extras = remote.extras || {};
       state.shopChecked = remote.shopChecked || {};
       state.customShop = Array.isArray(remote.customShop) ? remote.customShop : [];
+      state.gym = remote.gym || {};
+      state.scale = (remote.scale && typeof remote.scale === 'object')
+        ? { ster: Array.isArray(remote.scale.ster) ? remote.scale.ster : [], kyr: Array.isArray(remote.scale.kyr) ? remote.scale.kyr : [] }
+        : { ster: [], kyr: [] };
       saveState(true);
       renderMealsTab();
       renderShopTab();
@@ -2231,6 +2428,338 @@ document.querySelectorAll('.modal-backdrop').forEach(bg => {
 // Register Service Worker for Android PWA
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ================= GYM & NUTREND ISO WHEY PROZERO =================
+let gymChecked = true;
+let wheyScoops = 1;
+let wheyLiquid = 'water';
+
+function updateWheySummary() {
+  const baseKcal = Math.round(94 * wheyScoops);
+  const baseProt = Math.round(21 * wheyScoops);
+  const liqKcal = wheyLiquid === 'milk' ? 115 : 0;
+  const liqProt = wheyLiquid === 'milk' ? 8 : 0;
+  const totalKcal = baseKcal + liqKcal;
+  const totalProt = baseProt + liqProt;
+  document.getElementById('wheySummary').textContent =
+    `Σύνολο: +${totalKcal} kcal • +${totalProt}g Πρωτεΐνη (Στέργιος)`;
+}
+
+function toggleGymCheck() {
+  gymChecked = !gymChecked;
+  const row = document.getElementById('gymToggleRow');
+  const ico = document.getElementById('gymToggleIcon');
+  row.classList.toggle('selected', gymChecked);
+  ico.textContent = gymChecked ? '✅ Ναι' : '⬜ Όχι';
+  ico.style.color = gymChecked ? 'var(--kyr)' : 'var(--text-muted)';
+}
+
+document.getElementById('openGymBtn').addEventListener('click', () => {
+  gymChecked = true;
+  wheyScoops = 1;
+  wheyLiquid = 'water';
+  document.getElementById('gymToggleRow').classList.add('selected');
+  document.getElementById('gymToggleIcon').textContent = '✅ Ναι';
+  document.getElementById('gymToggleIcon').style.color = 'var(--kyr)';
+  document.querySelectorAll('#wheyScoopSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.scoops === '1'));
+  document.querySelectorAll('#wheyLiquidSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.liq === 'water'));
+  updateWheySummary();
+  openModal('gymModal');
+});
+
+document.querySelectorAll('#wheyScoopSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#wheyScoopSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    wheyScoops = Number(btn.dataset.scoops);
+    updateWheySummary();
+  });
+});
+
+document.querySelectorAll('#wheyLiquidSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#wheyLiquidSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    wheyLiquid = btn.dataset.liq;
+    updateWheySummary();
+  });
+});
+
+document.getElementById('saveGymBtn').addEventListener('click', () => {
+  const totalKcal = Math.round(94 * wheyScoops) + (wheyLiquid === 'milk' ? 115 : 0);
+  const totalProt = Math.round(21 * wheyScoops) + (wheyLiquid === 'milk' ? 8 : 0);
+  if (!state.extras[selectedDay]) state.extras[selectedDay] = [];
+  const liqTxt = wheyLiquid === 'milk' ? 'με γάλα 1,5%' : 'με νερό';
+  state.extras[selectedDay].push({
+    id: 'w_' + Date.now(),
+    person: 'ster',
+    type: 'whey',
+    label: `Nutrend ISO Whey (${wheyScoops} scoop, ${liqTxt})${gymChecked ? ' + Gym' : ''}`,
+    kcal: totalKcal,
+    prot: totalProt
+  });
+  if (gymChecked) {
+    if (!state.gym) state.gym = {};
+    state.gym[selectedDay] = true;
+  }
+  saveState();
+  closeModal('gymModal');
+  renderMealsTab();
+  showToast('💪 Καταχωρήθηκε! (+' + totalProt + 'g P)');
+});
+
+// ================= XIAOMI SCALE TRACKER =================
+let scaleViewPerson = 'ster';
+let scaleModalPerson = 'ster';
+
+document.querySelectorAll('#scalePersonSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#scalePersonSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    scaleViewPerson = btn.dataset.scaleP;
+    renderScaleSection();
+  });
+});
+
+document.querySelectorAll('#scaleModalPersonSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#scaleModalPersonSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    scaleModalPerson = btn.dataset.smp;
+  });
+});
+
+document.getElementById('openScaleBtn').addEventListener('click', () => {
+  scaleModalPerson = scaleViewPerson;
+  document.querySelectorAll('#scaleModalPersonSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.smp === scaleModalPerson));
+  document.getElementById('scDate').value = new Date().toISOString().slice(0, 10);
+  ['scWeight', 'scFat', 'scMuscle', 'scWater', 'scVisceral', 'scBmi', 'scBmr', 'scScore'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('zeppLoading').classList.add('hidden');
+  document.getElementById('zeppMsg').classList.add('hidden');
+  openModal('scaleModal');
+});
+
+document.getElementById('triggerZeppBtn').addEventListener('click', () => {
+  if (!localStorage.getItem(API_KEY_STORAGE)) {
+    return showToast('Βάλε πρώτα το Gemini API Key στο κουμπί 📷 Σάρωση AI!');
+  }
+  document.getElementById('zeppPhotoInput').value = '';
+  document.getElementById('zeppPhotoInput').click();
+});
+
+function compressZeppImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Αδυναμία ανάγνωσης εικόνας.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Μη έγκυρη εικόνα.'));
+      img.onload = () => {
+        const maxDim = 1400;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+          else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        ctx.clearRect(0, 0, w, h);
+        canvas.width = 0; canvas.height = 0;
+        resolve(dataUrl.split(',')[1]);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById('zeppPhotoInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const loading = document.getElementById('zeppLoading');
+  const msg = document.getElementById('zeppMsg');
+  msg.classList.add('hidden');
+  loading.classList.remove('hidden');
+
+  let base64 = null;
+  try {
+    base64 = await compressZeppImage(file);
+    const apiKey = localStorage.getItem(API_KEY_STORAGE);
+    const currentYear = new Date().getFullYear();
+    const prompt = `Διάβασε τα δεδομένα σώματος από αυτή την εικόνα export του Zepp Life / Xiaomi Scale. Απάντησε ΜΟΝΟ με έγκυρο JSON χωρίς markdown: {"date":"YYYY-MM-DD (αν φαίνεται μόνο MM/DD βάλε έτος ${currentYear}, αλλιώς null)","weight":84.40,"fat":24.9,"muscle":60.13,"water":51.5,"visceral":12,"bmi":25.2,"bmr":1671,"score":61}. Όποιο πεδίο δεν φαίνεται βάλ' το null.`;
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+          ]
+        }]
+      })
+    });
+
+    base64 = null;
+    e.target.value = '';
+
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'Σφάλμα Gemini API');
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Δεν βρέθηκαν δεδομένα στην εικόνα.');
+    const p = JSON.parse(jsonMatch[0]);
+
+    if (p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date)) document.getElementById('scDate').value = p.date;
+    if (p.weight != null) document.getElementById('scWeight').value = p.weight;
+    if (p.fat != null) document.getElementById('scFat').value = p.fat;
+    if (p.muscle != null) document.getElementById('scMuscle').value = p.muscle;
+    if (p.water != null) document.getElementById('scWater').value = p.water;
+    if (p.visceral != null) document.getElementById('scVisceral').value = p.visceral;
+    if (p.bmi != null) document.getElementById('scBmi').value = p.bmi;
+    if (p.bmr != null) document.getElementById('scBmr').value = Math.round(p.bmr);
+    if (p.score != null) document.getElementById('scScore').value = Math.round(p.score);
+
+    msg.style.background = 'var(--kyr-bg)';
+    msg.style.border = '1px solid var(--kyr-border)';
+    msg.style.color = 'var(--kyr)';
+    msg.textContent = '✅ Τα πεδία συμπληρώθηκαν αυτόματα & η εικόνα διαγράφηκε από τη μνήμη! Πάτα Αποθήκευση.';
+    msg.classList.remove('hidden');
+  } catch (err) {
+    base64 = null;
+    e.target.value = '';
+    msg.style.background = 'var(--danger-bg)';
+    msg.style.border = '1px solid var(--danger)';
+    msg.style.color = 'var(--danger)';
+    msg.textContent = '⚠️ ' + err.message;
+    msg.classList.remove('hidden');
+  } finally {
+    loading.classList.add('hidden');
+  }
+});
+
+document.getElementById('saveScaleBtn').addEventListener('click', () => {
+  const w = parseFloat(document.getElementById('scWeight').value);
+  if (!w || w < 20 || w > 250) return showToast('Βάλε έγκυρο βάρος (kg)');
+  const entry = {
+    id: 'sc_' + Date.now(),
+    date: document.getElementById('scDate').value || new Date().toISOString().slice(0, 10),
+    weight: w,
+    fat: parseFloat(document.getElementById('scFat').value) || null,
+    muscle: parseFloat(document.getElementById('scMuscle').value) || null,
+    water: parseFloat(document.getElementById('scWater').value) || null,
+    visceral: parseInt(document.getElementById('scVisceral').value, 10) || null,
+    bmi: parseFloat(document.getElementById('scBmi').value) || null,
+    bmr: parseInt(document.getElementById('scBmr').value, 10) || null,
+    score: parseInt(document.getElementById('scScore').value, 10) || null
+  };
+  if (!state.scale) state.scale = { ster: [], kyr: [] };
+  state.scale[scaleModalPerson].push(entry);
+  state.scale[scaleModalPerson].sort((a, b) => a.date.localeCompare(b.date));
+  saveState();
+  scaleViewPerson = scaleModalPerson;
+  document.querySelectorAll('#scalePersonSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.scaleP === scaleViewPerson));
+  closeModal('scaleModal');
+  renderScaleSection();
+  showToast('⚖️ Η μέτρηση αποθηκεύτηκε!');
+});
+
+function deleteScaleEntry(p, id) {
+  if (!state.scale || !state.scale[p]) return;
+  state.scale[p] = state.scale[p].filter(e => e.id !== id);
+  saveState();
+  renderScaleSection();
+  showToast('Διαγράφηκε');
+}
+
+function buildWeightSvg(entries, color) {
+  if (entries.length < 2) return '';
+  const pts = entries.slice(-10);
+  const ws = pts.map(p => p.weight);
+  const minW = Math.min(...ws) - 0.5;
+  const maxW = Math.max(...ws) + 0.5;
+  const range = Math.max(0.5, maxW - minW);
+  const W = 300, H = 90, padX = 16, padY = 14;
+  const coords = pts.map((p, i) => {
+    const x = padX + (i / (pts.length - 1)) * (W - padX * 2);
+    const y = padY + ((maxW - p.weight) / range) * (H - padY * 2);
+    return { x: x.toFixed(1), y: y.toFixed(1), w: p.weight, d: p.date.slice(5) };
+  });
+  const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+  const dots = coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="3.5" fill="${color}" />`).join('');
+  return `<div class="scale-chart-wrap">
+    <div class="small-muted" style="margin-bottom:4px; display:flex; justify-content:space-between;">
+      <span>Πορεία Βάρους (τελ. ${pts.length} μετρήσεις)</span>
+      <span>${Math.min(...ws).toFixed(1)} – ${Math.max(...ws).toFixed(1)} kg</span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:90px; display:block;">
+      <polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+      ${dots}
+    </svg>
+  </div>`;
+}
+
+function renderScaleSection() {
+  const box = document.getElementById('scaleContent');
+  if (!box) return;
+  const list = (state.scale && state.scale[scaleViewPerson]) ? state.scale[scaleViewPerson] : [];
+  if (list.length === 0) {
+    box.innerHTML = `<div class="info-box" style="text-align:center; margin-bottom:0;">
+      Δεν υπάρχουν ακόμα μετρήσεις.<br>Πάτα <strong>+ Μέτρηση</strong> για να περάσεις τα δεδομένα από τη ζυγαριά Xiaomi (Βάρος, Λίπος %, Μυϊκή μάζα, Νερό, Σπλαχνικό, BMI).
+    </div>`;
+    return;
+  }
+  const latest = list[list.length - 1];
+  const prev = list.length > 1 ? list[list.length - 2] : null;
+  let deltaHtml = '';
+  if (prev) {
+    const diff = +(latest.weight - prev.weight).toFixed(1);
+    if (diff < 0) deltaHtml = `<span class="delta-down">▼ ${diff} kg</span>`;
+    else if (diff > 0) deltaHtml = `<span class="delta-up">▲ +${diff} kg</span>`;
+    else deltaHtml = `<span class="small-muted">0.0 kg</span>`;
+  }
+  const color = scaleViewPerson === 'kyr' ? '#10b981' : '#38bdf8';
+
+  const metricsHtml = `<div class="metric-grid">
+    <div class="metric-pill"><span class="m-lbl">Βάρος</span><span class="m-val" style="color:${color}">${latest.weight.toFixed(1)} kg</span></div>
+    <div class="metric-pill"><span class="m-lbl">Λίπος</span><span class="m-val">${latest.fat !== null ? latest.fat + '%' : '—'}</span></div>
+    <div class="metric-pill"><span class="m-lbl">Μύες</span><span class="m-val">${latest.muscle !== null ? latest.muscle + ' kg' : '—'}</span></div>
+    <div class="metric-pill"><span class="m-lbl">Νερό</span><span class="m-val">${latest.water !== null ? latest.water + '%' : '—'}</span></div>
+    <div class="metric-pill"><span class="m-lbl">Σπλαχνικό</span><span class="m-val">${latest.visceral !== null ? latest.visceral : '—'}</span></div>
+    <div class="metric-pill"><span class="m-lbl">BMI</span><span class="m-val">${latest.bmi !== null ? latest.bmi : '—'}</span></div>
+  </div>
+  ${(latest.bmr || latest.score) ? `<div class="small-muted" style="text-align:center; margin-bottom:6px;">
+    ${latest.bmr ? `🔥 BMR: <strong>${latest.bmr} kcal</strong>` : ''}${(latest.bmr && latest.score) ? ' • ' : ''}${latest.score ? `🏆 Body Score: <strong>${latest.score}</strong>` : ''}
+  </div>` : ''}`;
+
+  const historyHtml = list.slice().reverse().slice(0, 6).map(e => `
+    <div class="extra-item">
+      <div>
+        <strong>${e.date}</strong> — <strong style="color:${color}">${e.weight.toFixed(1)} kg</strong>
+        <div class="small-muted">
+          ${e.fat !== null ? `Λίπος: ${e.fat}% ` : ''}${e.muscle !== null ? `• Μύες: ${e.muscle}kg ` : ''}${e.visceral !== null ? `• Σπλ.: ${e.visceral}` : ''}
+        </div>
+      </div>
+      <button class="del-btn" onclick="deleteScaleEntry('${scaleViewPerson}', '${e.id}')">✕</button>
+    </div>
+  `).join('');
+
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="small-muted">Τελευταία μέτρηση: <strong>${latest.date}</strong></span>
+      ${deltaHtml}
+    </div>
+    ${metricsHtml}
+    ${buildWeightSvg(list, color)}
+    <div class="small-muted" style="font-weight:700; margin-top:8px;">Ιστορικό</div>
+    ${historyHtml}
+  `;
 }
 
 // Init
