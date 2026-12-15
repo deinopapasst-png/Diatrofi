@@ -385,6 +385,40 @@
     }
     .delta-down { color: var(--kyr); font-size: 12px; font-weight: 800; }
     .delta-up { color: var(--amber); font-size: 12px; font-weight: 800; }
+    .time-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+    .time-banner.night {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .time-banner.good {
+      border-color: var(--kyr-border);
+      background: var(--kyr-bg);
+      color: var(--kyr);
+    }
+    .verdict-box {
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+    }
+    .verdict-box.ok { background: var(--kyr-bg); border-color: var(--kyr-border); color: var(--kyr); }
+    .verdict-box.warn { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+    .verdict-box.stop { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
     .action-emoji { font-size: 24px; flex-shrink: 0; }
     .action-title { font-size: 13px; font-weight: 800; display: block; }
     .action-sub { font-size: 11px; color: var(--text-muted); display: block; }
@@ -890,6 +924,9 @@
         <span class="cook-badge" id="cookBadge">🍳 Μαγείρεμα</span>
       </div>
 
+      <!-- Time-Aware Smart Alert Banner -->
+      <div id="timeAlertBanner" class="hidden"></div>
+
       <div class="segmented" id="personFilter">
         <button class="seg-btn active" data-filter="both">Και οι δύο</button>
         <button class="seg-btn" data-filter="kyr">Κυριακή</button>
@@ -1164,8 +1201,16 @@
             <input type="number" class="text-input" id="scanMealProt" />
           </div>
         </div>
-        <div id="scanNotes" class="small-muted" style="margin:8px 0 12px;"></div>
-        <button class="btn-primary" id="addScanMealBtn">✅ Προσθήκη στη μέρα</button>
+        <div id="scanNotes" class="small-muted" style="margin:8px 0 6px;"></div>
+        <div id="scanVerdictBox" class="verdict-box hidden"></div>
+        <div id="scanAdjustLoading" class="hidden" style="text-align:center; padding:10px 0; font-size:13px;">
+          <span class="spinner"></span> Αναπροσαρμογή υπολοίπων γευμάτων ημέρας (AI)...
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+          <button class="btn-primary purple hidden" id="addAndAdjustBtn">✨ Να το φάω & Αναπροσαρμογή Υπολοίπου (AI)</button>
+          <button class="btn-primary" id="addScanMealBtn">✅ Να το φάω (Προσθήκη όπως είναι)</button>
+          <button class="btn-secondary" id="skipScanMealBtn">🚫 Άκυρο, δεν θα το φάω</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1821,6 +1866,9 @@ function renderMealsTab() {
     gb.style.borderColor = 'var(--ster-border)';
   }
 
+  // Time-aware alert banner
+  renderTimeBanner();
+
   // Note
   document.getElementById('dayNote').value = state.notes[selectedDay] || '';
 }
@@ -2072,6 +2120,7 @@ document.getElementById('photoInput').addEventListener('change', async (e) => {
     document.getElementById('scanMealProt').value = Math.round(Number(parsed.protein) || 0);
     document.getElementById('scanNotes').textContent = parsed.note || '';
     resBox.classList.remove('hidden');
+    evaluateScanVerdict();
   } catch (err) {
     base64 = null;
     e.target.value = '';
@@ -2080,6 +2129,71 @@ document.getElementById('photoInput').addEventListener('change', async (e) => {
   } finally {
     loading.classList.add('hidden');
   }
+});
+
+function getUncheckedMealsForPerson(dayId, p) {
+  const dayObj = DAYS.find(d => d.id === dayId);
+  return dayObj.meals.filter(m => !state.checked[`${dayId}_${m.key}_${p}`]).map(m => getMealData(dayId, m));
+}
+
+function evaluateScanVerdict() {
+  const vBox = document.getElementById('scanVerdictBox');
+  const adjBtn = document.getElementById('addAndAdjustBtn');
+  const addBtn = document.getElementById('addScanMealBtn');
+  const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
+  const dayObj = DAYS.find(d => d.id === selectedDay);
+  const stats = calcDayPersonStats(dayObj, scanPerson);
+  const remaining = stats.targetKcal - stats.eatenKcal;
+  const afterEating = remaining - kcal;
+  const unchecked = getUncheckedMealsForPerson(selectedDay, scanPerson);
+  const now = new Date();
+  const hour = now.getHours();
+  const timeStr = now.toTimeString().slice(0, 5);
+  const isLateNight = (selectedDay === getTodayId()) && (hour >= 22 || hour < 5);
+
+  vBox.classList.remove('hidden', 'ok', 'warn', 'stop');
+  adjBtn.classList.add('hidden');
+  addBtn.textContent = '✅ Να το φάω (Προσθήκη όπως είναι)';
+
+  if (isLateNight && afterEating < -100) {
+    vBox.classList.add('stop');
+    vBox.innerHTML = `🚫 <strong>Δεν συνιστάται!</strong> Είναι ήδη <strong>${timeStr}</strong> (πολύ βράδυ) και ξεφεύγεις κατά <strong>+${Math.abs(afterEating)} kcal</strong> από τον στόχο σου.`;
+    addBtn.textContent = '⚠️ Να το φάω παρόλα αυτά';
+  } else if (isLateNight) {
+    vBox.classList.add('warn');
+    vBox.innerHTML = `🌙 <strong>Προσοχή στην ώρα (${timeStr}):</strong> Θερμιδικά χωράει (υπόλοιπο: ${afterEating} kcal), αλλά είναι πολύ βράδυ για φαγητό.`;
+  } else if (afterEating >= 0) {
+    vBox.classList.add('ok');
+    vBox.innerHTML = `✅ <strong>Χωράει άνετα!</strong> Μετά από αυτό θα σου μένουν ακόμα <strong>${afterEating} kcal</strong> για σήμερα.`;
+    if (unchecked.length > 0 && kcal >= 250) {
+      adjBtn.classList.remove('hidden');
+      adjBtn.textContent = `✨ Να το φάω & Προσαρμογή των ${unchecked.length} υπολοίπων γευμάτων (AI)`;
+    }
+  } else if (unchecked.length > 0) {
+    vBox.classList.add('warn');
+    vBox.innerHTML = `⚠️ <strong>Ξεφεύγεις κατά +${Math.abs(afterEating)} kcal</strong>, αλλά έχεις ακόμα <strong>${unchecked.length}</strong> γεύμα(τα) σήμερα. Μπορώ να τα ελαφρύνω αυτόματα!`;
+    adjBtn.classList.remove('hidden');
+    adjBtn.textContent = `✨ Να το φάω & Αναπροσαρμογή Υπολοίπου (AI)`;
+    addBtn.textContent = '⚠️ Προσθήκη χωρίς αναπροσαρμογή';
+  } else {
+    vBox.classList.add('stop');
+    vBox.innerHTML = `🚫 <strong>Ξεφεύγεις κατά +${Math.abs(afterEating)} kcal!</strong> Έχεις ολοκληρώσει τα γεύματα της ημέρας (υπόλοιπο: ${remaining} kcal). Καλύτερα να το αποφύγεις.`;
+    addBtn.textContent = '⚠️ Να το φάω παρόλα αυτά';
+  }
+}
+
+document.getElementById('scanMealKcal').addEventListener('input', () => {
+  if (!document.getElementById('scanResultBox').classList.contains('hidden')) evaluateScanVerdict();
+});
+document.querySelectorAll('#scanPersonSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (!document.getElementById('scanResultBox').classList.contains('hidden')) evaluateScanVerdict();
+  });
+});
+
+document.getElementById('skipScanMealBtn').addEventListener('click', () => {
+  closeModal('scanModal');
+  showToast('💪 Μπράβο για την πειθαρχία!');
 });
 
 document.getElementById('addScanMealBtn').addEventListener('click', () => {
@@ -2100,6 +2214,155 @@ document.getElementById('addScanMealBtn').addEventListener('click', () => {
   renderMealsTab();
   showToast('Προστέθηκε στη μέρα! ✅');
 });
+
+document.getElementById('addAndAdjustBtn').addEventListener('click', async () => {
+  const apiKey = localStorage.getItem(API_KEY_STORAGE);
+  if (!apiKey) return showToast('Λείπει το Gemini API Key');
+
+  const name = document.getElementById('scanMealName').value.trim() || 'Σαρωμένο γεύμα';
+  const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
+  const prot = Math.round(Number(document.getElementById('scanMealProt').value) || 0);
+  const unchecked = getUncheckedMealsForPerson(selectedDay, scanPerson);
+  if (unchecked.length === 0) return;
+
+  const dayObj = DAYS.find(d => d.id === selectedDay);
+  const stats = calcDayPersonStats(dayObj, scanPerson);
+  const newRemaining = Math.max(200, stats.targetKcal - stats.eatenKcal - kcal);
+  const whoName = scanPerson === 'kyr' ? 'Κυριακή (θηλασμός)' : 'Στέργιος (υψηλή πρωτεΐνη)';
+
+  const adjLoading = document.getElementById('scanAdjustLoading');
+  const errBox = document.getElementById('scanError');
+  errBox.classList.add('hidden');
+  adjLoading.classList.remove('hidden');
+
+  try {
+    const mealsDesc = unchecked.map(m => `${m.key} (${m.title}): "${m[scanPerson].text}" (${m[scanPerson].kcal} kcal, ${m[scanPerson].prot}g P)`).join('\n');
+    const prompt = `Ο χρήστης ${whoName} μόλις έφαγε επιπλέον: "${name}" (${kcal} kcal, ${prot}g πρωτεΐνη).
+Αναπροσάρμοσε τα υπόλοιπα μη-ολοκληρωμένα γεύματα της ημέρας ώστε το ΑΘΡΟΙΣΜΑ τους να είναι περίπου ${newRemaining} kcal (κρατώντας όσο πιο ψηλά γίνεται την πρωτεΐνη, μειώνοντας κυρίως υδατάνθρακες/λάδι):
+${mealsDesc}
+Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown με κλειδιά τα meal keys (${unchecked.map(m=>m.key).join(', ')}):
+{"di":{"text":"Νέα ελαφρύτερη περιγραφή με γραμμάρια στα ελληνικά","kcal":380,"prot":45}}`;
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'Σφάλμα Gemini API');
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Δεν μπόρεσα να αναπροσαρμόσω τα γεύματα.');
+    const adjusted = JSON.parse(jsonMatch[0]);
+
+    // 1. Log the scanned meal
+    if (!state.extras[selectedDay]) state.extras[selectedDay] = [];
+    state.extras[selectedDay].push({
+      id: 'ai_' + Date.now(),
+      person: scanPerson,
+      type: 'scan',
+      label: name,
+      kcal,
+      prot
+    });
+
+    // 2. Apply overrides ONLY for the selected person on each adjusted meal
+    if (!state.overrides) state.overrides = {};
+    unchecked.forEach(m => {
+      if (adjusted[m.key] && adjusted[m.key].text) {
+        const ovKey = `${selectedDay}_${m.key}`;
+        const existing = state.overrides[ovKey] || { kyr: Object.assign({}, m.kyr), ster: Object.assign({}, m.ster) };
+        existing[scanPerson] = {
+          text: String(adjusted[m.key].text),
+          kcal: Math.round(Number(adjusted[m.key].kcal) || m[scanPerson].kcal),
+          prot: Math.round(Number(adjusted[m.key].prot) || m[scanPerson].prot)
+        };
+        state.overrides[ovKey] = existing;
+      }
+    });
+
+    saveState();
+    closeModal('scanModal');
+    renderMealsTab();
+    showToast('✨ Προστέθηκε & αναπροσαρμόστηκε η μέρα!');
+  } catch (err) {
+    errBox.textContent = '⚠️ ' + err.message;
+    errBox.classList.remove('hidden');
+  } finally {
+    adjLoading.classList.add('hidden');
+  }
+});
+
+// ================= TIME-AWARE SMART ALERTS =================
+function renderTimeBanner() {
+  const banner = document.getElementById('timeAlertBanner');
+  if (!banner) return;
+  if (selectedDay !== getTodayId()) {
+    banner.className = 'hidden';
+    return;
+  }
+  const now = new Date();
+  const h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const timeStr = `${h}:${m}`;
+  const people = personFilter === 'both' ? ['kyr', 'ster'] : [personFilter];
+
+  const missing = (mealKey) => people.filter(p => !state.checked[`${selectedDay}_${mealKey}_${p}`]);
+  const fmtNames = (arr) => arr.map(p => p === 'kyr' ? 'Κυριακή' : 'Στέργιος').join(' & ');
+
+  let cls = '';
+  let icon = '⏰';
+  let text = '';
+
+  if (h >= 22 || h < 5) {
+    const missDi = missing('di');
+    cls = 'night';
+    icon = '🌙';
+    if (missDi.length > 0) {
+      text = `Είναι πολύ αργά (${timeStr}) και δεν έχει τσεκαριστεί Βραδινό (${fmtNames(missDi)}). Αν φας τώρα, προτίμησε κάτι πολύ ελαφρύ!`;
+    } else {
+      text = `Είναι αργά (${timeStr}) — η κουζίνα έκλεισε! Καλύτερα μόνο νερό ή χαμομήλι.`;
+    }
+  } else if (h >= 20 && h < 22) {
+    const missDi = missing('di');
+    if (missDi.length > 0) {
+      cls = '';
+      icon = '🍽️';
+      text = `Ώρα ${timeStr} — δεν έχει τσεκαριστεί ακόμα το Βραδινό (${fmtNames(missDi)})!`;
+    } else {
+      cls = 'good';
+      icon = '✅';
+      text = `Ώρα ${timeStr} — το Βραδινό ολοκληρώθηκε! Μπράβο σας!`;
+    }
+  } else if (h >= 15 && h < 18) {
+    const missLu = missing('lu');
+    if (missLu.length > 0) {
+      cls = '';
+      icon = '⏰';
+      text = `Πέρασε το μεσημέρι (${timeStr}) — δεν έχει τσεκαριστεί ακόμα το Μεσημεριανό (${fmtNames(missLu)}).`;
+    }
+  } else if (h >= 11 && h < 13) {
+    const missBf = missing('bf');
+    if (missBf.length > 0) {
+      cls = '';
+      icon = '🌅';
+      text = `Ώρα ${timeStr} — δεν έχει τσεκαριστεί ακόμα το Πρωινό (${fmtNames(missBf)}).`;
+    }
+  }
+
+  if (text) {
+    banner.className = 'time-banner' + (cls ? ' ' + cls : '');
+    banner.innerHTML = `<span style="font-size:18px; flex-shrink:0;">${icon}</span><span>${text}</span>`;
+  } else {
+    banner.className = 'hidden';
+  }
+}
+
+// Refresh time banner every 60 seconds
+setInterval(() => {
+  if (document.visibilityState === 'visible') renderTimeBanner();
+}, 60000);
 
 // ================= SHOPPING =================
 function renderShopTab() {
