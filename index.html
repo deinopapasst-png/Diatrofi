@@ -1327,6 +1327,45 @@
     </div>
   </div>
 
+  <!-- MODAL 6: AI MEAL SWAP -->
+  <div class="modal-backdrop" id="swapMealModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="swapMealTitle">✨ Αλλαγή Γεύματος (AI)</div>
+        <button class="close-btn" onclick="closeModal('swapMealModal')">✕</button>
+      </div>
+
+      <div class="info-box" id="swapMealCurrentInfo" style="font-size:12.5px;"></div>
+
+      <label class="field-label">Τι θα ήθελες αντί γι' αυτό;</label>
+      <textarea class="note-input" id="swapMealPrompt" rows="2" placeholder="π.χ. Κάτι γρήγορο με αυγά και τόνο, χωρίς φακές, ή κάτι που να τρώγεται έξω..."></textarea>
+
+      <button class="btn-primary purple" id="runSwapAiBtn" style="margin-top:10px;">
+        ✨ Πρόταση από Gemini AI
+      </button>
+
+      <div id="swapAiLoading" class="hidden" style="text-align:center; padding:14px 0; font-size:13px;">
+        <span class="spinner"></span> Δημιουργία νέου γεύματος με ίδιες θερμίδες & πρωτεΐνη...
+      </div>
+
+      <div id="swapAiError" class="hidden" style="color:var(--danger); font-size:13px; margin-top:10px; padding:10px; background:var(--danger-bg); border-radius:10px;"></div>
+
+      <div id="swapAiResult" class="hidden" style="margin-top:12px;">
+        <div class="info-box" style="border-color:var(--kyr-border);">
+          <div style="color:var(--kyr); font-weight:800; font-size:12px; margin-bottom:4px;">ΚΥΡΙΑΚΗ (<span id="swResKyrMacro"></span>)</div>
+          <div id="swResKyrText" style="font-size:13px;"></div>
+        </div>
+        <div class="info-box" style="border-color:var(--ster-border);">
+          <div style="color:var(--ster); font-weight:800; font-size:12px; margin-bottom:4px;">ΣΤΕΡΓΙΟΣ (<span id="swResSterMacro"></span>)</div>
+          <div id="swResSterText" style="font-size:13px;"></div>
+        </div>
+        <button class="btn-primary" id="applySwapMealBtn">✅ Εφαρμογή στο Πρόγραμμα</button>
+      </div>
+
+      <button class="btn-secondary hidden" id="restoreOrigMealBtn" style="margin-top:10px;">↺ Επαναφορά στο Αρχικό Γεύμα</button>
+    </div>
+  </div>
+
 <script>
 // ================= DATA =================
 const DAYS = [
@@ -1555,7 +1594,8 @@ function defaultState() {
     shopChecked: {},   // { "m1": true }
     customShop: [],    // [ { id, gr } ]
     gym: {},           // { "mon": true }
-    scale: { ster: [], kyr: [] } // [ { id, date, weight, fat, muscle, water, visceral, bmi } ]
+    scale: { ster: [], kyr: [] }, // [ { id, date, weight, fat, muscle, water, visceral, bmi } ]
+    overrides: {}      // { "mon_lu": { kyr: {text,kcal,prot}, ster: {text,kcal,prot} } }
   };
 }
 
@@ -1569,6 +1609,7 @@ function loadState() {
     if (!Array.isArray(merged.scale.ster)) merged.scale.ster = [];
     if (!Array.isArray(merged.scale.kyr)) merged.scale.kyr = [];
     if (!merged.gym) merged.gym = {};
+    if (!merged.overrides) merged.overrides = {};
     return merged;
   } catch (e) {
     return defaultState();
@@ -1612,9 +1653,18 @@ document.getElementById('themeBtn').addEventListener('click', () => {
 });
 
 // ================= RENDER MEALS =================
+function getMealData(dayId, m) {
+  const ov = state.overrides && state.overrides[`${dayId}_${m.key}`];
+  if (ov && ov.kyr && ov.ster) {
+    return { key: m.key, title: m.title, kyr: ov.kyr, ster: ov.ster, isCustom: true };
+  }
+  return { key: m.key, title: m.title, kyr: m.kyr, ster: m.ster, isCustom: false };
+}
+
 function calcDayPersonStats(dayObj, p) {
   let targetKcal = 0, targetProt = 0, eatenKcal = 0, eatenProt = 0, doneMeals = 0;
-  dayObj.meals.forEach(m => {
+  dayObj.meals.forEach(rawM => {
+    const m = getMealData(dayObj.id, rawM);
     targetKcal += m[p].kcal;
     targetProt += m[p].prot;
     if (state.checked[`${dayObj.id}_${m.key}_${p}`]) {
@@ -1686,7 +1736,8 @@ function renderMealsTab() {
   mg.innerHTML = macroHtml;
 
   // Meals list
-  document.getElementById('mealsList').innerHTML = dayObj.meals.map(m => {
+  document.getElementById('mealsList').innerHTML = dayObj.meals.map(rawM => {
+    const m = getMealData(dayObj.id, rawM);
     let rows = '';
     if (personFilter === 'both' || personFilter === 'kyr') {
       const kKey = `${dayObj.id}_${m.key}_kyr`;
@@ -1717,7 +1768,10 @@ function renderMealsTab() {
       </div>`;
     }
     return `<div class="meal-card">
-      <div class="meal-header"><div class="meal-title">${m.title}</div></div>
+      <div class="meal-header">
+        <div class="meal-title">${m.title} ${m.isCustom ? '<span style="font-size:11px;color:var(--purple);font-weight:700;">(AI)</span>' : ''}</div>
+        <button class="icon-btn" style="height:28px; padding:0 9px; font-size:11.5px; color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${dayObj.id}', '${m.key}')">✨ Αλλαγή</button>
+      </div>
       ${rows}
     </div>`;
   }).join('');
@@ -2174,6 +2228,7 @@ document.getElementById('resetWeekBtn').addEventListener('click', () => {
   state.notes = {};
   state.extras = {};
   state.gym = {};
+  state.overrides = {};
   saveState();
   renderMealsTab();
   renderProgressTab();
@@ -2239,7 +2294,8 @@ async function pushToFirebase() {
       shopChecked: state.shopChecked || {},
       customShop: state.customShop || [],
       gym: state.gym || {},
-      scale: state.scale || { ster: [], kyr: [] }
+      scale: state.scale || { ster: [], kyr: [] },
+      overrides: state.overrides || {}
     };
     await fetch(ep, {
       method: 'PUT',
@@ -2283,6 +2339,7 @@ async function pullFromFirebase(manual) {
       state.scale = (remote.scale && typeof remote.scale === 'object')
         ? { ster: Array.isArray(remote.scale.ster) ? remote.scale.ster : [], kyr: Array.isArray(remote.scale.kyr) ? remote.scale.kyr : [] }
         : { ster: [], kyr: [] };
+      state.overrides = remote.overrides || {};
       saveState(true);
       renderMealsTab();
       renderShopTab();
@@ -2761,6 +2818,107 @@ function renderScaleSection() {
     ${historyHtml}
   `;
 }
+
+// ================= AI MEAL SWAP =================
+let _swapDayId = null;
+let _swapMealKey = null;
+let _pendingSwapData = null;
+
+function openSwapMealModal(dayId, mealKey) {
+  _swapDayId = dayId;
+  _swapMealKey = mealKey;
+  _pendingSwapData = null;
+  const dayObj = DAYS.find(d => d.id === dayId);
+  const rawM = dayObj.meals.find(m => m.key === mealKey);
+  const curM = getMealData(dayId, rawM);
+
+  document.getElementById('swapMealTitle').textContent = `✨ Αλλαγή — ${dayObj.name} (${curM.title})`;
+  document.getElementById('swapMealCurrentInfo').innerHTML =
+    `<strong>Στόχος γεύματος:</strong><br>` +
+    `• <span style="color:var(--kyr)">Κυριακή:</span> ~${rawM.kyr.kcal} kcal, ~${rawM.kyr.prot}g P<br>` +
+    `• <span style="color:var(--ster)">Στέργιος:</span> ~${rawM.ster.kcal} kcal, ~${rawM.ster.prot}g P`;
+
+  document.getElementById('swapMealPrompt').value = '';
+  document.getElementById('swapAiLoading').classList.add('hidden');
+  document.getElementById('swapAiError').classList.add('hidden');
+  document.getElementById('swapAiResult').classList.add('hidden');
+  document.getElementById('restoreOrigMealBtn').classList.toggle('hidden', !curM.isCustom);
+  openModal('swapMealModal');
+}
+
+document.getElementById('runSwapAiBtn').addEventListener('click', async () => {
+  const apiKey = localStorage.getItem(API_KEY_STORAGE);
+  if (!apiKey) return showToast('Βάλε πρώτα το Gemini API Key στο 📷 Σάρωση AI!');
+
+  const userReq = document.getElementById('swapMealPrompt').value.trim() || 'Δώσε μια νόστιμη, εύκολη εναλλακτική μεσογειακή επιλογή.';
+  const dayObj = DAYS.find(d => d.id === _swapDayId);
+  const rawM = dayObj.meals.find(m => m.key === _swapMealKey);
+
+  const loading = document.getElementById('swapAiLoading');
+  const errBox = document.getElementById('swapAiError');
+  const resBox = document.getElementById('swapAiResult');
+  errBox.classList.add('hidden');
+  resBox.classList.add('hidden');
+  loading.classList.remove('hidden');
+
+  try {
+    const prompt = `Είσαι διατροφολόγος. Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) για ένα ζευγάρι στην Πράγα:
+- Κυριακή (θηλασμός, ισορροπημένο μεσογειακό): στόχος περίπου ${rawM.kyr.kcal} kcal και ${rawM.kyr.prot}g πρωτεΐνη.
+- Στέργιος (υψηλή πρωτεΐνη, γυμναστήριο): στόχος περίπου ${rawM.ster.kcal} kcal και ${rawM.ster.prot}g πρωτεΐνη.
+Αίτημα χρήστη: "${userReq}"
+Δώσε κοινή βάση φαγητού με προσαρμοσμένες ποσότητες σε γραμμάρια (μαγειρεμένο βάρος) για τον καθένα.
+Απάντησε ΜΟΝΟ με έγκυρο JSON χωρίς markdown:
+{"kyr":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":500,"prot":40},"ster":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":680,"prot":60}}`;
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'Σφάλμα Gemini API');
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Δεν μπόρεσα να διαβάσω την πρόταση. Δοκίμασε ξανά.');
+    const parsed = JSON.parse(jsonMatch[0]);
+    if (!parsed.kyr || !parsed.ster) throw new Error('Ελλιπής απάντηση από AI.');
+
+    _pendingSwapData = {
+      kyr: { text: String(parsed.kyr.text || ''), kcal: Math.round(Number(parsed.kyr.kcal) || rawM.kyr.kcal), prot: Math.round(Number(parsed.kyr.prot) || rawM.kyr.prot) },
+      ster: { text: String(parsed.ster.text || ''), kcal: Math.round(Number(parsed.ster.kcal) || rawM.ster.kcal), prot: Math.round(Number(parsed.ster.prot) || rawM.ster.prot) }
+    };
+
+    document.getElementById('swResKyrMacro').textContent = `${_pendingSwapData.kyr.kcal} kcal • ${_pendingSwapData.kyr.prot}g P`;
+    document.getElementById('swResKyrText').textContent = _pendingSwapData.kyr.text;
+    document.getElementById('swResSterMacro').textContent = `${_pendingSwapData.ster.kcal} kcal • ${_pendingSwapData.ster.prot}g P`;
+    document.getElementById('swResSterText').textContent = _pendingSwapData.ster.text;
+    resBox.classList.remove('hidden');
+  } catch (err) {
+    errBox.textContent = '⚠️ ' + err.message;
+    errBox.classList.remove('hidden');
+  } finally {
+    loading.classList.add('hidden');
+  }
+});
+
+document.getElementById('applySwapMealBtn').addEventListener('click', () => {
+  if (!_pendingSwapData || !_swapDayId || !_swapMealKey) return;
+  if (!state.overrides) state.overrides = {};
+  state.overrides[`${_swapDayId}_${_swapMealKey}`] = _pendingSwapData;
+  saveState();
+  closeModal('swapMealModal');
+  renderMealsTab();
+  showToast('✨ Το γεύμα ενημερώθηκε!');
+});
+
+document.getElementById('restoreOrigMealBtn').addEventListener('click', () => {
+  if (state.overrides) delete state.overrides[`${_swapDayId}_${_swapMealKey}`];
+  saveState();
+  closeModal('swapMealModal');
+  renderMealsTab();
+  showToast('↺ Επαναφορά στο αρχικό γεύμα');
+});
 
 // Init
 checkUrlAutoSync();
