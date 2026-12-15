@@ -1796,11 +1796,11 @@
       <div id="swapAiError" class="hidden" style="color:var(--danger); font-size:13px; margin-top:10px; padding:10px; background:var(--danger-bg); border-radius:10px;"></div>
 
       <div id="swapAiResult" class="hidden" style="margin-top:12px;">
-        <div class="info-box" style="border-color:var(--kyr-border);">
+        <div id="swResKyrBox" class="info-box" style="border-color:var(--kyr-border);">
           <div style="color:var(--kyr); font-weight:800; font-size:12px; margin-bottom:4px;">ΚΥΡΙΑΚΗ (<span id="swResKyrMacro"></span>)</div>
           <div id="swResKyrText" style="font-size:13px;"></div>
         </div>
-        <div class="info-box" style="border-color:var(--ster-border);">
+        <div id="swResSterBox" class="info-box" style="border-color:var(--ster-border);">
           <div style="color:var(--ster); font-weight:800; font-size:12px; margin-bottom:4px;">ΣΤΕΡΓΙΟΣ (<span id="swResSterMacro"></span>)</div>
           <div id="swResSterText" style="font-size:13px;"></div>
         </div>
@@ -1984,7 +1984,7 @@
       </div>
 
       <div style="display:flex; gap:6px; align-items:flex-end;">
-        <textarea class="note-input" id="coachInput" rows="2" placeholder="Γράψε τι έγινε σήμερα (π.χ. είναι αργά, παραλείπουμε απογευματινό, πήρα ήδη whey)..."></textarea>
+        <textarea class="note-input" id="coachInput" rows="2" placeholder="Γράψε τι θα ήθελες να αλλάξουμε (π.χ. παραλείπουμε απογευματινό, θέλουμε κάτι πιο ελαφρύ)..."></textarea>
         <button class="icon-btn accent" id="sendCoachBtn" style="height:44px; padding:0 14px; flex-shrink:0;">➤</button>
       </div>
     </div>
@@ -4199,21 +4199,29 @@ function renderScaleSection() {
 // ================= AI MEAL SWAP =================
 let _swapDayId = null;
 let _swapMealKey = null;
+let _swapTargetPerson = 'both'; // 'both' | 'kyr' | 'ster'
 let _pendingSwapData = null;
 
 function openSwapMealModal(dateStr, mealKey) {
   _swapDayId = dateStr;
   _swapMealKey = mealKey;
+  _swapTargetPerson = personFilter; // respects active tab: 'both', 'kyr', or 'ster'
   _pendingSwapData = null;
   const dayObj = getDayTemplate(dateStr);
   const rawM = dayObj.meals.find(m => m.key === mealKey);
   const curM = getMealData(dateStr, rawM);
 
-  document.getElementById('swapMealTitle').textContent = `✨ Αλλαγή — ${dayObj.name} (${curM.title})`;
-  document.getElementById('swapMealCurrentInfo').innerHTML =
-    `<strong>Στόχος γεύματος:</strong><br>` +
-    `• <span style="color:var(--kyr)">Κυριακή:</span> ~${rawM.kyr.kcal} kcal, ~${rawM.kyr.prot}g P<br>` +
-    `• <span style="color:var(--ster)">Στέργιος:</span> ~${rawM.ster.kcal} kcal, ~${rawM.ster.prot}g P`;
+  const whoLbl = _swapTargetPerson === 'kyr' ? ' (Κυριακή)' : (_swapTargetPerson === 'ster' ? ' (Στέργιος)' : ' (Και οι δύο)');
+  document.getElementById('swapMealTitle').textContent = `✨ Αλλαγή${whoLbl} — ${curM.title}`;
+
+  let infoHtml = `<strong>Στόχος γεύματος (${dayObj.name}):</strong><br>`;
+  if (_swapTargetPerson === 'both' || _swapTargetPerson === 'kyr') {
+    infoHtml += `• <span style="color:var(--kyr)">Κυριακή:</span> ~${rawM.kyr.kcal} kcal, ~${rawM.kyr.prot}g P<br>`;
+  }
+  if (_swapTargetPerson === 'both' || _swapTargetPerson === 'ster') {
+    infoHtml += `• <span style="color:var(--ster)">Στέργιος:</span> ~${rawM.ster.kcal} kcal, ~${rawM.ster.prot}g P`;
+  }
+  document.getElementById('swapMealCurrentInfo').innerHTML = infoHtml;
 
   document.getElementById('swapMealPrompt').value = '';
   document.getElementById('swapAiLoading').classList.add('hidden');
@@ -4230,6 +4238,7 @@ document.getElementById('runSwapAiBtn').addEventListener('click', async () => {
   const userReq = document.getElementById('swapMealPrompt').value.trim() || 'Δώσε μια νόστιμη, εύκολη εναλλακτική μεσογειακή επιλογή.';
   const dayObj = getDayTemplate(_swapDayId);
   const rawM = dayObj.meals.find(m => m.key === _swapMealKey);
+  const target = _swapTargetPerson;
 
   const loading = document.getElementById('swapAiLoading');
   const errBox = document.getElementById('swapAiError');
@@ -4243,7 +4252,25 @@ document.getElementById('runSwapAiBtn').addEventListener('click', async () => {
     const wheyNote = sterCtx.wheyScoops >= 1
       ? `ΣΗΜΑΝΤΙΚΟ: Ο Στέργιος έχει ήδη πάρει ${sterCtx.wheyScoops} scoop whey σήμερα (όριο ημέρας: max 1.5 scoop). ΜΗΝ προτείνεις ξανά scoop whey / σκόνη πρωτεΐνης στον Στέργιο — χρησιμοποίησε ΜΟΝΟ κανονικό φαγητό. Μην αφαιρείς τις θερμίδες/πρωτεΐνη του whey από τον στόχο του γεύματος.`
       : 'ΣΗΜΑΝΤΙΚΟ: Μην προτείνεις πάνω από 1.5 scoop whey συνολικά την ημέρα στον Στέργιο.';
-    const prompt = `Είσαι διατροφολόγος. Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) για ένα ζευγάρι στην Πράγα:
+
+    let prompt = '';
+    if (target === 'kyr') {
+      prompt = `Είσαι διατροφολόγος. Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) ΜΟΝΟ για την Κυριακή (θηλασμός, ισορροπημένο μεσογειακό, Πράγα):
+- Στόχος περίπου ${rawM.kyr.kcal} kcal και ${rawM.kyr.prot}g πρωτεΐνη.
+Αίτημα χρήστη: "${userReq}"
+Δώσε ακριβείς ποσότητες σε γραμμάρια (μαγειρεμένο βάρος).
+Απάντησε ΜΟΝΟ με έγκυρο JSON χωρίς markdown:
+{"kyr":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":500,"prot":40}}`;
+    } else if (target === 'ster') {
+      prompt = `Είσαι διατροφολόγος. Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) ΜΟΝΟ για τον Στέργιο (υψηλή πρωτεΐνη, γυμναστήριο, Πράγα):
+- Στόχος περίπου ${rawM.ster.kcal} kcal και ${rawM.ster.prot}g πρωτεΐνη.
+${wheyNote}
+Αίτημα χρήστη: "${userReq}"
+Δώσε ακριβείς ποσότητες σε γραμμάρια (μαγειρεμένο βάρος).
+Απάντησε ΜΟΝΟ με έγκυρο JSON χωρίς markdown:
+{"ster":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":680,"prot":60}}`;
+    } else {
+      prompt = `Είσαι διατροφολόγος. Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) για ένα ζευγάρι στην Πράγα:
 - Κυριακή (θηλασμός, ισορροπημένο μεσογειακό): στόχος περίπου ${rawM.kyr.kcal} kcal και ${rawM.kyr.prot}g πρωτεΐνη.
 - Στέργιος (υψηλή πρωτεΐνη, γυμναστήριο): στόχος περίπου ${rawM.ster.kcal} kcal και ${rawM.ster.prot}g πρωτεΐνη.
 ${wheyNote}
@@ -4251,6 +4278,7 @@ ${wheyNote}
 Δώσε κοινή βάση φαγητού με προσαρμοσμένες ποσότητες σε γραμμάρια (μαγειρεμένο βάρος) για τον καθένα.
 Απάντησε ΜΟΝΟ με έγκυρο JSON χωρίς markdown:
 {"kyr":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":500,"prot":40},"ster":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":680,"prot":60}}`;
+    }
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
     const resp = await fetch(url, {
@@ -4264,17 +4292,31 @@ ${wheyNote}
     const jsonMatch = rawText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('Δεν μπόρεσα να διαβάσω την πρόταση. Δοκίμασε ξανά.');
     const parsed = JSON.parse(jsonMatch[0]);
-    if (!parsed.kyr || !parsed.ster) throw new Error('Ελλιπής απάντηση από AI.');
 
-    _pendingSwapData = {
-      kyr: { text: String(parsed.kyr.text || ''), kcal: Math.round(Number(parsed.kyr.kcal) || rawM.kyr.kcal), prot: Math.round(Number(parsed.kyr.prot) || rawM.kyr.prot) },
-      ster: { text: String(parsed.ster.text || ''), kcal: Math.round(Number(parsed.ster.kcal) || rawM.ster.kcal), prot: Math.round(Number(parsed.ster.prot) || rawM.ster.prot) }
-    };
+    _pendingSwapData = {};
+    if (target === 'both' || target === 'kyr') {
+      if (!parsed.kyr) throw new Error('Ελλιπής απάντηση από AI.');
+      _pendingSwapData.kyr = {
+        text: String(parsed.kyr.text || ''),
+        kcal: Math.round(Number(parsed.kyr.kcal) || rawM.kyr.kcal),
+        prot: Math.round(Number(parsed.kyr.prot) || rawM.kyr.prot)
+      };
+      document.getElementById('swResKyrMacro').textContent = `${_pendingSwapData.kyr.kcal} kcal • ${_pendingSwapData.kyr.prot}g P`;
+      document.getElementById('swResKyrText').textContent = _pendingSwapData.kyr.text;
+    }
+    if (target === 'both' || target === 'ster') {
+      if (!parsed.ster) throw new Error('Ελλιπής απάντηση από AI.');
+      _pendingSwapData.ster = {
+        text: String(parsed.ster.text || ''),
+        kcal: Math.round(Number(parsed.ster.kcal) || rawM.ster.kcal),
+        prot: Math.round(Number(parsed.ster.prot) || rawM.ster.prot)
+      };
+      document.getElementById('swResSterMacro').textContent = `${_pendingSwapData.ster.kcal} kcal • ${_pendingSwapData.ster.prot}g P`;
+      document.getElementById('swResSterText').textContent = _pendingSwapData.ster.text;
+    }
 
-    document.getElementById('swResKyrMacro').textContent = `${_pendingSwapData.kyr.kcal} kcal • ${_pendingSwapData.kyr.prot}g P`;
-    document.getElementById('swResKyrText').textContent = _pendingSwapData.kyr.text;
-    document.getElementById('swResSterMacro').textContent = `${_pendingSwapData.ster.kcal} kcal • ${_pendingSwapData.ster.prot}g P`;
-    document.getElementById('swResSterText').textContent = _pendingSwapData.ster.text;
+    document.getElementById('swResKyrBox').classList.toggle('hidden', target === 'ster');
+    document.getElementById('swResSterBox').classList.toggle('hidden', target === 'kyr');
     resBox.classList.remove('hidden');
   } catch (err) {
     errBox.textContent = '⚠️ ' + err.message;
@@ -4287,7 +4329,16 @@ ${wheyNote}
 document.getElementById('applySwapMealBtn').addEventListener('click', () => {
   if (!_pendingSwapData || !_swapDayId || !_swapMealKey) return;
   if (!state.overrides) state.overrides = {};
-  state.overrides[`${_swapDayId}_${_swapMealKey}`] = _pendingSwapData;
+  const ovKey = `${_swapDayId}_${_swapMealKey}`;
+  const dayObj = getDayTemplate(_swapDayId);
+  const rawM = dayObj.meals.find(m => m.key === _swapMealKey);
+  const curM = getMealData(_swapDayId, rawM);
+
+  const nextOv = {
+    kyr: _pendingSwapData.kyr || curM.kyr,
+    ster: _pendingSwapData.ster || curM.ster
+  };
+  state.overrides[ovKey] = nextOv;
   saveState();
   closeModal('swapMealModal');
   renderMealsTab();
@@ -4296,7 +4347,16 @@ document.getElementById('applySwapMealBtn').addEventListener('click', () => {
 });
 
 document.getElementById('restoreOrigMealBtn').addEventListener('click', () => {
-  if (state.overrides) delete state.overrides[`${_swapDayId}_${_swapMealKey}`];
+  const ovKey = `${_swapDayId}_${_swapMealKey}`;
+  if (state.overrides && state.overrides[ovKey]) {
+    if (_swapTargetPerson === 'both') {
+      delete state.overrides[ovKey];
+    } else {
+      const dayObj = getDayTemplate(_swapDayId);
+      const rawM = dayObj.meals.find(m => m.key === _swapMealKey);
+      state.overrides[ovKey][_swapTargetPerson] = Object.assign({}, rawM[_swapTargetPerson]);
+    }
+  }
   saveState();
   closeModal('swapMealModal');
   renderMealsTab();
@@ -4864,7 +4924,7 @@ function renderCoachContext() {
   const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
   const k = getPersonDayContext(selectedDate, 'kyr');
   const s = getPersonDayContext(selectedDate, 'ster');
-  const wheyTag = s.wheyScoops > 0 ? ` • 🏋️ ${s.wheyScoops} scoop whey (χωρίς αφαίρεση)` : '';
+  const wheyTag = s.wheyScoops > 0 ? ` • 🏋️ ${s.wheyScoops} scoop whey` : '';
   document.getElementById('coachContextBox').innerHTML =
     `<strong>⏰ Ώρα: ${timeStr}</strong> (${formatGreekShortDate(selectedDate)})<br>` +
     `• <span style="color:var(--kyr)">Κυριακή:</span> υπόλοιπο <strong>${k.remainingKcal} kcal</strong> / ${k.remainingProt}g P (απομένουν ${k.uncheckedMeals.length} γεύματα)<br>` +
@@ -4874,7 +4934,7 @@ function renderCoachContext() {
 function renderCoachChat() {
   const box = document.getElementById('coachChatBox');
   if (_coachHistory.length === 0) {
-    box.innerHTML = `<div class="chat-msg ai">Γεια σας! Πείτε μου τι ώρα είναι, τι παραλείψατε ή τι θέλετε να αλλάξετε από εδώ και πέρα, και θα αναπροσαρμόσω το υπόλοιπο της ημέρας (χωρίς να αφαιρώ θερμίδες/πρωτεΐνη από το scoop whey και με όριο max 1,5 scoop/ημέρα).</div>`;
+    box.innerHTML = `<div class="chat-msg ai">Γεια σας! Πείτε μου τι παραλείψατε ή τι θα θέλατε να αλλάξετε από εδώ και πέρα, και θα αναπροσαρμόσω το υπόλοιπο της ημέρας.</div>`;
   } else {
     box.innerHTML = _coachHistory.map(m =>
       `<div class="chat-msg ${m.role === 'user' ? 'user' : 'ai'}">${m.text}</div>`
