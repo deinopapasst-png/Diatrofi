@@ -421,10 +421,145 @@
     .verdict-box.stop { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
     .store-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-bottom: 10px;
     }
+    .store-card.butcher .st-name { color: #f43f5e; }
+    .price-chip.butcher { color: #f43f5e; border-color: rgba(244,63,94,0.35); background: rgba(244,63,94,0.12); }
+    .week-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+    }
+    .week-nav-btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 9px;
+      height: 32px;
+      min-width: 32px;
+      padding: 0 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .week-nav-center {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 6px 4px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .week-nav-center:active { background: var(--card-2); }
+    .day-pill .d-num {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 1px;
+      font-weight: 700;
+    }
+    .day-pill.active .d-num { color: var(--text); }
+    .cal-months {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .cal-m-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 6px 2px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cal-m-btn.active {
+      background: var(--kyr-bg);
+      border-color: var(--kyr);
+      color: var(--kyr);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+    .cal-cell {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 6px 2px 4px;
+      min-height: 42px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-cell.empty { border-color: transparent; background: transparent; cursor: default; }
+    .cal-cell.today { border-color: var(--ster); }
+    .cal-cell.selected { background: var(--kyr-bg); border-color: var(--kyr); }
+    .cal-cell .c-num { font-size: 12.5px; font-weight: 700; }
+    .cal-dots { display: flex; gap: 2px; height: 5px; align-items: center; }
+    .cal-dot { width: 4.5px; height: 4.5px; border-radius: 50%; }
+    .budget-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .budget-row { margin-top: 8px; }
+    .budget-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .budget-bar {
+      height: 8px;
+      background: var(--card-2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .budget-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.25s ease;
+      background: var(--kyr);
+    }
+    .budget-fill.warn { background: var(--amber); }
+    .budget-fill.over { background: var(--danger); }
     .store-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -993,6 +1128,17 @@
   <main class="container">
     <!-- TAB 1: MEALS -->
     <section id="tab-meals">
+      <!-- Full-Year Week Navigator -->
+      <div class="week-nav-bar">
+        <button class="week-nav-btn" id="prevWeekBtn" title="Προηγούμενη εβδομάδα">◀</button>
+        <button class="week-nav-center" id="openCalBtn">
+          <span>📅</span>
+          <span id="weekRangeLabel">Εβδομάδα</span>
+        </button>
+        <button class="week-nav-btn hidden" id="jumpTodayBtn" style="font-size:11px; color:var(--kyr); border-color:var(--kyr-border);">Σήμερα</button>
+        <button class="week-nav-btn" id="nextWeekBtn" title="Επόμενη εβδομάδα">▶</button>
+      </div>
+
       <div class="day-strip" id="dayStrip"></div>
 
       <div class="day-banner">
@@ -1090,20 +1236,45 @@
     <!-- TAB 2: SHOPPING -->
     <section id="tab-shop" class="hidden">
       <div class="day-banner">
-        <div class="day-name">🛒 Rohlík • Tesco • Albert</div>
+        <div class="day-name">🛒 Ψώνια & Budget</div>
         <span class="cook-badge" id="shopCountBadge">0 / 0</span>
       </div>
 
-      <!-- Weekly Deals AI + Web Search -->
-      <button class="btn-primary purple" id="checkDealsBtn" style="margin-bottom:10px; display:flex; align-items:center; justify-content:center; gap:6px;">
-        <span>🔍 Προσφορές Εβδομάδας Πράγας (AI + Web)</span>
-      </button>
+      <!-- Weekly & Monthly Budget Card -->
+      <div class="budget-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <div class="meal-title" style="font-size:14.5px;">💰 Budget Εβδομάδας & Μήνα</div>
+          <div style="display:flex; gap:5px;">
+            <button class="icon-btn" id="openCalFromShopBtn" style="height:28px; font-size:11.5px; padding:0 8px;">📅 <span id="budgetMonthTag">Μήνας</span></button>
+            <button class="icon-btn" id="openBudgetSettingsBtn" style="height:28px; font-size:11.5px; padding:0 8px;">⚙️ Όρια</button>
+          </div>
+        </div>
+        <div id="budgetContent"></div>
+      </div>
+
+      <!-- Quick Actions: Receipt AI Scan & Weekly Deals -->
+      <div class="quick-actions" style="margin-bottom:10px;">
+        <button class="action-card scan" id="openReceiptBtn" style="border-color:var(--kyr-border); background:linear-gradient(135deg, var(--kyr-bg), var(--card));">
+          <span class="action-emoji">🧾</span>
+          <span>
+            <span class="action-title">Απόδειξη AI</span>
+            <span class="action-sub">Φώτο → Τιμές & Budget</span>
+          </span>
+        </button>
+        <button class="action-card pivo" id="checkDealsBtn" style="border-color:var(--purple-border); background:linear-gradient(135deg, var(--purple-bg), var(--card));">
+          <span class="action-emoji">🔍</span>
+          <span>
+            <span class="action-title">Προσφορές</span>
+            <span class="action-sub">Φυλλάδια εβδομάδας</span>
+          </span>
+        </button>
+      </div>
       <div id="dealsLoading" class="hidden" style="text-align:center; padding:10px 0; font-size:13px;">
         <span class="spinner"></span> Έλεγχος προσφορών (Tesco Clubcard, Albert, Rohlík / Kupi.cz)...
       </div>
       <div id="dealsBanner" class="hidden"></div>
 
-      <!-- Store Totals & Switcher -->
+      <!-- Store Totals & Switcher (2x2: Rohlík, Tesco, Albert, Κρεοπωλείο) -->
       <div class="store-grid" id="storeGrid"></div>
       <div class="mix-bar active" id="mixBar" onclick="setShopStore('mix')">
         <div>
@@ -1518,7 +1689,7 @@
       </div>
       <div class="small-muted" id="priceModalSub" style="margin-bottom:10px;"></div>
 
-      <div class="grid-2" style="grid-template-columns:repeat(3,1fr);">
+      <div class="grid-2">
         <div>
           <label class="field-label" style="color:#22c55e;">Rohlík (Kč)</label>
           <input type="number" step="1" class="text-input" id="prRohlik" placeholder="Kč" />
@@ -1531,12 +1702,126 @@
           <label class="field-label" style="color:#fb923c;">Albert (Kč)</label>
           <input type="number" step="1" class="text-input" id="prAlbert" placeholder="Kč" />
         </div>
+        <div>
+          <label class="field-label" style="color:#f43f5e;">🥩 Κρεοπωλείο (Kč)</label>
+          <input type="number" step="1" class="text-input" id="prButcher" placeholder="Kč" />
+        </div>
       </div>
 
       <a id="priceKupiLink" href="#" target="_blank" rel="noopener" class="btn-secondary" style="display:block; text-align:center; text-decoration:none; margin:12px 0 8px;">
         🔎 Έλεγχος τωρινών φυλλαδίων στο Kupi.cz
       </a>
       <button class="btn-primary" id="savePriceBtn">✅ Αποθήκευση Τιμών</button>
+    </div>
+  </div>
+
+  <!-- MODAL 8: RECEIPT PHOTO SCANNER & EXPENSE ENTRY -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">🧾 Απόδειξη Ψωνιών (AI)</div>
+        <button class="close-btn" onclick="closeModal('receiptModal')">✕</button>
+      </div>
+
+      <input type="file" id="receiptPhotoInput" accept="image/*" capture="environment" class="hidden" />
+      <button class="btn-primary purple" id="triggerReceiptPhotoBtn" style="margin-bottom:10px;">
+        📸 Φωτογραφία Απόδειξης (AI)
+      </button>
+
+      <div id="receiptLoading" class="hidden" style="text-align:center; padding:12px 0; font-size:13px;">
+        <span class="spinner"></span> Ανάγνωση απόδειξης & αντιστοίχιση τιμών...
+      </div>
+      <div id="receiptMsg" class="hidden" style="font-size:12px; font-weight:700; padding:8px 10px; border-radius:10px; margin-bottom:10px;"></div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Κατάστημα</label>
+          <select class="select-input" id="rcStore">
+            <option value="butcher">🥩 Κρεοπωλείο</option>
+            <option value="tesco">Tesco</option>
+            <option value="albert">Albert</option>
+            <option value="rohlik">Rohlík.cz</option>
+            <option value="other">Άλλο</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Ημερομηνία</label>
+          <input type="date" class="text-input" id="rcDate" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Σύνολο (Kč) *</label>
+          <input type="number" step="1" class="text-input" id="rcTotal" placeholder="π.χ. 645" />
+        </div>
+        <div>
+          <label class="field-label">Όνομα / Σημείωση</label>
+          <input type="text" class="text-input" id="rcNote" placeholder="π.χ. Maso Křižíkova" />
+        </div>
+      </div>
+
+      <div id="rcMatchedBox" class="hidden" style="margin-top:10px;">
+        <div class="small-muted" style="font-weight:700; margin-bottom:6px;">Προϊόντα που αναγνωρίστηκαν στη λίστα:</div>
+        <div id="rcMatchedList" style="margin-bottom:8px;"></div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-bottom:6px; cursor:pointer;">
+          <input type="checkbox" id="rcUpdatePricesChk" checked /> Ενημέρωση τιμών στα προϊόντα της λίστας
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-bottom:10px; cursor:pointer;">
+          <input type="checkbox" id="rcMarkBoughtChk" checked /> Μαρκάρισμα ως αγορασμένα
+        </label>
+      </div>
+
+      <button class="btn-primary" id="saveReceiptBtn" style="margin-top:10px;">✅ Καταχώρηση στο Budget</button>
+    </div>
+  </div>
+
+  <!-- MODAL 9: BUDGET SETTINGS -->
+  <div class="modal-backdrop" id="budgetModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">⚙️ Όρια Budget (Kč)</div>
+        <button class="close-btn" onclick="closeModal('budgetModal')">✕</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label class="field-label">Εβδομαδιαίο Budget (Kč)</label>
+          <input type="number" step="100" class="text-input" id="bWeeklyInput" placeholder="3500" />
+        </div>
+        <div>
+          <label class="field-label">Μηνιαίο Budget (Kč)</label>
+          <input type="number" step="500" class="text-input" id="bMonthlyInput" placeholder="14000" />
+        </div>
+      </div>
+      <button class="btn-primary" id="saveBudgetBtn">✅ Αποθήκευση Ορίων</button>
+    </div>
+  </div>
+
+  <!-- MODAL 10: FULL-YEAR CALENDAR -->
+  <div class="modal-backdrop" id="calendarModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">📅 Ημερολόγιο Έτους</div>
+        <button class="close-btn" onclick="closeModal('calendarModal')">✕</button>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <button class="week-nav-btn" id="calPrevYearBtn">◀</button>
+        <strong id="calYearLabel" style="font-size:17px;">2026</strong>
+        <button class="week-nav-btn" id="calNextYearBtn">▶</button>
+      </div>
+
+      <div class="cal-months" id="calMonthsGrid"></div>
+
+      <div class="cal-grid" id="calDaysGrid"></div>
+
+      <div style="display:flex; justify-content:center; gap:12px; margin-top:10px; font-size:11px; color:var(--text-muted);">
+        <span><span class="cal-dot" style="display:inline-block; background:var(--kyr);"></span> Γεύματα</span>
+        <span><span class="cal-dot" style="display:inline-block; background:var(--ster);"></span> Gym</span>
+        <span><span class="cal-dot" style="display:inline-block; background:var(--amber);"></span> Απόδειξη</span>
+      </div>
+
+      <div id="calMonthSummary" class="info-box" style="margin-top:10px; margin-bottom:0; font-size:12.5px;"></div>
     </div>
   </div>
 
@@ -1790,10 +2075,17 @@ const BASELINE_PRICES = {
   n4: { rohlik: 59,  tesco: 45,  albert: 49  }, // 1-2x krájená rajčata
   n5: { rohlik: 0,   tesco: 0,   albert: 0   }  // έλεγχος στοκ
 };
+// Add local butcher baseline prices for fresh meats
+BASELINE_PRICES.m1.butcher = 440;
+BASELINE_PRICES.m2.butcher = 185;
+BASELINE_PRICES.m3.butcher = 260;
+
 const STORE_META = {
-  rohlik: { name: 'Rohlík', full: 'Rohlík.cz', color: '#22c55e' },
-  tesco:  { name: 'Tesco',  full: 'Tesco (Clubcard)', color: '#38bdf8' },
-  albert: { name: 'Albert', full: 'Albert', color: '#fb923c' }
+  rohlik:  { name: 'Rohlík',     full: 'Rohlík.cz',          color: '#22c55e' },
+  tesco:   { name: 'Tesco',      full: 'Tesco (Clubcard)',   color: '#38bdf8' },
+  albert:  { name: 'Albert',     full: 'Albert',             color: '#fb923c' },
+  butcher: { name: 'Κρεοπωλείο', full: 'Τοπικό Κρεοπωλείο',  color: '#f43f5e' },
+  other:   { name: 'Άλλο',       full: 'Άλλο κατάστημα',     color: '#94a3b8' }
 };
 
 const PIVO_SWAPS = [
@@ -1805,55 +2097,169 @@ const PIVO_SWAPS = [
   { id: 's6', label: 'Χωρίς ξηρούς καρπούς / φέτα Eidam', kcal: 100 }
 ];
 
+// ================= DATE & FULL-YEAR CALENDAR HELPERS =================
+const GREEK_MONTHS = ['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
+const GREEK_MONTHS_SHORT = ['Ιαν','Φεβ','Μαρ','Απρ','Μαΐ','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'];
+const DOW_MAP = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+function toDateStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseDateStr(str) {
+  const parts = String(str || '').split('-').map(Number);
+  if (parts.length !== 3 || !parts[0]) return new Date();
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function getTodayDateStr() {
+  return toDateStr(new Date());
+}
+
+function getDayIdFromDate(dateStr) {
+  return DOW_MAP[parseDateStr(dateStr).getDay()];
+}
+
+function getWeekDates(dateStr) {
+  const d = parseDateStr(dateStr);
+  const dow = d.getDay(); // 0=Sun..6=Sat
+  const diffToMon = dow === 0 ? -6 : 1 - dow;
+  const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMon);
+  const out = [];
+  for (let i = 0; i < 7; i++) {
+    const cur = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+    const ds = toDateStr(cur);
+    const dayId = DOW_MAP[cur.getDay()];
+    const tpl = DAYS.find(x => x.id === dayId);
+    out.push({ dateStr: ds, dayId, short: tpl.short, dayNum: cur.getDate(), month: cur.getMonth(), year: cur.getFullYear() });
+  }
+  return out;
+}
+
+function formatWeekRange(dateStr) {
+  const wk = getWeekDates(dateStr);
+  const first = wk[0], last = wk[6];
+  if (first.month === last.month) {
+    return `${first.dayNum}–${last.dayNum} ${GREEK_MONTHS_SHORT[first.month]} ${first.year}`;
+  }
+  return `${first.dayNum} ${GREEK_MONTHS_SHORT[first.month]} – ${last.dayNum} ${GREEK_MONTHS_SHORT[last.month]} ${last.year}`;
+}
+
+function formatGreekShortDate(dateStr) {
+  const d = parseDateStr(dateStr);
+  return `${d.getDate()} ${GREEK_MONTHS_SHORT[d.getMonth()]}`;
+}
+
+function shiftDateByDays(dateStr, delta) {
+  const d = parseDateStr(dateStr);
+  d.setDate(d.getDate() + delta);
+  return toDateStr(d);
+}
+
 // ================= STATE =================
 const STORAGE_KEY = 'diatrofi_prague_v4';
 const API_KEY_STORAGE = 'diatrofi_gemini_key';
 const FB_URL_STORAGE = 'diatrofi_fb_url';
 const FB_ROOM_STORAGE = 'diatrofi_fb_room';
 
-function getTodayId() {
-  const map = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-  return map[new Date().getDay()];
-}
-
 function defaultState() {
   return {
     theme: 'dark',
     updatedAt: 0,
-    checked: {},       // { "mon_bf_kyr": true }
-    water: {},         // { "mon_kyr": 4 }
-    notes: {},         // { "mon": "..." }
-    extras: {},        // { "mon": [ { id, person, type, label, kcal, prot } ] }
+    checked: {},       // { "2026-12-15_bf_kyr": true }
+    water: {},         // { "2026-12-15_kyr": 4 }
+    notes: {},         // { "2026-12-15": "..." }
+    extras: {},        // { "2026-12-15": [ { id, person, type, label, kcal, prot } ] }
     shopChecked: {},   // { "m1": true }
     customShop: [],    // [ { id, gr } ]
-    gym: {},           // { "mon": true }
-    scale: { ster: [], kyr: [] }, // [ { id, date, weight, fat, muscle, water, visceral, bmi } ]
-    overrides: {},     // { "mon_lu": { kyr: {text,kcal,prot}, ster: {text,kcal,prot} } }
-    shopPrices: {},    // { "m1": { rohlik: 480, tesco: 399, albert: 420 } }
-    weeklyDeals: null  // { updatedAt, summary, deals: { "m1": { store: "tesco", price: 379, note: "Clubcard" } } }
+    gym: {},           // { "2026-12-15": true }
+    scale: { ster: [], kyr: [] },
+    overrides: {},     // { "2026-12-15_lu": { kyr: {text,kcal,prot}, ster: {text,kcal,prot} } }
+    shopPrices: {},    // { "m1": { rohlik: 480, tesco: 399, albert: 420, butcher: 440 } }
+    weeklyDeals: null, // { updatedAt, summary, deals: { ... } }
+    receipts: [],      // [ { id, date, store, storeName, total, note } ]
+    budget: { weekly: 3500, monthly: 14000 }
   };
+}
+
+// Migrate legacy day-of-week keys ("mon_bf_kyr", "mon") to current week YYYY-MM-DD keys
+function migrateLegacyKeys(st) {
+  const wk = getWeekDates(getTodayDateStr());
+  const dayToDate = {};
+  wk.forEach(w => { dayToDate[w.dayId] = w.dateStr; });
+  const dayIds = ['mon','tue','wed','thu','fri','sat','sun'];
+
+  Object.keys(st.checked || {}).forEach(k => {
+    const m = k.match(/^(mon|tue|wed|thu|fri|sat|sun)_(.+)$/);
+    if (m) {
+      const nk = `${dayToDate[m[1]]}_${m[2]}`;
+      if (st.checked[nk] == null) st.checked[nk] = st.checked[k];
+      delete st.checked[k];
+    }
+  });
+  Object.keys(st.water || {}).forEach(k => {
+    const m = k.match(/^(mon|tue|wed|thu|fri|sat|sun)_(.+)$/);
+    if (m) {
+      const nk = `${dayToDate[m[1]]}_${m[2]}`;
+      if (st.water[nk] == null) st.water[nk] = st.water[k];
+      delete st.water[k];
+    }
+  });
+  Object.keys(st.overrides || {}).forEach(k => {
+    const m = k.match(/^(mon|tue|wed|thu|fri|sat|sun)_(.+)$/);
+    if (m) {
+      const nk = `${dayToDate[m[1]]}_${m[2]}`;
+      if (!st.overrides[nk]) st.overrides[nk] = st.overrides[k];
+      delete st.overrides[k];
+    }
+  });
+  dayIds.forEach(did => {
+    if (st.notes && st.notes[did] !== undefined) {
+      if (!st.notes[dayToDate[did]]) st.notes[dayToDate[did]] = st.notes[did];
+      delete st.notes[did];
+    }
+    if (st.extras && st.extras[did] !== undefined) {
+      if (!st.extras[dayToDate[did]]) st.extras[dayToDate[did]] = st.extras[did];
+      delete st.extras[did];
+    }
+    if (st.gym && st.gym[did] !== undefined) {
+      if (st.gym[dayToDate[did]] === undefined) st.gym[dayToDate[did]] = st.gym[did];
+      delete st.gym[did];
+    }
+  });
+  return st;
+}
+
+function normalizeState(parsed) {
+  const merged = Object.assign(defaultState(), parsed || {});
+  if (!merged.scale) merged.scale = { ster: [], kyr: [] };
+  if (!Array.isArray(merged.scale.ster)) merged.scale.ster = [];
+  if (!Array.isArray(merged.scale.kyr)) merged.scale.kyr = [];
+  if (!merged.gym) merged.gym = {};
+  if (!merged.overrides) merged.overrides = {};
+  if (!merged.shopPrices) merged.shopPrices = {};
+  if (!Array.isArray(merged.receipts)) merged.receipts = [];
+  if (!merged.budget || typeof merged.budget !== 'object') merged.budget = { weekly: 3500, monthly: 14000 };
+  if (!merged.budget.weekly) merged.budget.weekly = 3500;
+  if (!merged.budget.monthly) merged.budget.monthly = 14000;
+  return migrateLegacyKeys(merged);
 }
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    const merged = Object.assign(defaultState(), parsed);
-    if (!merged.scale) merged.scale = { ster: [], kyr: [] };
-    if (!Array.isArray(merged.scale.ster)) merged.scale.ster = [];
-    if (!Array.isArray(merged.scale.kyr)) merged.scale.kyr = [];
-    if (!merged.gym) merged.gym = {};
-    if (!merged.overrides) merged.overrides = {};
-    if (!merged.shopPrices) merged.shopPrices = {};
-    return merged;
+    return normalizeState(JSON.parse(raw));
   } catch (e) {
     return defaultState();
   }
 }
 
 let state = loadState();
-let selectedDay = getTodayId();
+let selectedDate = getTodayDateStr();
 let personFilter = 'both';
 let shopFilter = 'all';
 let pivoPerson = 'ster';
@@ -1889,27 +2295,33 @@ document.getElementById('themeBtn').addEventListener('click', () => {
 });
 
 // ================= RENDER MEALS =================
-function getMealData(dayId, m) {
-  const ov = state.overrides && state.overrides[`${dayId}_${m.key}`];
+function getDayTemplate(dateStr) {
+  const dayId = getDayIdFromDate(dateStr);
+  return DAYS.find(d => d.id === dayId);
+}
+
+function getMealData(dateStr, m) {
+  const ov = state.overrides && state.overrides[`${dateStr}_${m.key}`];
   if (ov && ov.kyr && ov.ster) {
     return { key: m.key, title: m.title, kyr: ov.kyr, ster: ov.ster, isCustom: true };
   }
   return { key: m.key, title: m.title, kyr: m.kyr, ster: m.ster, isCustom: false };
 }
 
-function calcDayPersonStats(dayObj, p) {
+function calcDatePersonStats(dateStr, p) {
+  const dayObj = getDayTemplate(dateStr);
   let targetKcal = 0, targetProt = 0, eatenKcal = 0, eatenProt = 0, doneMeals = 0;
   dayObj.meals.forEach(rawM => {
-    const m = getMealData(dayObj.id, rawM);
+    const m = getMealData(dateStr, rawM);
     targetKcal += m[p].kcal;
     targetProt += m[p].prot;
-    if (state.checked[`${dayObj.id}_${m.key}_${p}`]) {
+    if (state.checked[`${dateStr}_${m.key}_${p}`]) {
       eatenKcal += m[p].kcal;
       eatenProt += m[p].prot;
       doneMeals++;
     }
   });
-  const extras = (state.extras[dayObj.id] || []).filter(x => x.person === p);
+  const extras = (state.extras[dateStr] || []).filter(x => x.person === p);
   extras.forEach(x => {
     eatenKcal += Number(x.kcal) || 0;
     eatenProt += Number(x.prot) || 0;
@@ -1918,35 +2330,47 @@ function calcDayPersonStats(dayObj, p) {
 }
 
 function renderDayStrip() {
-  const todayId = getTodayId();
+  const todayStr = getTodayDateStr();
+  const week = getWeekDates(selectedDate);
+  document.getElementById('weekRangeLabel').textContent = formatWeekRange(selectedDate);
+  const inTodayWeek = week.some(w => w.dateStr === todayStr);
+  document.getElementById('jumpTodayBtn').classList.toggle('hidden', inTodayWeek && selectedDate === todayStr);
+
   const strip = document.getElementById('dayStrip');
-  strip.innerHTML = DAYS.map(d => {
-    const k = calcDayPersonStats(d, 'kyr');
-    const s = calcDayPersonStats(d, 'ster');
+  strip.innerHTML = week.map(w => {
+    const k = calcDatePersonStats(w.dateStr, 'kyr');
+    const s = calcDatePersonStats(w.dateStr, 'ster');
     const isDone = (k.doneMeals + s.doneMeals) === 8;
-    return `<button class="day-pill ${d.id === selectedDay ? 'active' : ''} ${d.id === todayId ? 'today' : ''} ${isDone ? 'done' : ''}" onclick="selectDay('${d.id}')">
-      <span class="d-short">${d.short}</span>
+    return `<button class="day-pill ${w.dateStr === selectedDate ? 'active' : ''} ${w.dateStr === todayStr ? 'today' : ''} ${isDone ? 'done' : ''}" onclick="selectDate('${w.dateStr}')">
+      <span class="d-short">${w.short}</span>
+      <span class="d-num">${w.dayNum}</span>
       <span class="d-dot"></span>
     </button>`;
   }).join('');
 }
 
-function selectDay(id) {
-  selectedDay = id;
+function selectDate(ds) {
+  selectedDate = ds;
   renderMealsTab();
+  if (!document.getElementById('tab-shop').classList.contains('hidden')) renderShopTab();
+  if (!document.getElementById('tab-progress').classList.contains('hidden')) renderProgressTab();
 }
+
+document.getElementById('prevWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, -7)));
+document.getElementById('nextWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, 7)));
+document.getElementById('jumpTodayBtn').addEventListener('click', () => selectDate(getTodayDateStr()));
 
 function renderMealsTab() {
   renderDayStrip();
-  const dayObj = DAYS.find(d => d.id === selectedDay);
-  document.getElementById('dayTitle').textContent = dayObj.name;
+  const dayObj = getDayTemplate(selectedDate);
+  document.getElementById('dayTitle').textContent = `${dayObj.name}, ${formatGreekShortDate(selectedDate)}`;
   const badge = document.getElementById('cookBadge');
   badge.textContent = dayObj.cook;
   badge.className = 'cook-badge' + (dayObj.leftover ? ' leftover' : '');
 
   // Macros
-  const kStats = calcDayPersonStats(dayObj, 'kyr');
-  const sStats = calcDayPersonStats(dayObj, 'ster');
+  const kStats = calcDatePersonStats(selectedDate, 'kyr');
+  const sStats = calcDatePersonStats(selectedDate, 'ster');
   const kPct = Math.min(100, Math.max(0, Math.round((kStats.eatenKcal / kStats.targetKcal) * 100)));
   const sPct = Math.min(100, Math.max(0, Math.round((sStats.eatenKcal / sStats.targetKcal) * 100)));
 
@@ -1973,10 +2397,10 @@ function renderMealsTab() {
 
   // Meals list
   document.getElementById('mealsList').innerHTML = dayObj.meals.map(rawM => {
-    const m = getMealData(dayObj.id, rawM);
+    const m = getMealData(selectedDate, rawM);
     let rows = '';
     if (personFilter === 'both' || personFilter === 'kyr') {
-      const kKey = `${dayObj.id}_${m.key}_kyr`;
+      const kKey = `${selectedDate}_${m.key}_kyr`;
       const checked = !!state.checked[kKey];
       rows += `<div class="person-row kyr ${checked ? 'checked' : ''}" onclick="toggleMeal('${kKey}')">
         <div class="check-circle">✓</div>
@@ -1990,7 +2414,7 @@ function renderMealsTab() {
       </div>`;
     }
     if (personFilter === 'both' || personFilter === 'ster') {
-      const sKey = `${dayObj.id}_${m.key}_ster`;
+      const sKey = `${selectedDate}_${m.key}_ster`;
       const checked = !!state.checked[sKey];
       rows += `<div class="person-row ster ${checked ? 'checked' : ''}" onclick="toggleMeal('${sKey}')">
         <div class="check-circle">✓</div>
@@ -2006,18 +2430,18 @@ function renderMealsTab() {
     return `<div class="meal-card">
       <div class="meal-header">
         <div class="meal-title">${m.title} ${m.isCustom ? '<span style="font-size:11px;color:var(--purple);font-weight:700;">(AI)</span>' : ''}</div>
-        <button class="icon-btn" style="height:28px; padding:0 9px; font-size:11.5px; color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${dayObj.id}', '${m.key}')">✨ Αλλαγή</button>
+        <button class="icon-btn" style="height:28px; padding:0 9px; font-size:11.5px; color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${selectedDate}', '${m.key}')">✨ Αλλαγή</button>
       </div>
       ${rows}
     </div>`;
   }).join('');
 
   // Extras (Pivo Trade & AI Scans)
-  const extras = (state.extras[selectedDay] || []).filter(x => personFilter === 'both' || x.person === personFilter);
+  const extras = (state.extras[selectedDate] || []).filter(x => personFilter === 'both' || x.person === personFilter);
   const exBox = document.getElementById('dayExtrasContainer');
   if (extras.length > 0) {
     exBox.innerHTML = `<div class="extras-box">
-      <div class="meal-title" style="margin-bottom:4px;">⚡ Επιπλέον Καταγραφές (Μπύρες / Σάρωση AI)</div>
+      <div class="meal-title" style="margin-bottom:4px;">⚡ Επιπλέον Καταγραφές (Μπύρες / Σάρωση AI / Whey)</div>
       ${extras.map(x => {
         const who = x.person === 'kyr' ? '<span style="color:var(--kyr);font-weight:800;">Κυριακή</span>' : '<span style="color:var(--ster);font-weight:800;">Στέργιος</span>';
         const sign = x.kcal >= 0 ? '+' : '';
@@ -2035,8 +2459,8 @@ function renderMealsTab() {
   }
 
   // Water
-  const wk = state.water[`${selectedDay}_kyr`] || 0;
-  const ws = state.water[`${selectedDay}_ster`] || 0;
+  const wk = state.water[`${selectedDate}_kyr`] || 0;
+  const ws = state.water[`${selectedDate}_ster`] || 0;
   document.getElementById('waterKyrVal').textContent = wk;
   document.getElementById('waterKyrL').textContent = (wk * 0.25).toFixed(2) + ' L';
   document.getElementById('waterSterVal').textContent = ws;
@@ -2045,7 +2469,7 @@ function renderMealsTab() {
   document.getElementById('waterSterRow').classList.toggle('hidden', personFilter === 'kyr');
 
   // Gym button status
-  const gymDone = !!(state.gym && state.gym[selectedDay]);
+  const gymDone = !!(state.gym && state.gym[selectedDate]);
   const gb = document.getElementById('gymBtnBadge');
   if (gymDone) {
     gb.textContent = '✅ Gym Done';
@@ -2061,7 +2485,7 @@ function renderMealsTab() {
   renderTimeBanner();
 
   // Note
-  document.getElementById('dayNote').value = state.notes[selectedDay] || '';
+  document.getElementById('dayNote').value = state.notes[selectedDate] || '';
 }
 
 function toggleMeal(key) {
@@ -2071,22 +2495,22 @@ function toggleMeal(key) {
 }
 
 function changeWater(p, delta) {
-  const k = `${selectedDay}_${p}`;
+  const k = `${selectedDate}_${p}`;
   state.water[k] = Math.max(0, (state.water[k] || 0) + delta);
   saveState();
   renderMealsTab();
 }
 
 function deleteExtra(id) {
-  if (!state.extras[selectedDay]) return;
-  state.extras[selectedDay] = state.extras[selectedDay].filter(x => x.id !== id);
+  if (!state.extras[selectedDate]) return;
+  state.extras[selectedDate] = state.extras[selectedDate].filter(x => x.id !== id);
   saveState();
   renderMealsTab();
   showToast('Διαγράφηκε');
 }
 
 document.getElementById('dayNote').addEventListener('input', (e) => {
-  state.notes[selectedDay] = e.target.value;
+  state.notes[selectedDate] = e.target.value;
   saveState();
 });
 
@@ -2171,8 +2595,8 @@ document.getElementById('savePivoBtn').addEventListener('click', () => {
   const sel = document.getElementById('beerType');
   const beerName = sel.options[sel.selectedIndex].text.split('—')[0].trim();
   const { net } = getPivoNet();
-  if (!state.extras[selectedDay]) state.extras[selectedDay] = [];
-  state.extras[selectedDay].push({
+  if (!state.extras[selectedDate]) state.extras[selectedDate] = [];
+  state.extras[selectedDate].push({
     id: 'p_' + Date.now(),
     person: pivoPerson,
     type: 'pivo',
@@ -2322,9 +2746,9 @@ document.getElementById('photoInput').addEventListener('change', async (e) => {
   }
 });
 
-function getUncheckedMealsForPerson(dayId, p) {
-  const dayObj = DAYS.find(d => d.id === dayId);
-  return dayObj.meals.filter(m => !state.checked[`${dayId}_${m.key}_${p}`]).map(m => getMealData(dayId, m));
+function getUncheckedMealsForPerson(dateStr, p) {
+  const dayObj = getDayTemplate(dateStr);
+  return dayObj.meals.filter(m => !state.checked[`${dateStr}_${m.key}_${p}`]).map(m => getMealData(dateStr, m));
 }
 
 function evaluateScanVerdict() {
@@ -2332,15 +2756,14 @@ function evaluateScanVerdict() {
   const adjBtn = document.getElementById('addAndAdjustBtn');
   const addBtn = document.getElementById('addScanMealBtn');
   const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
-  const dayObj = DAYS.find(d => d.id === selectedDay);
-  const stats = calcDayPersonStats(dayObj, scanPerson);
+  const stats = calcDatePersonStats(selectedDate, scanPerson);
   const remaining = stats.targetKcal - stats.eatenKcal;
   const afterEating = remaining - kcal;
-  const unchecked = getUncheckedMealsForPerson(selectedDay, scanPerson);
+  const unchecked = getUncheckedMealsForPerson(selectedDate, scanPerson);
   const now = new Date();
   const hour = now.getHours();
   const timeStr = now.toTimeString().slice(0, 5);
-  const isLateNight = (selectedDay === getTodayId()) && (hour >= 22 || hour < 5);
+  const isLateNight = (selectedDate === getTodayDateStr()) && (hour >= 22 || hour < 5);
 
   vBox.classList.remove('hidden', 'ok', 'warn', 'stop');
   adjBtn.classList.add('hidden');
@@ -2391,8 +2814,8 @@ document.getElementById('addScanMealBtn').addEventListener('click', () => {
   const name = document.getElementById('scanMealName').value.trim() || 'Σαρωμένο γεύμα';
   const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
   const prot = Math.round(Number(document.getElementById('scanMealProt').value) || 0);
-  if (!state.extras[selectedDay]) state.extras[selectedDay] = [];
-  state.extras[selectedDay].push({
+  if (!state.extras[selectedDate]) state.extras[selectedDate] = [];
+  state.extras[selectedDate].push({
     id: 'ai_' + Date.now(),
     person: scanPerson,
     type: 'scan',
@@ -2413,11 +2836,10 @@ document.getElementById('addAndAdjustBtn').addEventListener('click', async () =>
   const name = document.getElementById('scanMealName').value.trim() || 'Σαρωμένο γεύμα';
   const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
   const prot = Math.round(Number(document.getElementById('scanMealProt').value) || 0);
-  const unchecked = getUncheckedMealsForPerson(selectedDay, scanPerson);
+  const unchecked = getUncheckedMealsForPerson(selectedDate, scanPerson);
   if (unchecked.length === 0) return;
 
-  const dayObj = DAYS.find(d => d.id === selectedDay);
-  const stats = calcDayPersonStats(dayObj, scanPerson);
+  const stats = calcDatePersonStats(selectedDate, scanPerson);
   const newRemaining = Math.max(200, stats.targetKcal - stats.eatenKcal - kcal);
   const whoName = scanPerson === 'kyr' ? 'Κυριακή (θηλασμός)' : 'Στέργιος (υψηλή πρωτεΐνη)';
 
@@ -2448,8 +2870,8 @@ ${mealsDesc}
     const adjusted = JSON.parse(jsonMatch[0]);
 
     // 1. Log the scanned meal
-    if (!state.extras[selectedDay]) state.extras[selectedDay] = [];
-    state.extras[selectedDay].push({
+    if (!state.extras[selectedDate]) state.extras[selectedDate] = [];
+    state.extras[selectedDate].push({
       id: 'ai_' + Date.now(),
       person: scanPerson,
       type: 'scan',
@@ -2462,7 +2884,7 @@ ${mealsDesc}
     if (!state.overrides) state.overrides = {};
     unchecked.forEach(m => {
       if (adjusted[m.key] && adjusted[m.key].text) {
-        const ovKey = `${selectedDay}_${m.key}`;
+        const ovKey = `${selectedDate}_${m.key}`;
         const existing = state.overrides[ovKey] || { kyr: Object.assign({}, m.kyr), ster: Object.assign({}, m.ster) };
         existing[scanPerson] = {
           text: String(adjusted[m.key].text),
@@ -2489,7 +2911,7 @@ ${mealsDesc}
 function renderTimeBanner() {
   const banner = document.getElementById('timeAlertBanner');
   if (!banner) return;
-  if (selectedDay !== getTodayId()) {
+  if (selectedDate !== getTodayDateStr()) {
     banner.className = 'hidden';
     return;
   }
@@ -2499,7 +2921,7 @@ function renderTimeBanner() {
   const timeStr = `${h}:${m}`;
   const people = personFilter === 'both' ? ['kyr', 'ster'] : [personFilter];
 
-  const missing = (mealKey) => people.filter(p => !state.checked[`${selectedDay}_${mealKey}_${p}`]);
+  const missing = (mealKey) => people.filter(p => !state.checked[`${selectedDate}_${mealKey}_${p}`]);
   const fmtNames = (arr) => arr.map(p => p === 'kyr' ? 'Κυριακή' : 'Στέργιος').join(' & ');
 
   let cls = '';
@@ -2560,13 +2982,14 @@ let shopStoreView = 'mix'; // 'mix' | 'rohlik' | 'tesco' | 'albert'
 let _editPriceItemId = null;
 
 function getItemPrices(itemId) {
-  const base = BASELINE_PRICES[itemId] || { rohlik: 0, tesco: 0, albert: 0 };
+  const base = BASELINE_PRICES[itemId] || { rohlik: 0, tesco: 0, albert: 0, butcher: 0 };
   const custom = (state.shopPrices && state.shopPrices[itemId]) || {};
   const deal = (state.weeklyDeals && state.weeklyDeals.deals && state.weeklyDeals.deals[itemId]) || null;
   const p = {
-    rohlik: custom.rohlik != null ? Number(custom.rohlik) : base.rohlik,
-    tesco:  custom.tesco  != null ? Number(custom.tesco)  : base.tesco,
-    albert: custom.albert != null ? Number(custom.albert) : base.albert
+    rohlik:  custom.rohlik  != null ? Number(custom.rohlik)  : (base.rohlik || 0),
+    tesco:   custom.tesco   != null ? Number(custom.tesco)   : (base.tesco || 0),
+    albert:  custom.albert  != null ? Number(custom.albert)  : (base.albert || 0),
+    butcher: custom.butcher != null ? Number(custom.butcher) : (base.butcher || 0)
   };
   if (deal && deal.store && deal.price > 0 && custom[deal.store] == null) {
     p[deal.store] = Number(deal.price);
@@ -2627,31 +3050,37 @@ function renderShopTab() {
     });
   }
 
+  renderBudgetCard();
+
   let totalItems = 0, boughtItems = 0;
-  let totals = { rohlik: 0, tesco: 0, albert: 0, mix: 0 };
+  let totals = { rohlik: 0, tesco: 0, albert: 0, butcher: 0, mix: 0 };
 
   allCats.forEach(c => c.items.forEach(it => {
     totalItems++;
     if (state.shopChecked[it.id]) boughtItems++;
     const { prices } = getItemPrices(it.id);
-    totals.rohlik += prices.rohlik || 0;
-    totals.tesco  += prices.tesco  || 0;
-    totals.albert += prices.albert || 0;
+    totals.rohlik  += prices.rohlik  || 0;
+    totals.tesco   += prices.tesco   || 0;
+    totals.albert  += prices.albert  || 0;
+    totals.butcher += prices.butcher || 0;
     const best = getCheapestStore(prices);
     totals.mix += best.price || 0;
   }));
 
   document.getElementById('shopCountBadge').textContent = `${boughtItems} / ${totalItems}`;
 
-  // Store summary cards
+  // Store summary cards (2x2: Rohlík, Tesco, Albert, Κρεοπωλείο)
   const bestSingle = Math.min(totals.rohlik, totals.tesco, totals.albert);
   const maxSingle = Math.max(totals.rohlik, totals.tesco, totals.albert);
-  document.getElementById('storeGrid').innerHTML = ['rohlik', 'tesco', 'albert'].map(st => {
-    const isBest = totals[st] === bestSingle && totals[st] > 0;
+  document.getElementById('storeGrid').innerHTML = ['rohlik', 'tesco', 'albert', 'butcher'].map(st => {
+    const isBest = st !== 'butcher' && totals[st] === bestSingle && totals[st] > 0;
+    const tag = st === 'butcher'
+      ? '🥩 Κρέατα'
+      : (isBest ? '🏆 Φτηνότερο' : (st === 'tesco' ? 'με Clubcard' : (st === 'rohlik' ? 'Delivery' : 'Κατάστημα')));
     return `<button class="store-card ${st} ${shopStoreView === st ? 'active' : ''}" onclick="setShopStore('${st}')">
-      <span class="st-name">${STORE_META[st].name}</span>
+      <span class="st-name">${st === 'butcher' ? '🥩 ' : ''}${STORE_META[st].name}</span>
       <span class="st-price">~${totals[st].toLocaleString('el-GR')} Kč</span>
-      <span class="st-tag">${isBest ? '🏆 Φτηνότερο' : (st === 'tesco' ? 'με Clubcard' : (st === 'rohlik' ? 'Delivery' : 'Κατάστημα'))}</span>
+      <span class="st-tag">${tag}</span>
     </button>`;
   }).join('');
 
@@ -2668,6 +3097,7 @@ function renderShopTab() {
       if (shopFilter === 'todo' && bought) return false;
       if (shopFilter === 'done' && !bought) return false;
       if (q && !(it.gr.toLowerCase().includes(q) || it.cz.toLowerCase().includes(q))) return false;
+      if (shopStoreView === 'butcher' && cat.id !== 'meat' && !(getItemPrices(it.id).prices.butcher > 0)) return false;
       return true;
     });
     if (filtered.length === 0) return '';
@@ -2718,6 +3148,7 @@ function openPriceModal(id, gr, cz, qty) {
   document.getElementById('prRohlik').value = prices.rohlik || '';
   document.getElementById('prTesco').value = prices.tesco || '';
   document.getElementById('prAlbert').value = prices.albert || '';
+  document.getElementById('prButcher').value = prices.butcher || '';
   const kupiQ = encodeURIComponent(cz.split('/')[0].split('(')[0].trim());
   document.getElementById('priceKupiLink').href = `https://www.kupi.cz/hledej?f=${kupiQ}`;
   openModal('priceModal');
@@ -2729,10 +3160,12 @@ document.getElementById('savePriceBtn').addEventListener('click', () => {
   const r = parseInt(document.getElementById('prRohlik').value, 10);
   const t = parseInt(document.getElementById('prTesco').value, 10);
   const a = parseInt(document.getElementById('prAlbert').value, 10);
+  const b = parseInt(document.getElementById('prButcher').value, 10);
   const obj = {};
   if (!isNaN(r) && r >= 0) obj.rohlik = r;
   if (!isNaN(t) && t >= 0) obj.tesco = t;
   if (!isNaN(a) && a >= 0) obj.albert = a;
+  if (!isNaN(b) && b >= 0) obj.butcher = b;
   state.shopPrices[_editPriceItemId] = obj;
   saveState();
   closeModal('priceModal');
@@ -2867,17 +3300,20 @@ document.getElementById('resetShopBtn').addEventListener('click', () => {
 
 // ================= PROGRESS =================
 function renderProgressTab() {
-  let kMeals = 0, sMeals = 0, kKcal = 0, sKcal = 0, kProt = 0, sProt = 0;
-  DAYS.forEach(d => {
-    const k = calcDayPersonStats(d, 'kyr');
-    const s = calcDayPersonStats(d, 'ster');
+  const week = getWeekDates(selectedDate);
+  let kMeals = 0, sMeals = 0, kKcal = 0, sKcal = 0, kProt = 0, sProt = 0, gymDays = 0;
+  week.forEach(w => {
+    const k = calcDatePersonStats(w.dateStr, 'kyr');
+    const s = calcDatePersonStats(w.dateStr, 'ster');
     kMeals += k.doneMeals; sMeals += s.doneMeals;
     kKcal += k.eatenKcal; sKcal += s.eatenKcal;
     kProt += k.eatenProt; sProt += s.eatenProt;
+    if (state.gym && state.gym[w.dateStr]) gymDays++;
   });
 
-  const gymDays = Object.values(state.gym || {}).filter(Boolean).length;
+  const bStats = calcBudgetStats(selectedDate);
   document.getElementById('weeklyStats').innerHTML = `
+    <div class="small-muted" style="margin-bottom:8px; font-weight:700;">Εβδομάδα: ${formatWeekRange(selectedDate)}</div>
     <div class="stat-grid">
       <div class="stat-card" style="border-top:3px solid var(--kyr);">
         <div class="stat-lbl" style="color:var(--kyr);">Κυριακή — Γεύματα</div>
@@ -2890,22 +3326,38 @@ function renderProgressTab() {
         <div class="small-muted">${sKcal.toLocaleString('el-GR')} kcal • ${sProt}g P • 🏋️ ${gymDays} gym</div>
       </div>
     </div>
+    <div class="stat-grid">
+      <div class="stat-card" style="border-top:3px solid var(--amber);">
+        <div class="stat-lbl" style="color:var(--amber);">💰 Έξοδα Εβδομάδας</div>
+        <div class="stat-val" style="font-size:18px;">${bStats.weekSpent.toLocaleString('el-GR')} Kč</div>
+        <div class="small-muted">Όριο: ${bStats.weeklyLimit.toLocaleString('el-GR')} Kč</div>
+      </div>
+      <div class="stat-card" style="border-top:3px solid var(--purple);">
+        <div class="stat-lbl" style="color:var(--purple);">📅 Έξοδα Μήνα</div>
+        <div class="stat-val" style="font-size:18px;">${bStats.monthSpent.toLocaleString('el-GR')} Kč</div>
+        <div class="small-muted">Όριο: ${bStats.monthlyLimit.toLocaleString('el-GR')} Kč</div>
+      </div>
+    </div>
   `;
   renderScaleSection();
 }
 
 document.getElementById('resetWeekBtn').addEventListener('click', () => {
-  if (!confirm('Να μηδενιστούν όλα τα γεύματα, το νερό, οι μπύρες και οι σημειώσεις για νέα εβδομάδα; (Η λίστα ψωνιών μένει ως έχει)')) return;
-  state.checked = {};
-  state.water = {};
-  state.notes = {};
-  state.extras = {};
-  state.gym = {};
-  state.overrides = {};
+  const wk = getWeekDates(selectedDate);
+  if (!confirm(`Να μηδενιστούν τα γεύματα, το νερό, οι μπύρες και οι σημειώσεις ΜΟΝΟ για την εβδομάδα ${formatWeekRange(selectedDate)}; (Το ιστορικό του έτους, οι αποδείξεις & η ζυγαριά μένουν άθικτα)`)) return;
+  wk.forEach(w => {
+    const ds = w.dateStr;
+    Object.keys(state.checked || {}).forEach(k => { if (k.startsWith(ds + '_')) delete state.checked[k]; });
+    Object.keys(state.water || {}).forEach(k => { if (k.startsWith(ds + '_')) delete state.water[k]; });
+    Object.keys(state.overrides || {}).forEach(k => { if (k.startsWith(ds + '_')) delete state.overrides[k]; });
+    if (state.notes) delete state.notes[ds];
+    if (state.extras) delete state.extras[ds];
+    if (state.gym) delete state.gym[ds];
+  });
   saveState();
   renderMealsTab();
   renderProgressTab();
-  showToast('Έτοιμοι για νέα εβδομάδα! 💪');
+  showToast('Η εβδομάδα μηδενίστηκε! 💪');
 });
 
 // ================= FIREBASE AUTO-SYNC & SHARE =================
@@ -2970,7 +3422,9 @@ async function pushToFirebase() {
       scale: state.scale || { ster: [], kyr: [] },
       overrides: state.overrides || {},
       shopPrices: state.shopPrices || {},
-      weeklyDeals: state.weeklyDeals || null
+      weeklyDeals: state.weeklyDeals || null,
+      receipts: state.receipts || [],
+      budget: state.budget || { weekly: 3500, monthly: 14000 }
     };
     await fetch(ep, {
       method: 'PUT',
@@ -3017,6 +3471,9 @@ async function pullFromFirebase(manual) {
       state.overrides = remote.overrides || {};
       state.shopPrices = remote.shopPrices || {};
       state.weeklyDeals = remote.weeklyDeals || null;
+      state.receipts = Array.isArray(remote.receipts) ? remote.receipts : [];
+      state.budget = (remote.budget && typeof remote.budget === 'object') ? remote.budget : { weekly: 3500, monthly: 14000 };
+      migrateLegacyKeys(state);
       saveState(true);
       renderMealsTab();
       renderShopTab();
@@ -3223,9 +3680,9 @@ document.querySelectorAll('#wheyLiquidSeg .seg-btn').forEach(btn => {
 document.getElementById('saveGymBtn').addEventListener('click', () => {
   const totalKcal = Math.round(94 * wheyScoops) + (wheyLiquid === 'milk' ? 115 : 0);
   const totalProt = Math.round(21 * wheyScoops) + (wheyLiquid === 'milk' ? 8 : 0);
-  if (!state.extras[selectedDay]) state.extras[selectedDay] = [];
+  if (!state.extras[selectedDate]) state.extras[selectedDate] = [];
   const liqTxt = wheyLiquid === 'milk' ? 'με γάλα 1,5%' : 'με νερό';
-  state.extras[selectedDay].push({
+  state.extras[selectedDate].push({
     id: 'w_' + Date.now(),
     person: 'ster',
     type: 'whey',
@@ -3235,7 +3692,7 @@ document.getElementById('saveGymBtn').addEventListener('click', () => {
   });
   if (gymChecked) {
     if (!state.gym) state.gym = {};
-    state.gym[selectedDay] = true;
+    state.gym[selectedDate] = true;
   }
   saveState();
   closeModal('gymModal');
@@ -3501,13 +3958,13 @@ let _swapDayId = null;
 let _swapMealKey = null;
 let _pendingSwapData = null;
 
-function openSwapMealModal(dayId, mealKey) {
-  _swapDayId = dayId;
+function openSwapMealModal(dateStr, mealKey) {
+  _swapDayId = dateStr;
   _swapMealKey = mealKey;
   _pendingSwapData = null;
-  const dayObj = DAYS.find(d => d.id === dayId);
+  const dayObj = getDayTemplate(dateStr);
   const rawM = dayObj.meals.find(m => m.key === mealKey);
-  const curM = getMealData(dayId, rawM);
+  const curM = getMealData(dateStr, rawM);
 
   document.getElementById('swapMealTitle').textContent = `✨ Αλλαγή — ${dayObj.name} (${curM.title})`;
   document.getElementById('swapMealCurrentInfo').innerHTML =
@@ -3528,7 +3985,7 @@ document.getElementById('runSwapAiBtn').addEventListener('click', async () => {
   if (!apiKey) return showToast('Βάλε πρώτα το Gemini API Key στο 📷 Σάρωση AI!');
 
   const userReq = document.getElementById('swapMealPrompt').value.trim() || 'Δώσε μια νόστιμη, εύκολη εναλλακτική μεσογειακή επιλογή.';
-  const dayObj = DAYS.find(d => d.id === _swapDayId);
+  const dayObj = getDayTemplate(_swapDayId);
   const rawM = dayObj.meals.find(m => m.key === _swapMealKey);
 
   const loading = document.getElementById('swapAiLoading');
@@ -3596,6 +4053,350 @@ document.getElementById('restoreOrigMealBtn').addEventListener('click', () => {
   renderMealsTab();
   showToast('↺ Επαναφορά στο αρχικό γεύμα');
 });
+
+// ================= BUDGET & RECEIPT AI SCANNER =================
+let _pendingReceiptMatches = [];
+
+function calcBudgetStats(dateStr) {
+  const wk = getWeekDates(dateStr);
+  const wkSet = new Set(wk.map(w => w.dateStr));
+  const monthPrefix = dateStr.slice(0, 7); // YYYY-MM
+  const receipts = Array.isArray(state.receipts) ? state.receipts : [];
+  let weekSpent = 0, monthSpent = 0;
+  const byStoreMonth = { rohlik: 0, tesco: 0, albert: 0, butcher: 0, other: 0 };
+  const monthReceipts = [];
+
+  receipts.forEach(r => {
+    const amt = Number(r.total) || 0;
+    if (wkSet.has(r.date)) weekSpent += amt;
+    if (String(r.date || '').startsWith(monthPrefix)) {
+      monthSpent += amt;
+      const st = STORE_META[r.store] ? r.store : 'other';
+      byStoreMonth[st] += amt;
+      monthReceipts.push(r);
+    }
+  });
+  monthReceipts.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  const weeklyLimit = (state.budget && Number(state.budget.weekly)) || 3500;
+  const monthlyLimit = (state.budget && Number(state.budget.monthly)) || 14000;
+  return { weekSpent, monthSpent, weeklyLimit, monthlyLimit, byStoreMonth, monthReceipts, monthPrefix };
+}
+
+function renderBudgetCard() {
+  const box = document.getElementById('budgetContent');
+  if (!box) return;
+  const d = parseDateStr(selectedDate);
+  const mTag = document.getElementById('budgetMonthTag');
+  if (mTag) mTag.textContent = `${GREEK_MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+
+  const b = calcBudgetStats(selectedDate);
+  const wPct = Math.min(100, Math.round((b.weekSpent / Math.max(1, b.weeklyLimit)) * 100));
+  const mPct = Math.min(100, Math.round((b.monthSpent / Math.max(1, b.monthlyLimit)) * 100));
+  const wCls = b.weekSpent > b.weeklyLimit ? 'over' : (wPct >= 80 ? 'warn' : '');
+  const mCls = b.monthSpent > b.monthlyLimit ? 'over' : (mPct >= 80 ? 'warn' : '');
+
+  const storePills = Object.entries(b.byStoreMonth)
+    .filter(([, v]) => v > 0)
+    .map(([st, v]) => `<span class="price-chip ${st}">${STORE_META[st].name}: ${v.toLocaleString('el-GR')} Kč</span>`)
+    .join('');
+
+  const recListHtml = b.monthReceipts.length > 0
+    ? b.monthReceipts.map(r => {
+        const st = STORE_META[r.store] ? r.store : 'other';
+        return `<div class="extra-item" style="margin-top:6px;">
+          <div>
+            <div><strong>${STORE_META[st].name}</strong>${r.note ? ` • ${r.note}` : ''}</div>
+            <div class="small-muted">${r.date} • <strong style="color:var(--text);">${Number(r.total).toLocaleString('el-GR')} Kč</strong></div>
+          </div>
+          <button class="del-btn" onclick="deleteReceipt('${r.id}')">✕</button>
+        </div>`;
+      }).join('')
+    : '<div class="small-muted" style="text-align:center; padding:6px 0;">Δεν έχουν καταχωρηθεί αποδείξεις για αυτόν τον μήνα.</div>';
+
+  box.innerHTML = `
+    <div class="budget-row">
+      <div class="budget-row-head">
+        <span>Εβδομάδα (${formatWeekRange(selectedDate)})</span>
+        <span>${b.weekSpent.toLocaleString('el-GR')} / ${b.weeklyLimit.toLocaleString('el-GR')} Kč</span>
+      </div>
+      <div class="budget-bar"><div class="budget-fill ${wCls}" style="width:${wPct}%"></div></div>
+    </div>
+    <div class="budget-row">
+      <div class="budget-row-head">
+        <span>Μήνας (${GREEK_MONTHS[d.getMonth()]} ${d.getFullYear()})</span>
+        <span>${b.monthSpent.toLocaleString('el-GR')} / ${b.monthlyLimit.toLocaleString('el-GR')} Kč</span>
+      </div>
+      <div class="budget-bar"><div class="budget-fill ${mCls}" style="width:${mPct}%"></div></div>
+    </div>
+    ${storePills ? `<div class="shop-meta-row" style="margin-top:8px;">${storePills}</div>` : ''}
+    <details style="margin-top:8px;">
+      <summary class="small-muted" style="cursor:pointer; font-weight:700;">🧾 Αποδείξεις Μήνα (${b.monthReceipts.length})</summary>
+      ${recListHtml}
+    </details>
+  `;
+}
+
+function deleteReceipt(id) {
+  if (!Array.isArray(state.receipts)) return;
+  state.receipts = state.receipts.filter(r => r.id !== id);
+  saveState();
+  renderShopTab();
+  if (!document.getElementById('tab-progress').classList.contains('hidden')) renderProgressTab();
+  showToast('Η απόδειξη διαγράφηκε');
+}
+
+document.getElementById('openBudgetSettingsBtn').addEventListener('click', () => {
+  document.getElementById('bWeeklyInput').value = (state.budget && state.budget.weekly) || 3500;
+  document.getElementById('bMonthlyInput').value = (state.budget && state.budget.monthly) || 14000;
+  openModal('budgetModal');
+});
+
+document.getElementById('saveBudgetBtn').addEventListener('click', () => {
+  const w = parseInt(document.getElementById('bWeeklyInput').value, 10);
+  const m = parseInt(document.getElementById('bMonthlyInput').value, 10);
+  if (!w || w < 100 || !m || m < 100) return showToast('Βάλε έγκυρα ποσά σε Kč');
+  state.budget = { weekly: w, monthly: m };
+  saveState();
+  closeModal('budgetModal');
+  renderShopTab();
+  showToast('Τα όρια budget αποθηκεύτηκαν! ✅');
+});
+
+// Receipt Modal & AI Photo Scanner
+document.getElementById('openReceiptBtn').addEventListener('click', () => {
+  _pendingReceiptMatches = [];
+  document.getElementById('rcDate').value = selectedDate;
+  document.getElementById('rcTotal').value = '';
+  document.getElementById('rcNote').value = '';
+  document.getElementById('rcStore').value = 'butcher';
+  document.getElementById('receiptLoading').classList.add('hidden');
+  document.getElementById('receiptMsg').classList.add('hidden');
+  document.getElementById('rcMatchedBox').classList.add('hidden');
+  openModal('receiptModal');
+});
+
+document.getElementById('triggerReceiptPhotoBtn').addEventListener('click', () => {
+  if (!localStorage.getItem(API_KEY_STORAGE)) {
+    return showToast('Βάλε πρώτα το Gemini API Key στο 📷 Σάρωση AI!');
+  }
+  document.getElementById('receiptPhotoInput').value = '';
+  document.getElementById('receiptPhotoInput').click();
+});
+
+document.getElementById('receiptPhotoInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const loading = document.getElementById('receiptLoading');
+  const msg = document.getElementById('receiptMsg');
+  const mBox = document.getElementById('rcMatchedBox');
+  msg.classList.add('hidden');
+  mBox.classList.add('hidden');
+  loading.classList.remove('hidden');
+
+  let base64 = null;
+  try {
+    base64 = await compressZeppImage(file);
+    const apiKey = localStorage.getItem(API_KEY_STORAGE);
+    const catalog = [];
+    SHOP_CATEGORIES.forEach(c => c.items.forEach(it => catalog.push(`${it.id}: ${it.gr} (${it.cz})`)));
+    const prompt = `Διάβασε αυτή την απόδειξη σούπερ μάρκετ / κρεοπωλείου από Τσεχία (Kč).
+Βρες:
+1) store: ένα από "rohlik", "tesco", "albert", "butcher" (αν είναι κρεοπωλείο / řeznictví / maso), ή "other"
+2) storeName: το όνομα του καταστήματος (π.χ. "Maso - Křižíkova", "Albert", "Tesco")
+3) date: ημερομηνία "YYYY-MM-DD" (ή null αν δεν φαίνεται)
+4) total: συνολικό ποσό σε Kč (αριθμός)
+5) matchedItems: αντιστοίχισε όσα προϊόντα της απόδειξης ταιριάζουν με τη λίστα μας:
+${catalog.join('\n')}
+Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown:
+{"store":"butcher","storeName":"Maso","date":"2026-12-15","total":540,"matchedItems":[{"itemId":"m1","label":"Κοτόπουλο στήθος","price":320}]}`;
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+          ]
+        }]
+      })
+    });
+
+    // Immediately wipe photo from memory
+    base64 = null;
+    e.target.value = '';
+
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'Σφάλμα Gemini API');
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Δεν μπόρεσα να διαβάσω την απόδειξη.');
+    const p = JSON.parse(jsonMatch[0]);
+
+    if (p.store && ['rohlik','tesco','albert','butcher','other'].includes(p.store)) {
+      document.getElementById('rcStore').value = p.store;
+    }
+    if (p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date)) {
+      document.getElementById('rcDate').value = p.date;
+    }
+    if (p.total != null && Number(p.total) > 0) {
+      document.getElementById('rcTotal').value = Math.round(Number(p.total));
+    }
+    if (p.storeName) {
+      document.getElementById('rcNote').value = String(p.storeName).slice(0, 40);
+    }
+
+    _pendingReceiptMatches = Array.isArray(p.matchedItems)
+      ? p.matchedItems.filter(x => x && x.itemId && Number(x.price) > 0)
+      : [];
+
+    if (_pendingReceiptMatches.length > 0) {
+      document.getElementById('rcMatchedList').innerHTML = _pendingReceiptMatches.map(m =>
+        `<div class="extra-item" style="margin-top:4px; padding:6px 8px;">
+          <span>${m.label || m.itemId}</span>
+          <strong style="color:var(--kyr);">${Math.round(Number(m.price))} Kč</strong>
+        </div>`
+      ).join('');
+      mBox.classList.remove('hidden');
+    }
+
+    msg.style.background = 'var(--kyr-bg)';
+    msg.style.border = '1px solid var(--kyr-border)';
+    msg.style.color = 'var(--kyr)';
+    msg.textContent = '✅ Η απόδειξη διαβάστηκε & η φωτογραφία διαγράφηκε από τη μνήμη!';
+    msg.classList.remove('hidden');
+  } catch (err) {
+    base64 = null;
+    e.target.value = '';
+    msg.style.background = 'var(--danger-bg)';
+    msg.style.border = '1px solid var(--danger)';
+    msg.style.color = 'var(--danger)';
+    msg.textContent = '⚠️ ' + err.message;
+    msg.classList.remove('hidden');
+  } finally {
+    loading.classList.add('hidden');
+  }
+});
+
+document.getElementById('saveReceiptBtn').addEventListener('click', () => {
+  const total = Math.round(Number(document.getElementById('rcTotal').value) || 0);
+  if (!total || total <= 0) return showToast('Βάλε έγκυρο ποσό (Kč)');
+  const store = document.getElementById('rcStore').value;
+  const date = document.getElementById('rcDate').value || selectedDate;
+  const note = document.getElementById('rcNote').value.trim();
+
+  if (!Array.isArray(state.receipts)) state.receipts = [];
+  state.receipts.push({
+    id: 'rc_' + Date.now(),
+    date,
+    store,
+    note,
+    total
+  });
+
+  // Update item prices & checked state if matched
+  if (_pendingReceiptMatches.length > 0) {
+    const updPrices = document.getElementById('rcUpdatePricesChk').checked;
+    const markBought = document.getElementById('rcMarkBoughtChk').checked;
+    if (!state.shopPrices) state.shopPrices = {};
+    _pendingReceiptMatches.forEach(m => {
+      if (updPrices && ['rohlik','tesco','albert','butcher'].includes(store)) {
+        if (!state.shopPrices[m.itemId]) state.shopPrices[m.itemId] = {};
+        state.shopPrices[m.itemId][store] = Math.round(Number(m.price));
+      }
+      if (markBought) {
+        state.shopChecked[m.itemId] = true;
+      }
+    });
+  }
+
+  saveState();
+  closeModal('receiptModal');
+  renderShopTab();
+  showToast(`🧾 Καταχωρήθηκε (${total} Kč)!`);
+});
+
+// ================= FULL-YEAR CALENDAR MODAL =================
+let _calYear = parseDateStr(selectedDate).getFullYear();
+let _calMonth = parseDateStr(selectedDate).getMonth();
+
+function openFullCalendar() {
+  const d = parseDateStr(selectedDate);
+  _calYear = d.getFullYear();
+  _calMonth = d.getMonth();
+  renderCalendarModal();
+  openModal('calendarModal');
+}
+
+document.getElementById('openCalBtn').addEventListener('click', openFullCalendar);
+document.getElementById('openCalFromShopBtn').addEventListener('click', openFullCalendar);
+document.getElementById('calPrevYearBtn').addEventListener('click', () => { _calYear--; renderCalendarModal(); });
+document.getElementById('calNextYearBtn').addEventListener('click', () => { _calYear++; renderCalendarModal(); });
+
+function selectCalMonth(m) {
+  _calMonth = m;
+  renderCalendarModal();
+}
+
+function pickCalendarDate(ds) {
+  closeModal('calendarModal');
+  selectDate(ds);
+}
+
+function renderCalendarModal() {
+  document.getElementById('calYearLabel').textContent = _calYear;
+  document.getElementById('calMonthsGrid').innerHTML = GREEK_MONTHS_SHORT.map((name, idx) =>
+    `<button class="cal-m-btn ${idx === _calMonth ? 'active' : ''}" onclick="selectCalMonth(${idx})">${name}</button>`
+  ).join('');
+
+  const todayStr = getTodayDateStr();
+  const firstDay = new Date(_calYear, _calMonth, 1);
+  const daysInMonth = new Date(_calYear, _calMonth + 1, 0).getDate();
+  const startDow = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1; // Mon=0..Sun=6
+  const monthPrefix = `${_calYear}-${String(_calMonth + 1).padStart(2, '0')}`;
+
+  // Pre-index receipts for this month
+  const receiptDays = new Set();
+  let monthSpend = 0;
+  (state.receipts || []).forEach(r => {
+    if (String(r.date || '').startsWith(monthPrefix)) {
+      receiptDays.add(r.date);
+      monthSpend += Number(r.total) || 0;
+    }
+  });
+
+  let cells = ['Δ','Τ','Τ','Π','Π','Σ','Κ'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for (let i = 0; i < startDow; i++) cells += `<div class="cal-cell empty"></div>`;
+
+  let monthMealsDone = 0, monthGymDays = 0;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const ds = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+    const hasMeal = Object.keys(state.checked || {}).some(k => k.startsWith(ds + '_') && state.checked[k]);
+    const hasGym = !!(state.gym && state.gym[ds]);
+    const hasReceipt = receiptDays.has(ds);
+    if (hasMeal) monthMealsDone++;
+    if (hasGym) monthGymDays++;
+
+    cells += `<button class="cal-cell ${ds === todayStr ? 'today' : ''} ${ds === selectedDate ? 'selected' : ''}" onclick="pickCalendarDate('${ds}')">
+      <span class="c-num">${day}</span>
+      <span class="cal-dots">
+        ${hasMeal ? '<span class="cal-dot" style="background:var(--kyr);"></span>' : ''}
+        ${hasGym ? '<span class="cal-dot" style="background:var(--ster);"></span>' : ''}
+        ${hasReceipt ? '<span class="cal-dot" style="background:var(--amber);"></span>' : ''}
+      </span>
+    </button>`;
+  }
+
+  document.getElementById('calDaysGrid').innerHTML = cells;
+  const mLimit = (state.budget && state.budget.monthly) || 14000;
+  document.getElementById('calMonthSummary').innerHTML =
+    `<strong>${GREEK_MONTHS[_calMonth]} ${_calYear}:</strong> ` +
+    `🥗 ${monthMealsDone} ημέρες διατροφής • 🏋️ ${monthGymDays} gym • 💰 ${monthSpend.toLocaleString('el-GR')} / ${mLimit.toLocaleString('el-GR')} Kč`;
+}
 
 // Init
 checkUrlAutoSync();
