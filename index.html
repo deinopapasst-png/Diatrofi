@@ -1581,6 +1581,21 @@
         <div id="spendChartContent"></div>
       </div>
 
+      <!-- Smart Health & Scale-Driven Targets Card -->
+      <div class="meal-card" style="border-top:3px solid var(--purple);">
+        <div class="meal-header" style="margin-bottom:8px;">
+          <div class="meal-title">🎯 Ανάλυση Υγείας & Στόχοι (βάσει Ζυγαριάς)</div>
+        </div>
+        <div id="healthGoalsContent"></div>
+        <button class="btn-primary purple" id="runAiHealthAnalysisBtn" style="margin-top:10px; font-size:13px; padding:10px;">
+          ✨ Εξατομικευμένη Ανάλυση AI (Ζυγαριά + Διατροφή)
+        </button>
+        <div id="aiHealthLoading" class="hidden" style="text-align:center; padding:10px 0; font-size:12.5px;">
+          <span class="spinner"></span> Ανάλυση δεδομένων ζυγαριάς, θερμίδων & στόχων υγείας...
+        </div>
+        <div id="aiHealthResult" class="hidden info-box" style="margin-top:10px; margin-bottom:0; border-color:var(--purple-border); font-size:12.5px; white-space:pre-line;"></div>
+      </div>
+
       <!-- Xiaomi Scale Tracker -->
       <div class="meal-card">
         <div class="meal-header" style="margin-bottom:8px;">
@@ -2551,7 +2566,8 @@ function defaultState() {
     shopBoughtMeta: {},   // legacy
     shopByWeek: {},       // { "2026-12-14": { checked: {}, meta: {}, lowStock: {}, overrides: null } }
     cookDone: {},         // { "2026-12-15": true }
-    cookRecipes: {}       // { "2026-12-15": { title, time, steps: [...] } }
+    cookRecipes: {},      // { "2026-12-15": { title, time, steps: [...] } }
+    useScaleTargets: false
   };
 }
 
@@ -2723,6 +2739,13 @@ function calcDatePersonStats(dateStr, p) {
     eatenKcal += Number(x.kcal) || 0;
     eatenProt += Number(x.prot) || 0;
   });
+  if (state.useScaleTargets && typeof calcSmartTargets === 'function') {
+    const st = calcSmartTargets(p);
+    if (st && st.targetKcal > 0) {
+      targetKcal = st.targetKcal;
+      targetProt = st.targetProt;
+    }
+  }
   return { targetKcal, targetProt, eatenKcal, eatenProt, doneMeals, totalMeals: dayObj.meals.length };
 }
 
@@ -3332,7 +3355,8 @@ document.getElementById('addAndAdjustBtn').addEventListener('click', async () =>
         ? `ΣΗΜΑΝΤΙΚΟ: Ο χρήστης έχει ήδη πάρει ${ctx.wheyScoops} scoop whey σήμερα (όριο ημέρας: max 1.5 scoop). ΜΗΝ προτείνεις ξανά scoop whey / σκόνη πρωτεΐνης σε κανένα γεύμα — βάλε ΜΟΝΟ κανονικό φαγητό. Μην αφαιρείς τις θερμίδες/πρωτεΐνη του whey από τον στόχο των γευμάτων.`
         : (p === 'ster' ? 'ΣΗΜΑΝΤΙΚΟ: Μην προτείνεις πάνω από 1.5 scoop whey συνολικά την ημέρα.' : '');
       const extrasInfo = ctx.nonWheyExtrasSummary ? `Ήδη καταγεγραμμένα extras σήμερα: ${ctx.nonWheyExtrasSummary}.` : '';
-      const prompt = `Ο χρήστης ${whoName} μόλις έφαγε επιπλέον: "${name}" (${kcal} kcal, ${prot}g πρωτεΐνη).
+      const prompt = `${buildAiProfileContext(p)}
+Ο χρήστης ${whoName} μόλις έφαγε επιπλέον: "${name}" (${kcal} kcal, ${prot}g πρωτεΐνη).
 ${extrasInfo}
 ${wheyRule}
 Αναπροσάρμοσε τα υπόλοιπα μη-ολοκληρωμένα γεύματα της ημέρας ώστε το ΑΘΡΟΙΣΜΑ τους να είναι περίπου ${newRemainingKcal} kcal και ~${newRemainingProt}g πρωτεΐνη (μειώνοντας κυρίως υδατάνθρακες/λάδι):
@@ -4212,6 +4236,7 @@ function renderProgressTab() {
       </div>
     </div>
   `;
+  renderHealthGoalsCard();
   renderSpendingCharts();
   renderScaleSection();
 }
@@ -4291,7 +4316,8 @@ async function pushToFirebase() {
       shopBoughtMeta: state.shopBoughtMeta || {},
       shopByWeek: state.shopByWeek || {},
       cookDone: state.cookDone || {},
-      cookRecipes: state.cookRecipes || {}
+      cookRecipes: state.cookRecipes || {},
+      useScaleTargets: !!state.useScaleTargets
     };
     await fetch(ep, {
       method: 'PUT',
@@ -4349,6 +4375,7 @@ async function pullFromFirebase(manual) {
       state.shopByWeek = (remote.shopByWeek && typeof remote.shopByWeek === 'object') ? remote.shopByWeek : {};
       state.cookDone = (remote.cookDone && typeof remote.cookDone === 'object') ? remote.cookDone : {};
       state.cookRecipes = (remote.cookRecipes && typeof remote.cookRecipes === 'object') ? remote.cookRecipes : {};
+      if (typeof remote.useScaleTargets === 'boolean') state.useScaleTargets = remote.useScaleTargets;
       migrateLegacyKeys(state);
       saveState(true);
       renderMealsTab();
@@ -4974,7 +5001,8 @@ ${wheyNote}
 Απάντησε ΜΟΝΟ με έγκυρο JSON χωρίς markdown:
 {"ster":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":680,"prot":60}}`;
     } else {
-      prompt = `Είσαι διατροφολόγος. Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) για ένα ζευγάρι στην Πράγα:
+      prompt = `Είσαι διατροφολόγος. ${buildAiProfileContext('both')}
+Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) για ένα ζευγάρι στην Πράγα:
 - Κυριακή (θηλασμός, ισορροπημένο μεσογειακό): στόχος περίπου ${rawM.kyr.kcal} kcal και ${rawM.kyr.prot}g πρωτεΐνη.
 - Στέργιος (υψηλή πρωτεΐνη, γυμναστήριο): στόχος περίπου ${rawM.ster.kcal} kcal και ${rawM.ster.prot}g πρωτεΐνη.
 ${wheyNote}
@@ -5803,7 +5831,8 @@ async function sendCoachMessage() {
 
   const historyTxt = _coachHistory.slice(-6).map(h => `${h.role === 'user' ? 'Χρήστης' : 'AI'}: ${h.text}`).join('\n');
 
-  const prompt = `Είσαι προσωπικός διατροφολόγος για ένα ζευγάρι στην Πράγα (Κυριακή: θηλασμός, ισορροπημένο μεσογειακό / Στέργιος: υψηλή πρωτεΐνη, γυμναστήριο).
+  const prompt = `Είσαι προσωπικός διατροφολόγος για ένα ζευγάρι στην Πράγα.
+${buildAiProfileContext('both')}
 ΤΡΕΧΟΥΣΑ ΩΡΑ: ${timeStr}, Ημέρα: ${dayObj.name} (${selectedDate}).
 
 ΚΑΤΑΣΤΑΣΗ ΚΥΡΙΑΚΗΣ:
@@ -6267,7 +6296,8 @@ async function sendCookChatMessage() {
 
   const historyTxt = _cookChatHistory.slice(-6).map(h => `${h.role === 'user' ? 'Χρήστης' : 'AI'}: ${h.text}`).join('\n');
 
-  const prompt = `Είσαι σεφ & διατροφολόγος για ένα ζευγάρι στην Πράγα (Κυριακή/Κίκα: θηλασμός, μεσογειακή διατροφή / Στέργιος: υψηλή πρωτεΐνη, γυμναστήριο).
+  const prompt = `Είσαι σεφ & διατροφολόγος για ένα ζευγάρι στην Πράγα.
+${buildAiProfileContext('both')}
 ΠΡΟΓΡΑΜΜΑ ΕΒΔΟΜΑΔΑΣ (${formatWeekRange(selectedDate)}):
 ${weekSummary}
 
@@ -6353,6 +6383,192 @@ document.getElementById('applyCookChatBtn').addEventListener('click', () => {
   renderCookTab();
   showToast('👨‍🍳 Ενημερώθηκαν Μαγείρεμα, Γεύματα & Ψώνια!');
   syncShoppingListWithPlan(true);
+});
+
+// ================= HEALTH PROFILE & SCALE-DRIVEN TARGETS =================
+const USER_PROFILES = {
+  ster: {
+    name: 'Στέργιος',
+    age: 37,
+    sex: 'άνδρας',
+    goal: 'Υγεία, απώλεια λίπους (ιδίως σπλαχνικού) & διατήρηση/ενίσχυση μυϊκής μάζας με προπόνηση αντιστάσεων.',
+    defaultKcal: 2000,
+    defaultProt: 165
+  },
+  kyr: {
+    name: 'Κίκα (Κυριακή)',
+    age: 31,
+    sex: 'γυναίκα',
+    goal: 'Αποκλειστικός θηλασμός (μωρό ~1 μηνός) — προτεραιότητα η υγεία, η ενέργεια, η παραγωγή γάλακτος και η ήπια, ασφαλής επαναφορά βάρους (ΠΟΤΕ κάτω από 1.800 kcal).',
+    defaultKcal: 1850,
+    defaultProt: 115
+  }
+};
+
+function getLatestScaleInfo(p) {
+  const list = (state.scale && Array.isArray(state.scale[p])) ? state.scale[p] : [];
+  if (list.length === 0) return null;
+  const latest = list[list.length - 1];
+  const prev = list.length > 1 ? list[list.length - 2] : null;
+  const diffW = prev ? +(latest.weight - prev.weight).toFixed(2) : null;
+  return { latest, prev, diffW, count: list.length };
+}
+
+function calcSmartTargets(p) {
+  const prof = USER_PROFILES[p];
+  const sc = getLatestScaleInfo(p);
+  if (!sc) {
+    return {
+      targetKcal: prof.defaultKcal,
+      targetProt: prof.defaultProt,
+      tdee: p === 'ster' ? 2450 : 2150,
+      hasScale: false,
+      note: p === 'ster'
+        ? 'Προεπιλογή 37χρ άνδρα με προπόνηση (~450 kcal έλλειμμα). Πρόσθεσε μέτρηση Xiaomi για ακριβή υπολογισμό.'
+        : 'Ασφαλής στόχος αποκλειστικού θηλασμού (31χρ, μωρό 1 μηνός). Πρόσθεσε μέτρηση Xiaomi για εξατομίκευση.'
+    };
+  }
+  const L = sc.latest;
+  const w = Number(L.weight) || (p === 'ster' ? 82 : 65);
+  const bmr = Number(L.bmr) || (p === 'ster' ? Math.round(10 * w + 6.25 * 178 - 5 * 37 + 5) : Math.round(10 * w + 6.25 * 165 - 5 * 31 - 161));
+
+  if (p === 'ster') {
+    const tdee = Math.round(bmr * 1.45); // light-to-moderate activity + gym
+    const targetKcal = Math.max(1750, Math.min(2200, Math.round((tdee - 450) / 10) * 10));
+    const targetProt = Math.round(Math.max(145, Math.min(185, w * 2.0)));
+    return {
+      targetKcal,
+      targetProt,
+      tdee,
+      bmr,
+      hasScale: true,
+      note: `BMR ${bmr} kcal → εκτιμώμενες καύσεις ~${tdee} kcal. Στόχος ${targetKcal} kcal (~450 kcal έλλειμμα) & ${targetProt}g πρωτεΐνη.`
+    };
+  } else {
+    // Exclusive breastfeeding adds ~450 kcal/day energy need; keep gentle deficit (~250 kcal) and floor at 1800 kcal
+    const baseTdee = Math.round(bmr * 1.32);
+    const tdee = baseTdee + 450;
+    const targetKcal = Math.max(1800, Math.min(2200, Math.round((tdee - 250) / 10) * 10));
+    const targetProt = Math.round(Math.max(105, Math.min(140, w * 1.7)));
+    return {
+      targetKcal,
+      targetProt,
+      tdee,
+      bmr,
+      hasScale: true,
+      note: `BMR ${bmr} kcal + ~450 kcal αποκλειστικός θηλασμός → ~${tdee} kcal. Ασφαλής στόχος ${targetKcal} kcal & ${targetProt}g πρωτεΐνη.`
+    };
+  }
+}
+
+function buildAiProfileContext(who) {
+  const people = who === 'both' ? ['ster', 'kyr'] : [who];
+  const lines = ['ΠΡΟΦΙΛ & ΔΕΔΟΜΕΝΑ ΖΥΓΑΡΙΑΣ XIAOMI:'];
+  people.forEach(p => {
+    const prof = USER_PROFILES[p];
+    const st = calcSmartTargets(p);
+    const sc = getLatestScaleInfo(p);
+    let scTxt = 'Δεν έχει καταχωρηθεί μέτρηση ζυγαριάς ακόμα.';
+    if (sc) {
+      const L = sc.latest;
+      const parts = [`Βάρος: ${L.weight}kg`];
+      if (sc.diffW != null) parts.push(`μεταβολή: ${sc.diffW > 0 ? '+' : ''}${sc.diffW}kg`);
+      if (L.fat != null) parts.push(`Λίπος: ${L.fat}%`);
+      if (L.muscle != null) parts.push(`Μύες: ${L.muscle}kg`);
+      if (L.visceral != null) parts.push(`Σπλαχνικό: ${L.visceral}`);
+      if (L.bmr != null) parts.push(`BMR: ${L.bmr} kcal`);
+      if (L.bmi != null) parts.push(`BMI: ${L.bmi}`);
+      scTxt = `Τελευταία μέτρηση (${L.date}): ${parts.join(', ')}.`;
+    }
+    lines.push(`- ${prof.name} (${prof.age} ετών, ${prof.sex}): ${prof.goal} | ${scTxt} | Συνιστώμενος στόχος: ~${st.targetKcal} kcal, ~${st.targetProt}g πρωτεΐνη.`);
+  });
+  return lines.join('\n');
+}
+
+function toggleUseScaleTargets() {
+  state.useScaleTargets = !state.useScaleTargets;
+  saveState();
+  renderMealsTab();
+  renderHealthGoalsCard();
+  showToast(state.useScaleTargets ? '🎯 Ενεργοποιήθηκαν οι στόχοι βάσει ζυγαριάς!' : '📋 Επαναφορά στους στόχους του πλάνου γευμάτων');
+}
+
+function renderHealthGoalsCard() {
+  const box = document.getElementById('healthGoalsContent');
+  if (!box) return;
+  const sT = calcSmartTargets('ster');
+  const kT = calcSmartTargets('kyr');
+  const active = !!state.useScaleTargets;
+
+  box.innerHTML = `
+    <div class="info-box" style="font-size:12px; margin-bottom:8px;">
+      <div style="margin-bottom:6px;">
+        <strong style="color:var(--ster);">Στέργιος (37 ετών):</strong>
+        <strong>${sT.targetKcal} kcal</strong> • <strong>${sT.targetProt}g P</strong><br>
+        <span class="small-muted">${sT.note}</span>
+      </div>
+      <div>
+        <strong style="color:var(--kyr);">Κίκα (31 ετών • αποκλ. θηλασμός):</strong>
+        <strong>${kT.targetKcal} kcal</strong> • <strong>${kT.targetProt}g P</strong><br>
+        <span class="small-muted">${kT.note}</span>
+      </div>
+    </div>
+    <button class="btn-secondary" style="font-size:12.5px; padding:9px; border-color:${active ? 'var(--kyr)' : 'var(--border)'}; color:${active ? 'var(--kyr)' : 'var(--text)'};" onclick="toggleUseScaleTargets()">
+      ${active ? '✅ Χρησιμοποιούνται οι στόχοι Ζυγαριάς στην Αρχική (Πάτα για επαναφορά)' : '🎯 Χρήση αυτών των στόχων στις μπάρες της Αρχικής'}
+    </button>
+  `;
+}
+
+document.getElementById('runAiHealthAnalysisBtn').addEventListener('click', async () => {
+  const apiKey = localStorage.getItem(API_KEY_STORAGE);
+  if (!apiKey) return showToast('Βάλε πρώτα το Gemini API Key στο 📷 Σάρωση AI!');
+  const loading = document.getElementById('aiHealthLoading');
+  const resBox = document.getElementById('aiHealthResult');
+  resBox.classList.add('hidden');
+  loading.classList.remove('hidden');
+
+  const week = getWeekDates(selectedDate);
+  let kKcal = 0, sKcal = 0, kDays = 0, sDays = 0, gymDays = 0;
+  week.forEach(w => {
+    const k = calcDatePersonStats(w.dateStr, 'kyr');
+    const s = calcDatePersonStats(w.dateStr, 'ster');
+    if (k.doneMeals > 0) { kKcal += k.eatenKcal; kDays++; }
+    if (s.doneMeals > 0) { sKcal += s.eatenKcal; sDays++; }
+    if (state.gym && state.gym[w.dateStr]) gymDays++;
+  });
+  const avgK = kDays ? Math.round(kKcal / kDays) : 0;
+  const avgS = sDays ? Math.round(sKcal / sDays) : 0;
+
+  const prompt = `Είσαι κλινικός διατροφολόγος. Κάνε μια σύντομη, πρακτική και ειλικρινή αξιολόγηση (6-8 γραμμές με bullets στα ελληνικά) για την υγεία και το βάρος του ζευγαριού:
+${buildAiProfileContext('both')}
+
+ΤΡΕΧΟΥΣΑ ΕΒΔΟΜΑΔΑ (${formatWeekRange(selectedDate)}):
+- Κίκα: μέσος όρος ${avgK} kcal/ημέρα (${kDays} ημέρες καταγραφής)
+- Στέργιος: μέσος όρος ${avgS} kcal/ημέρα (${sDays} ημέρες καταγραφής), ${gymDays} προπονήσεις gym
+
+Δώσε συγκεκριμένες, ασφαλείς συστάσεις για:
+1) Αν οι θερμίδες & η πρωτεΐνη τους είναι σωστές με βάση τη ζυγαριά Xiaomi (BMR, λίπος, μυϊκή μάζα, σπλαχνικό).
+2) Ιδιαίτερη προσοχή στον αποκλειστικό θηλασμό της Κίκας (μωρό 1 μηνός).
+3) 1-2 πρακτικά βήματα για την επόμενη εβδομάδα.`;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'Σφάλμα Gemini API');
+    const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Δεν υπήρξε απάντηση.';
+    resBox.textContent = txt.trim();
+    resBox.classList.remove('hidden');
+  } catch (err) {
+    resBox.textContent = '⚠️ ' + err.message;
+    resBox.classList.remove('hidden');
+  } finally {
+    loading.classList.add('hidden');
+  }
 });
 
 function isEn() { return false; }
