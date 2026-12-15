@@ -1236,7 +1236,6 @@
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="langBtn" title="Language / Γλώσσα">EN</button>
         <button class="icon-btn" id="themeBtn" title="Αλλαγή θέματος">☀️</button>
         <button class="icon-btn accent" id="shareBtn">📤 Sync</button>
       </div>
@@ -2393,7 +2392,8 @@ function defaultState() {
     selectedStores: ['rohlik', 'tesco', 'albert', 'butcher'],
     shopPlanMode: 'next', // 'next' | 'current'
     groupByStore: false,
-    lowStock: {}          // { "m1": true }
+    lowStock: {},         // { "m1": true }
+    shopBoughtMeta: {}    // { "m1": { date, price, store, fromReceipt } }
   };
 }
 
@@ -2462,6 +2462,7 @@ function normalizeState(parsed) {
   }
   if (!merged.shopPlanMode) merged.shopPlanMode = 'next';
   if (!merged.lowStock || typeof merged.lowStock !== 'object') merged.lowStock = {};
+  if (!merged.shopBoughtMeta || typeof merged.shopBoughtMeta !== 'object') merged.shopBoughtMeta = {};
   return migrateLegacyKeys(merged);
 }
 
@@ -3666,7 +3667,26 @@ ${keyItemsList}
 });
 
 function toggleShop(id) {
-  state.shopChecked[id] = !state.shopChecked[id];
+  const nowBought = !state.shopChecked[id];
+  state.shopChecked[id] = nowBought;
+  if (!state.shopBoughtMeta) state.shopBoughtMeta = {};
+  if (nowBought) {
+    const { prices, deal } = getItemPrices(id);
+    const sel = getSelectedStores();
+    let best = getCheapestStore(prices, sel);
+    if (deal && sel.includes(deal.store) && prices[deal.store] > 0 && prices[deal.store] <= best.price) {
+      best = { store: deal.store, price: prices[deal.store] };
+    }
+    state.shopBoughtMeta[id] = {
+      date: selectedDate,
+      price: Math.round(Number(best.price) || 0),
+      store: best.store || 'other',
+      fromReceipt: false
+    };
+    if (state.lowStock && state.lowStock[id]) delete state.lowStock[id];
+  } else {
+    delete state.shopBoughtMeta[id];
+  }
   saveState();
   renderShopTab();
 }
@@ -3704,6 +3724,7 @@ document.querySelectorAll('#shopFilter .seg-btn').forEach(btn => {
 document.getElementById('resetShopBtn').addEventListener('click', () => {
   if (!confirm('Επαναφορά όλων των προϊόντων της λίστας σε μη αγορασμένα;')) return;
   state.shopChecked = {};
+  state.shopBoughtMeta = {};
   saveState();
   renderShopTab();
   showToast('Η λίστα επαναφέρθηκε');
@@ -3841,7 +3862,8 @@ async function pushToFirebase() {
       selectedStores: state.selectedStores || ['rohlik', 'tesco', 'albert', 'butcher'],
       shopPlanMode: state.shopPlanMode || 'next',
       groupByStore: !!state.groupByStore,
-      lowStock: state.lowStock || {}
+      lowStock: state.lowStock || {},
+      shopBoughtMeta: state.shopBoughtMeta || {}
     };
     await fetch(ep, {
       method: 'PUT',
@@ -3895,6 +3917,7 @@ async function pullFromFirebase(manual) {
       if (remote.shopPlanMode) state.shopPlanMode = remote.shopPlanMode;
       if (typeof remote.groupByStore === 'boolean') state.groupByStore = remote.groupByStore;
       state.lowStock = (remote.lowStock && typeof remote.lowStock === 'object') ? remote.lowStock : {};
+      state.shopBoughtMeta = (remote.shopBoughtMeta && typeof remote.shopBoughtMeta === 'object') ? remote.shopBoughtMeta : {};
       migrateLegacyKeys(state);
       saveState(true);
       renderMealsTab();
@@ -4614,26 +4637,69 @@ document.getElementById('restoreOrigMealBtn').addEventListener('click', () => {
 // ================= BUDGET & RECEIPT AI SCANNER =================
 let _pendingReceiptMatches = [];
 
+function getAllSpendEntries() {
+  const entries = [];
+  const receipts = Array.isArray(state.receipts) ? state.receipts : [];
+  receipts.forEach(r => {
+    entries.push({
+      date: r.date || getTodayDateStr(),
+      store: STORE_META[r.store] ? r.store : 'other',
+      total: Number(r.total) || 0,
+      isReceipt: true
+    });
+  });
+
+  // Include checked shopping list items that are not already covered by a scanned receipt
+  const metaMap = state.shopBoughtMeta || {};
+  const selStores = getSelectedStores();
+  const fallbackDate = getTodayDateStr();
+  Object.keys(state.shopChecked || {}).forEach(id => {
+    if (!state.shopChecked[id]) return;
+    const m = metaMap[id];
+    if (m && m.fromReceipt) return; // avoid double-counting with receipt
+    let price = 0, store = 'other', date = fallbackDate;
+    if (m && m.price > 0) {
+      price = Number(m.price) || 0;
+      store = STORE_META[m.store] ? m.store : 'other';
+      date = m.date || fallbackDate;
+    } else {
+      const { prices, deal } = getItemPrices(id);
+      let best = getCheapestStore(prices, selStores);
+      if (deal && selStores.includes(deal.store) && prices[deal.store] > 0 && prices[deal.store] <= best.price) {
+        best = { store: deal.store, price: prices[deal.store] };
+      }
+      price = Math.round(Number(best.price) || 0);
+      store = (best.store && STORE_META[best.store]) ? best.store : 'other';
+      date = (m && m.date) || fallbackDate;
+    }
+    if (price > 0) {
+      entries.push({ date, store, total: price, isReceipt: false });
+    }
+  });
+  return entries;
+}
+
 function calcBudgetStats(dateStr) {
   const wk = getWeekDates(dateStr);
   const wkSet = new Set(wk.map(w => w.dateStr));
   const monthPrefix = dateStr.slice(0, 7); // YYYY-MM
   const receipts = Array.isArray(state.receipts) ? state.receipts : [];
+  const allSpend = getAllSpendEntries();
   let weekSpent = 0, monthSpent = 0;
   const byStoreMonth = { rohlik: 0, tesco: 0, albert: 0, butcher: 0, other: 0 };
-  const monthReceipts = [];
+  const monthReceipts = receipts
+    .filter(r => String(r.date || '').startsWith(monthPrefix))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
-  receipts.forEach(r => {
-    const amt = Number(r.total) || 0;
-    if (wkSet.has(r.date)) weekSpent += amt;
-    if (String(r.date || '').startsWith(monthPrefix)) {
+  allSpend.forEach(e => {
+    const amt = Number(e.total) || 0;
+    if (wkSet.has(e.date)) weekSpent += amt;
+    if (String(e.date || '').startsWith(monthPrefix)) {
       monthSpent += amt;
-      const st = STORE_META[r.store] ? r.store : 'other';
+      const st = STORE_META[e.store] ? e.store : 'other';
       byStoreMonth[st] += amt;
-      monthReceipts.push(r);
     }
   });
-  monthReceipts.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
   const weeklyLimit = (state.budget && Number(state.budget.weekly)) || 3500;
   const monthlyLimit = (state.budget && Number(state.budget.monthly)) || 14000;
@@ -4866,6 +4932,13 @@ document.getElementById('saveReceiptBtn').addEventListener('click', () => {
       }
       if (markBought) {
         state.shopChecked[m.itemId] = true;
+        if (!state.shopBoughtMeta) state.shopBoughtMeta = {};
+        state.shopBoughtMeta[m.itemId] = {
+          date,
+          price: Math.round(Number(m.price) || 0),
+          store,
+          fromReceipt: true
+        };
       }
     });
   }
@@ -5012,7 +5085,7 @@ function renderSpendingCharts() {
   const yLbl = document.getElementById('spendChartYearLbl');
   if (yLbl) yLbl.textContent = String(year);
 
-  const receipts = Array.isArray(state.receipts) ? state.receipts : [];
+  const receipts = getAllSpendEntries();
   const weeklyLimit = (state.budget && Number(state.budget.weekly)) || 3500;
   const monthlyLimit = (state.budget && Number(state.budget.monthly)) || 14000;
 
@@ -5485,117 +5558,13 @@ ${catalog.join('\n')}
 
 document.getElementById('syncShopPlanBtn').addEventListener('click', () => syncShoppingListWithPlan(false));
 
-// ================= I18N (EL / EN) =================
-const EN_DAYS_SHORT = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
-const EN_DAYS_FULL  = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
-const EN_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const EN_MEAL_TITLES = { bf: '🌅 Breakfast', lu: '☀️ Lunch', sn: '🍎 Snack', di: '🌙 Dinner' };
-const EN_COOK_BADGES = {
-  '🍳 Μαγείρεμα': '🍳 Cooking',
-  '🍲 Διπλή δόση (και για Τετ.)': '🍲 Double batch (for Wed)',
-  '♻️ Από Τρίτη': '♻️ Leftovers (Tue)',
-  '🍲 Διπλή δόση (και για Σάβ.)': '🍲 Double batch (for Sat)',
-  '♻️ Από Παρ/κή': '♻️ Leftovers (Fri)'
-};
-
-function isEn() { return state.lang === 'en'; }
-
-function applyLanguage() {
-  const en = isEn();
-  document.documentElement.lang = en ? 'en' : 'el';
-  const lb = document.getElementById('langBtn');
-  if (lb) lb.textContent = en ? 'EL' : 'EN';
-
-  // Topbar
-  const bt = document.querySelector('.brand-title');
-  const bs = document.querySelector('.brand-sub');
-  if (bt) bt.textContent = en ? 'Diet & Shopping' : 'Διατροφή & Ψώνια';
-  if (bs) bs.textContent = en ? 'Kyriaki & Stergios • Prague' : 'Κυριακή & Στέργιος • Πράγα';
-
-  // Bottom nav
-  const navLabels = en ? ['Meals', 'Shopping', 'Progress'] : ['Γεύματα', 'Ψώνια', 'Πρόοδος'];
-  document.querySelectorAll('.nav-btn').forEach((btn, i) => {
-    const sp = btn.querySelectorAll('span')[1];
-    if (sp && navLabels[i]) sp.textContent = navLabels[i];
-  });
-
-  // Person filter
-  const pf = document.querySelectorAll('#personFilter .seg-btn');
-  const pfLbls = en ? ['Both', 'Kyriaki', 'Stergios'] : ['Και οι δύο', 'Κυριακή', 'Στέργιος'];
-  pf.forEach((b, i) => { if (pfLbls[i]) b.textContent = pfLbls[i]; });
-
-  // Today jump button
-  const jt = document.getElementById('jumpTodayBtn');
-  if (jt) jt.textContent = en ? 'Today' : 'Σήμερα';
-
-  // Quick action cards
-  const setAct = (id, title, sub) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const t = el.querySelector('.action-title');
-    const s = el.querySelector('.action-sub');
-    if (t) t.textContent = title;
-    if (s && sub) s.textContent = sub;
-  };
-  setAct('openPivoBtn', 'Pivo Trade', en ? 'Swap calories for beer' : 'Ανταλλαγή για μπύρα');
-  setAct('openScanBtn', en ? 'AI Food Scan' : 'Σάρωση AI', en ? 'Photo → Calories' : 'Φώτο → Θερμίδες');
-  setAct('openGymBtn', en ? 'Gym & ISO Whey Prozero' : 'Γυμναστήριο & ISO Whey Prozero', null);
-  setAct('openCoachBtn', en ? 'AI Day Coach Chat' : 'Συζήτηση με AI (Πλάνο Ημέρας)', en ? 'Adjust rest of day by time & whey' : 'Προσαρμογή υπολοίπου ημέρας με βάση ώρα & whey');
-
-  // Shopping tab static labels
-  const shopName = document.querySelector('#tab-shop .day-name');
-  if (shopName) shopName.textContent = en ? '🛒 Shopping & Budget' : '🛒 Ψώνια & Budget';
-
-  const sf = document.querySelectorAll('#shopFilter .seg-btn');
-  const sfLbls = en ? ['All', 'Remaining items', 'Bought'] : ['Όλα', 'Υπόλοιπα υλικά', 'Αγορασμένα'];
-  sf.forEach((b, i) => { if (sfLbls[i]) b.textContent = sfLbls[i]; });
-
-  setAct('openReceiptBtn', en ? 'AI Receipt' : 'Απόδειξη AI', en ? 'Photo → Prices & Budget' : 'Φώτο → Τιμές & Budget');
-  setAct('checkDealsBtn', en ? 'Weekly Deals' : 'Προσφορές', en ? 'Weekly flyers' : 'Φυλλάδια εβδομάδας');
-
-  const syncShopBtn = document.getElementById('syncShopPlanBtn');
-  if (syncShopBtn) syncShopBtn.textContent = en
-    ? '✨ Sync Shopping List with Meals & Consumption (AI)'
-    : '✨ Προσαρμογή Λίστας βάσει Πλάνου & Κατανάλωσης (AI)';
-
-  const shopSearch = document.getElementById('shopSearch');
-  if (shopSearch) shopSearch.placeholder = en ? 'Search (e.g. chicken, tvaroh)...' : 'Αναζήτηση (π.χ. κοτόπουλο, tvaroh)...';
-
-  const customInp = document.getElementById('customItemInput');
-  if (customInp) customInp.placeholder = en ? '+ Add extra item...' : '+ Προσθήκη επιπλέον προϊόντος...';
-
-  const resetShop = document.getElementById('resetShopBtn');
-  if (resetShop) resetShop.textContent = en ? '↺ Reset Shopping List' : '↺ Επαναφορά Λίστας Ψωνιών';
-
-  // Progress tab
-  const progName = document.querySelector('#tab-progress .day-name');
-  if (progName) progName.textContent = en ? '📊 Weekly Progress' : '📊 Εβδομαδιαία Πρόοδος';
-
-  const scSeg = document.querySelectorAll('#spendChartSeg .seg-btn');
-  const scLbls = en ? ['Weeks', 'Months', 'Year'] : ['Εβδομάδες', 'Μήνες', 'Έτος'];
-  scSeg.forEach((b, i) => { if (scLbls[i]) b.textContent = scLbls[i]; });
-
-  const resetWk = document.getElementById('resetWeekBtn');
-  if (resetWk) resetWk.textContent = en ? '🗑️ New Week (Reset Meals & Water)' : '🗑️ Νέα Εβδομάδα (Μηδενισμός Γευμάτων & Νερού)';
-
-  // Re-render dynamic views
-  renderMealsTab();
-  if (!document.getElementById('tab-shop').classList.contains('hidden')) renderShopTab();
-  if (!document.getElementById('tab-progress').classList.contains('hidden')) renderProgressTab();
-}
-
-document.getElementById('langBtn').addEventListener('click', () => {
-  state.lang = isEn() ? 'el' : 'en';
-  saveState();
-  applyLanguage();
-  showToast(isEn() ? 'Language: English 🇬🇧' : 'Γλώσσα: Ελληνικά 🇬🇷');
-});
+function isEn() { return false; }
 
 // Init
 checkUrlAutoSync();
 applyTheme();
 updateFbUI();
-applyLanguage();
+renderMealsTab();
 pullFromFirebase(false);
 </script>
 </body>
