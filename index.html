@@ -1718,10 +1718,15 @@
         <button class="seg-btn" data-sp="both">Και οι δύο</button>
       </div>
 
-      <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" />
-      <button class="btn-primary purple" id="triggerPhotoBtn" style="margin-top:8px;">
-        📸 Τράβα ή Επίλεξε Φωτογραφία
-      </button>
+      <input type="file" id="photoInput" accept="image/*" class="hidden" />
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn-primary purple" id="triggerPhotoBtn">
+          📸 Κάμερα
+        </button>
+        <button class="btn-secondary" id="triggerGalleryBtn" style="border-color:var(--purple-border); color:var(--purple);">
+          🖼️ Από Συλλογή
+        </button>
+      </div>
 
       <div id="scanLoading" class="hidden" style="text-align:center; padding:18px 0;">
         <span class="spinner"></span> Ανάλυση γεύματος & υπολογισμός θερμίδων...
@@ -1746,6 +1751,18 @@
           </div>
         </div>
         <div id="scanNotes" class="small-muted" style="margin:8px 0 6px;"></div>
+
+        <label class="field-label">Πώς να καταχωρηθεί;</label>
+        <div class="segmented" id="scanModeSeg" style="grid-template-columns:1fr 1fr; margin-bottom:8px;">
+          <button class="seg-btn active" data-sm="extra">➕ Ως έξτρα</button>
+          <button class="seg-btn" data-sm="replace">🔄 Αντικατάσταση γεύματος</button>
+        </div>
+
+        <div id="scanReplaceMealWrap" class="hidden" style="margin-bottom:8px;">
+          <label class="field-label" style="margin-top:4px;">Ποιο γεύμα της ημέρας αντικαθιστά;</label>
+          <select class="select-input" id="scanReplaceMealSelect"></select>
+        </div>
+
         <div id="scanVerdictBox" class="verdict-box hidden"></div>
         <div id="scanAdjustLoading" class="hidden" style="text-align:center; padding:10px 0; font-size:13px;">
           <span class="spinner"></span> Αναπροσαρμογή υπολοίπων γευμάτων ημέρας (AI)...
@@ -2004,10 +2021,15 @@
         <button class="close-btn" onclick="closeModal('receiptModal')">✕</button>
       </div>
 
-      <input type="file" id="receiptPhotoInput" accept="image/*" capture="environment" class="hidden" />
-      <button class="btn-primary purple" id="triggerReceiptPhotoBtn" style="margin-bottom:10px;">
-        📸 Φωτογραφία Απόδειξης (AI)
-      </button>
+      <input type="file" id="receiptPhotoInput" accept="image/*" class="hidden" />
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn-primary purple" id="triggerReceiptPhotoBtn">
+          📸 Κάμερα
+        </button>
+        <button class="btn-secondary" id="triggerReceiptGalleryBtn" style="border-color:var(--purple-border); color:var(--purple);">
+          🖼️ Από Συλλογή
+        </button>
+      </div>
 
       <div id="receiptLoading" class="hidden" style="text-align:center; padding:12px 0; font-size:13px;">
         <span class="spinner"></span> Ανάγνωση απόδειξης & αντιστοίχιση τιμών...
@@ -3085,8 +3107,43 @@ function refreshApiKeyUI() {
   document.getElementById('apiKeySavedBar').classList.toggle('hidden', !key);
 }
 
+let scanMode = 'extra'; // 'extra' | 'replace'
+
+function populateScanReplaceMeals() {
+  const sel = document.getElementById('scanReplaceMealSelect');
+  if (!sel) return;
+  const dayObj = getDayTemplate(selectedDate);
+  const refP = scanPerson === 'kyr' ? 'kyr' : 'ster';
+  const prevVal = sel.value;
+
+  sel.innerHTML = dayObj.meals.map(rawM => {
+    const m = getMealData(selectedDate, rawM);
+    const done = !!state.checked[`${selectedDate}_${m.key}_${refP}`];
+    const kcalInfo = scanPerson === 'both'
+      ? `Κ: ${m.kyr.kcal} / Σ: ${m.ster.kcal} kcal`
+      : `${m[refP].kcal} kcal`;
+    return `<option value="${m.key}">${m.title} (${kcalInfo})${done ? ' ✓' : ''}</option>`;
+  }).join('');
+
+  if (prevVal && dayObj.meals.some(m => m.key === prevVal)) {
+    sel.value = prevVal;
+  } else {
+    // Smart default based on current hour, preferring an unchecked meal
+    const h = new Date().getHours();
+    const timeKey = h < 11 ? 'bf' : (h < 16 ? 'lu' : (h < 19 ? 'sn' : 'di'));
+    const firstUnchecked = dayObj.meals.find(m => !state.checked[`${selectedDate}_${m.key}_${refP}`]);
+    if (!state.checked[`${selectedDate}_${timeKey}_${refP}`]) sel.value = timeKey;
+    else if (firstUnchecked) sel.value = firstUnchecked.key;
+    else sel.value = timeKey;
+  }
+}
+
 document.getElementById('openScanBtn').addEventListener('click', () => {
   refreshApiKeyUI();
+  scanMode = 'extra';
+  document.querySelectorAll('#scanModeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.sm === 'extra'));
+  document.getElementById('scanReplaceMealWrap').classList.add('hidden');
+  populateScanReplaceMeals();
   document.getElementById('scanResultBox').classList.add('hidden');
   document.getElementById('scanError').classList.add('hidden');
   document.getElementById('scanLoading').classList.add('hidden');
@@ -3119,8 +3176,20 @@ document.getElementById('triggerPhotoBtn').addEventListener('click', () => {
   if (!localStorage.getItem(API_KEY_STORAGE)) {
     return showToast('Βάλε πρώτα το δωρεάν Gemini API Key!');
   }
-  document.getElementById('photoInput').value = '';
-  document.getElementById('photoInput').click();
+  const inp = document.getElementById('photoInput');
+  inp.setAttribute('capture', 'environment');
+  inp.value = '';
+  inp.click();
+});
+
+document.getElementById('triggerGalleryBtn').addEventListener('click', () => {
+  if (!localStorage.getItem(API_KEY_STORAGE)) {
+    return showToast('Βάλε πρώτα το δωρεάν Gemini API Key!');
+  }
+  const inp = document.getElementById('photoInput');
+  inp.removeAttribute('capture');
+  inp.value = '';
+  inp.click();
 });
 
 function compressImageToBase64(file) {
@@ -3214,43 +3283,75 @@ document.getElementById('photoInput').addEventListener('change', async (e) => {
   }
 });
 
-function getUncheckedMealsForPerson(dateStr, p) {
+function getUncheckedMealsForPerson(dateStr, p, excludeKey) {
   const dayObj = getDayTemplate(dateStr);
-  return dayObj.meals.filter(m => !state.checked[`${dateStr}_${m.key}_${p}`]).map(m => getMealData(dateStr, m));
+  return dayObj.meals
+    .filter(m => m.key !== excludeKey && !state.checked[`${dateStr}_${m.key}_${p}`])
+    .map(m => getMealData(dateStr, m));
 }
 
 function getScanTargets() {
   return scanPerson === 'both' ? ['ster', 'kyr'] : [scanPerson];
 }
 
+function getSelectedReplaceMealTitle() {
+  const key = document.getElementById('scanReplaceMealSelect')?.value || 'lu';
+  const dayObj = getDayTemplate(selectedDate);
+  const m = dayObj.meals.find(x => x.key === key);
+  return m ? m.title.replace(/^[^\s]+\s*/, '') : 'γεύμα';
+}
+
 function evaluateScanVerdict() {
+  populateScanReplaceMeals();
   const vBox = document.getElementById('scanVerdictBox');
   const adjBtn = document.getElementById('addAndAdjustBtn');
   const addBtn = document.getElementById('addScanMealBtn');
   const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
   const targets = getScanTargets();
   const whoLabel = scanPerson === 'both' ? 'Και οι δύο' : (scanPerson === 'kyr' ? 'Κίκα' : 'Στέργιος');
+  const isReplace = scanMode === 'replace';
+  const replaceKey = document.getElementById('scanReplaceMealSelect')?.value || 'lu';
+  const replaceTitle = getSelectedReplaceMealTitle();
 
   const now = new Date();
   const hour = now.getHours();
   const timeStr = now.toTimeString().slice(0, 5);
   const isLateNight = (selectedDate === getTodayDateStr()) && (hour >= 22 || hour < 5);
 
-  // Check remaining kcal & unchecked meals across selected target(s)
+  const dayObj = getDayTemplate(selectedDate);
+  const rawReplaceM = dayObj.meals.find(m => m.key === replaceKey);
+  const curReplaceM = rawReplaceM ? getMealData(selectedDate, rawReplaceM) : null;
+
   let minAfter = Infinity;
   let totalUnchecked = 0;
   const details = targets.map(p => {
     const ctx = getPersonDayContext(selectedDate, p);
-    const after = ctx.remainingKcal - kcal;
-    if (after < minAfter) minAfter = after;
-    const unch = getUncheckedMealsForPerson(selectedDate, p);
-    totalUnchecked += unch.length;
     const nm = p === 'kyr' ? 'Κίκα' : 'Στέργιος';
-    return `${nm}: ${after >= 0 ? 'υπόλοιπο ' + after : 'υπέρβαση +' + Math.abs(after)} kcal`;
+    let after;
+    if (isReplace && curReplaceM) {
+      const alreadyChecked = !!state.checked[`${selectedDate}_${replaceKey}_${p}`];
+      const delta = alreadyChecked ? (kcal - curReplaceM[p].kcal) : kcal;
+      after = ctx.remainingKcal - delta;
+      const diffVsMeal = kcal - curReplaceM[p].kcal;
+      const diffStr = diffVsMeal === 0 ? 'ίδιες kcal' : (diffVsMeal > 0 ? `+${diffVsMeal}` : `${diffVsMeal}`) + ` kcal από ${replaceTitle}`;
+      totalUnchecked += getUncheckedMealsForPerson(selectedDate, p, replaceKey).length;
+      if (after < minAfter) minAfter = after;
+      return `${nm}: ${diffStr} (${after >= 0 ? 'υπόλοιπο ' + after : 'υπέρβαση +' + Math.abs(after)} kcal)`;
+    } else {
+      after = ctx.remainingKcal - kcal;
+      if (after < minAfter) minAfter = after;
+      totalUnchecked += getUncheckedMealsForPerson(selectedDate, p).length;
+      return `${nm}: ${after >= 0 ? 'υπόλοιπο ' + after : 'υπέρβαση +' + Math.abs(after)} kcal`;
+    }
   });
 
   vBox.classList.remove('hidden', 'ok', 'warn', 'stop');
-  addBtn.textContent = `✅ Προσθήκη στα γεύματα (${whoLabel}) χωρίς αλλαγή`;
+
+  if (isReplace) {
+    addBtn.textContent = `🔄 Αντικατάσταση: ${replaceTitle} (${whoLabel})`;
+  } else {
+    addBtn.textContent = `✅ Προσθήκη ως έξτρα (${whoLabel}) χωρίς αλλαγή`;
+  }
 
   if (isLateNight && minAfter < -100) {
     vBox.classList.add('stop');
@@ -3263,17 +3364,33 @@ function evaluateScanVerdict() {
     vBox.innerHTML = `⚠️ <strong>Υπέρβαση θερμίδων</strong> (${details.join(' • ')}). Πάτα παρακάτω για αυτόματη αναπροσαρμογή των υπολοίπων γευμάτων!`;
   } else {
     vBox.classList.add('stop');
-    vBox.innerHTML = `🚫 <strong>Ξεφεύγεις από τον στόχο</strong> (${details.join(' • ')}) — έχουν ολοκληρωθεί όλα τα γεύματα της ημέρας.`;
+    vBox.innerHTML = `🚫 <strong>Ξεφεύγεις από τον στόχο</strong> (${details.join(' • ')}) — δεν απομένουν άλλα γεύματα σήμερα.`;
   }
 
-  // Always show the AI adjust button whenever there is at least 1 remaining meal today
   if (totalUnchecked > 0) {
     adjBtn.classList.remove('hidden');
-    adjBtn.textContent = `✨ Να το φάει (${whoLabel}) & Αναπροσαρμογή Υπολοίπου (AI)`;
+    adjBtn.textContent = isReplace
+      ? `✨ Αντικατάσταση (${replaceTitle}) & Προσαρμογή Υπολοίπου (AI)`
+      : `✨ Να το φάει (${whoLabel}) & Αναπροσαρμογή Υπολοίπου (AI)`;
   } else {
     adjBtn.classList.add('hidden');
   }
 }
+
+document.querySelectorAll('#scanModeSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#scanModeSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    scanMode = btn.dataset.sm;
+    document.getElementById('scanReplaceMealWrap').classList.toggle('hidden', scanMode !== 'replace');
+    if (scanMode === 'replace') populateScanReplaceMeals();
+    if (!document.getElementById('scanResultBox').classList.contains('hidden')) evaluateScanVerdict();
+  });
+});
+
+document.getElementById('scanReplaceMealSelect').addEventListener('change', () => {
+  if (!document.getElementById('scanResultBox').classList.contains('hidden')) evaluateScanVerdict();
+});
 
 document.getElementById('scanMealKcal').addEventListener('input', () => {
   if (!document.getElementById('scanResultBox').classList.contains('hidden')) evaluateScanVerdict();
@@ -3289,12 +3406,25 @@ document.getElementById('skipScanMealBtn').addEventListener('click', () => {
   showToast('💪 Μπράβο για την πειθαρχία!');
 });
 
-document.getElementById('addScanMealBtn').addEventListener('click', () => {
-  const name = document.getElementById('scanMealName').value.trim() || 'Σαρωμένο γεύμα';
-  const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
-  const prot = Math.round(Number(document.getElementById('scanMealProt').value) || 0);
-  if (!state.extras[selectedDate]) state.extras[selectedDate] = [];
-  getScanTargets().forEach((p, idx) => {
+function applyScanEntryForPerson(p, name, kcal, prot, idx) {
+  if (scanMode === 'replace') {
+    const replaceKey = document.getElementById('scanReplaceMealSelect')?.value || 'lu';
+    const dayObj = getDayTemplate(selectedDate);
+    const rawM = dayObj.meals.find(m => m.key === replaceKey);
+    if (!rawM) return;
+    const curM = getMealData(selectedDate, rawM);
+    if (!state.overrides) state.overrides = {};
+    const ovKey = `${selectedDate}_${replaceKey}`;
+    const existing = state.overrides[ovKey] || { kyr: Object.assign({}, curM.kyr), ster: Object.assign({}, curM.ster) };
+    existing[p] = {
+      text: `${name} (Σάρωση AI)`,
+      kcal,
+      prot
+    };
+    state.overrides[ovKey] = existing;
+    state.checked[`${selectedDate}_${replaceKey}_${p}`] = true;
+  } else {
+    if (!state.extras[selectedDate]) state.extras[selectedDate] = [];
     state.extras[selectedDate].push({
       id: 'ai_' + Date.now() + '_' + idx,
       person: p,
@@ -3303,11 +3433,21 @@ document.getElementById('addScanMealBtn').addEventListener('click', () => {
       kcal,
       prot
     });
-  });
+  }
+}
+
+document.getElementById('addScanMealBtn').addEventListener('click', () => {
+  const name = document.getElementById('scanMealName').value.trim() || 'Σαρωμένο γεύμα';
+  const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
+  const prot = Math.round(Number(document.getElementById('scanMealProt').value) || 0);
+  const isReplace = scanMode === 'replace';
+  getScanTargets().forEach((p, idx) => applyScanEntryForPerson(p, name, kcal, prot, idx));
   saveState();
   closeModal('scanModal');
   renderMealsTab();
-  showToast('Προστέθηκε στα γεύματα! ✅');
+  if (!document.getElementById('tab-cook').classList.contains('hidden')) renderCookTab();
+  showToast(isReplace ? `🔄 Αντικαταστάθηκε το ${getSelectedReplaceMealTitle()}! ✅` : 'Προστέθηκε ως έξτρα! ✅');
+  if (isReplace) scheduleShopPlanSync();
 });
 
 document.getElementById('addAndAdjustBtn').addEventListener('click', async () => {
@@ -3318,6 +3458,9 @@ document.getElementById('addAndAdjustBtn').addEventListener('click', async () =>
   const kcal = Math.round(Number(document.getElementById('scanMealKcal').value) || 0);
   const prot = Math.round(Number(document.getElementById('scanMealProt').value) || 0);
   const targets = getScanTargets();
+  const isReplace = scanMode === 'replace';
+  const replaceKey = document.getElementById('scanReplaceMealSelect')?.value || 'lu';
+  const replaceTitle = getSelectedReplaceMealTitle();
 
   const adjLoading = document.getElementById('scanAdjustLoading');
   const errBox = document.getElementById('scanError');
@@ -3328,35 +3471,46 @@ document.getElementById('addAndAdjustBtn').addEventListener('click', async () =>
     if (!state.extras[selectedDate]) state.extras[selectedDate] = [];
     if (!state.overrides) state.overrides = {};
 
+    const dayObj = getDayTemplate(selectedDate);
+    const rawReplaceM = dayObj.meals.find(m => m.key === replaceKey);
+
     for (let i = 0; i < targets.length; i++) {
       const p = targets[i];
-      const unchecked = getUncheckedMealsForPerson(selectedDate, p);
 
-      // 1. Log the scanned food as an entry in today's meals
-      state.extras[selectedDate].push({
-        id: 'ai_' + Date.now() + '_' + i,
-        person: p,
-        type: 'scan',
-        label: name,
-        kcal,
-        prot
-      });
+      // Capture remaining budget BEFORE applying override so daily kcal target stays anchored
+      const beforeCtx = getPersonDayContext(selectedDate, p);
+      let deltaKcal = kcal;
+      let deltaProt = prot;
+      if (isReplace && rawReplaceM) {
+        const curM = getMealData(selectedDate, rawReplaceM);
+        if (state.checked[`${selectedDate}_${replaceKey}_${p}`]) {
+          deltaKcal = kcal - curM[p].kcal;
+          deltaProt = prot - curM[p].prot;
+        }
+      }
 
+      // 1. Apply the scanned food (either replace meal or log as extra)
+      applyScanEntryForPerson(p, name, kcal, prot, i);
+
+      const unchecked = getUncheckedMealsForPerson(selectedDate, p, isReplace ? replaceKey : null);
       if (unchecked.length === 0) continue;
 
       // 2. Ask Gemini to adjust the remaining unchecked meals for this person
-      const ctx = getPersonDayContext(selectedDate, p);
-      const newRemainingKcal = Math.max(200, ctx.remainingKcal);
-      const newRemainingProt = Math.max(20, ctx.remainingProt);
+      const newRemainingKcal = Math.max(200, beforeCtx.remainingKcal - deltaKcal);
+      const newRemainingProt = Math.max(20, beforeCtx.remainingProt - deltaProt);
       const whoName = p === 'kyr' ? 'Κίκα / Κυριακή (θηλασμός)' : 'Στέργιος (υψηλή πρωτεΐνη)';
 
       const mealsDesc = unchecked.map(m => `${m.key} (${m.title}): "${m[p].text}" (${m[p].kcal} kcal, ${m[p].prot}g P)`).join('\n');
-      const wheyRule = (p === 'ster' && ctx.wheyScoops >= 1)
-        ? `ΣΗΜΑΝΤΙΚΟ: Ο χρήστης έχει ήδη πάρει ${ctx.wheyScoops} scoop whey σήμερα (όριο ημέρας: max 1.5 scoop). ΜΗΝ προτείνεις ξανά scoop whey / σκόνη πρωτεΐνης σε κανένα γεύμα — βάλε ΜΟΝΟ κανονικό φαγητό. Μην αφαιρείς τις θερμίδες/πρωτεΐνη του whey από τον στόχο των γευμάτων.`
+      const wheyRule = (p === 'ster' && beforeCtx.wheyScoops >= 1)
+        ? `ΣΗΜΑΝΤΙΚΟ: Ο χρήστης έχει ήδη πάρει ${beforeCtx.wheyScoops} scoop whey σήμερα (όριο ημέρας: max 1.5 scoop). ΜΗΝ προτείνεις ξανά scoop whey / σκόνη πρωτεΐνης σε κανένα γεύμα — βάλε ΜΟΝΟ κανονικό φαγητό. Μην αφαιρείς τις θερμίδες/πρωτεΐνη του whey από τον στόχο των γευμάτων.`
         : (p === 'ster' ? 'ΣΗΜΑΝΤΙΚΟ: Μην προτείνεις πάνω από 1.5 scoop whey συνολικά την ημέρα.' : '');
-      const extrasInfo = ctx.nonWheyExtrasSummary ? `Ήδη καταγεγραμμένα extras σήμερα: ${ctx.nonWheyExtrasSummary}.` : '';
+      const extrasInfo = beforeCtx.nonWheyExtrasSummary ? `Ήδη καταγεγραμμένα extras σήμερα: ${beforeCtx.nonWheyExtrasSummary}.` : '';
+      const actionDesc = isReplace
+        ? `αντικατέστησε το γεύμα "${replaceTitle}" με: "${name}" (${kcal} kcal, ${prot}g πρωτεΐνη)`
+        : `μόλις έφαγε επιπλέον: "${name}" (${kcal} kcal, ${prot}g πρωτεΐνη)`;
+
       const prompt = `${buildAiProfileContext(p)}
-Ο χρήστης ${whoName} μόλις έφαγε επιπλέον: "${name}" (${kcal} kcal, ${prot}g πρωτεΐνη).
+Ο χρήστης ${whoName} ${actionDesc}.
 ${extrasInfo}
 ${wheyRule}
 Αναπροσάρμοσε τα υπόλοιπα μη-ολοκληρωμένα γεύματα της ημέρας ώστε το ΑΘΡΟΙΣΜΑ τους να είναι περίπου ${newRemainingKcal} kcal και ~${newRemainingProt}g πρωτεΐνη (μειώνοντας κυρίως υδατάνθρακες/λάδι):
@@ -3394,7 +3548,8 @@ ${mealsDesc}
     saveState();
     closeModal('scanModal');
     renderMealsTab();
-    showToast('✨ Καταχωρήθηκε & αναπροσαρμόστηκε η μέρα!');
+    if (!document.getElementById('tab-cook').classList.contains('hidden')) renderCookTab();
+    showToast(isReplace ? `✨ Αντικαταστάθηκε το ${replaceTitle} & προσαρμόστηκε η μέρα!` : '✨ Καταχωρήθηκε & αναπροσαρμόστηκε η μέρα!');
     syncShoppingListWithPlan(true);
   } catch (err) {
     errBox.textContent = '⚠️ ' + err.message;
@@ -5271,8 +5426,20 @@ document.getElementById('triggerReceiptPhotoBtn').addEventListener('click', () =
   if (!localStorage.getItem(API_KEY_STORAGE)) {
     return showToast('Βάλε πρώτα το Gemini API Key στο 📷 Σάρωση AI!');
   }
-  document.getElementById('receiptPhotoInput').value = '';
-  document.getElementById('receiptPhotoInput').click();
+  const inp = document.getElementById('receiptPhotoInput');
+  inp.setAttribute('capture', 'environment');
+  inp.value = '';
+  inp.click();
+});
+
+document.getElementById('triggerReceiptGalleryBtn').addEventListener('click', () => {
+  if (!localStorage.getItem(API_KEY_STORAGE)) {
+    return showToast('Βάλε πρώτα το Gemini API Key στο 📷 Σάρωση AI!');
+  }
+  const inp = document.getElementById('receiptPhotoInput');
+  inp.removeAttribute('capture');
+  inp.value = '';
+  inp.click();
 });
 
 document.getElementById('receiptPhotoInput').addEventListener('change', async (e) => {
