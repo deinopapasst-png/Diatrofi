@@ -6725,8 +6725,7 @@ function buildAiDislikesContext(who) {
   });
   if (lines.length === 0) return '';
   return `ΤΡΟΦΙΜΑ ΠΟΥ ΔΕΝ ΤΟΥΣ ΑΡΕΣΟΥΝ (ΑΠΑΓΟΡΕΥΕΤΑΙ ΝΑ ΤΑ ΠΡΟΤΕΙΝΕΙΣ):
-${lines.join('
-')}`;
+${lines.join('\n')}`;
 }
 
 function addDislike(person, rawItem, silent) {
