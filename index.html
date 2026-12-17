@@ -1596,6 +1596,26 @@
         <div id="aiHealthResult" class="hidden info-box" style="margin-top:10px; margin-bottom:0; border-color:var(--purple-border); font-size:12.5px; white-space:pre-line;"></div>
       </div>
 
+      <!-- Food Dislikes / Preferences Card -->
+      <div class="meal-card">
+        <div class="meal-header" style="margin-bottom:6px;">
+          <div class="meal-title">🚫 Τρόφιμα που δεν μας αρέσουν</div>
+        </div>
+        <div class="small-muted" style="margin-bottom:8px;">
+          Ό,τι προσθέσεις εδώ (ή αναφέρεις στο AI, π.χ. «δεν μ' αρέσει το cottage») δεν θα ξαναπροταθεί ποτέ σε αλλαγές γευμάτων ή συνταγές.
+        </div>
+        <div class="segmented" id="dislikePersonSeg" style="grid-template-columns:1fr 1fr 1fr; margin-bottom:8px;">
+          <button class="seg-btn active" data-dp="ster">Στέργιος</button>
+          <button class="seg-btn" data-dp="kyr">Κίκα</button>
+          <button class="seg-btn" data-dp="both">Και οι δύο</button>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <input type="text" class="text-input" id="dislikeInput" placeholder="π.χ. cottage, φακές, τόνος..." />
+          <button class="icon-btn accent" id="addDislikeBtn" style="height:auto; padding:0 14px;">+</button>
+        </div>
+        <div id="dislikesListBox"></div>
+      </div>
+
       <!-- Xiaomi Scale Tracker -->
       <div class="meal-card">
         <div class="meal-header" style="margin-bottom:8px;">
@@ -1948,9 +1968,10 @@
       </div>
 
       <div class="info-box" id="swapMealCurrentInfo" style="font-size:12.5px;"></div>
+      <div class="info-box" id="swapPantryPreview" style="font-size:12px; padding:8px 10px; border-color:var(--kyr-border); background:var(--kyr-bg);"></div>
 
-      <label class="field-label">Τι θα ήθελες αντί γι' αυτό;</label>
-      <textarea class="note-input" id="swapMealPrompt" rows="2" placeholder="π.χ. Κάτι γρήγορο με αυγά και τόνο, χωρίς φακές, ή κάτι που να τρώγεται έξω..."></textarea>
+      <label class="field-label">Τι θα ήθελες αντί γι' αυτό; (ή πες τι δεν σ' αρέσει)</label>
+      <textarea class="note-input" id="swapMealPrompt" rows="2" placeholder="π.χ. Δεν μ' αρέσει το cottage, φτιάξε κάτι με τα υλικά που έχουμε..."></textarea>
 
       <button class="btn-primary purple" id="runSwapAiBtn" style="margin-top:10px;">
         ✨ Πρόταση από Gemini AI
@@ -2589,7 +2610,8 @@ function defaultState() {
     shopByWeek: {},       // { "2026-12-14": { checked: {}, meta: {}, lowStock: {}, overrides: null } }
     cookDone: {},         // { "2026-12-15": true }
     cookRecipes: {},      // { "2026-12-15": { title, time, steps: [...] } }
-    useScaleTargets: false
+    useScaleTargets: false,
+    dislikes: { ster: [], kyr: [] }
   };
 }
 
@@ -2680,6 +2702,9 @@ function normalizeState(parsed) {
   if (!merged.shopByWeek || typeof merged.shopByWeek !== 'object') merged.shopByWeek = {};
   if (!merged.cookDone || typeof merged.cookDone !== 'object') merged.cookDone = {};
   if (!merged.cookRecipes || typeof merged.cookRecipes !== 'object') merged.cookRecipes = {};
+  if (!merged.dislikes || typeof merged.dislikes !== 'object') merged.dislikes = { ster: [], kyr: [] };
+  if (!Array.isArray(merged.dislikes.ster)) merged.dislikes.ster = [];
+  if (!Array.isArray(merged.dislikes.kyr)) merged.dislikes.kyr = [];
   return migrateLegacyKeys(merged);
 }
 
@@ -4392,6 +4417,7 @@ function renderProgressTab() {
     </div>
   `;
   renderHealthGoalsCard();
+  renderDislikesCard();
   renderSpendingCharts();
   renderScaleSection();
 }
@@ -4472,7 +4498,8 @@ async function pushToFirebase() {
       shopByWeek: state.shopByWeek || {},
       cookDone: state.cookDone || {},
       cookRecipes: state.cookRecipes || {},
-      useScaleTargets: !!state.useScaleTargets
+      useScaleTargets: !!state.useScaleTargets,
+      dislikes: state.dislikes || { ster: [], kyr: [] }
     };
     await fetch(ep, {
       method: 'PUT',
@@ -4531,6 +4558,12 @@ async function pullFromFirebase(manual) {
       state.cookDone = (remote.cookDone && typeof remote.cookDone === 'object') ? remote.cookDone : {};
       state.cookRecipes = (remote.cookRecipes && typeof remote.cookRecipes === 'object') ? remote.cookRecipes : {};
       if (typeof remote.useScaleTargets === 'boolean') state.useScaleTargets = remote.useScaleTargets;
+      if (remote.dislikes && typeof remote.dislikes === 'object') {
+        state.dislikes = {
+          ster: Array.isArray(remote.dislikes.ster) ? remote.dislikes.ster : [],
+          kyr: Array.isArray(remote.dislikes.kyr) ? remote.dislikes.kyr : []
+        };
+      }
       migrateLegacyKeys(state);
       saveState(true);
       renderMealsTab();
@@ -5108,6 +5141,7 @@ function openSwapMealModal(dateStr, mealKey) {
     infoHtml += `• <span style="color:var(--ster)">Στέργιος:</span> ~${rawM.ster.kcal} kcal, ~${rawM.ster.prot}g P`;
   }
   document.getElementById('swapMealCurrentInfo').innerHTML = infoHtml;
+  renderSwapPantryPreview(dateStr, _swapTargetPerson);
 
   document.getElementById('swapMealPrompt').value = '';
   document.getElementById('swapAiLoading').classList.add('hidden');
@@ -5139,32 +5173,38 @@ document.getElementById('runSwapAiBtn').addEventListener('click', async () => {
       ? `ΣΗΜΑΝΤΙΚΟ: Ο Στέργιος έχει ήδη πάρει ${sterCtx.wheyScoops} scoop whey σήμερα (όριο ημέρας: max 1.5 scoop). ΜΗΝ προτείνεις ξανά scoop whey / σκόνη πρωτεΐνης στον Στέργιο — χρησιμοποίησε ΜΟΝΟ κανονικό φαγητό. Μην αφαιρείς τις θερμίδες/πρωτεΐνη του whey από τον στόχο του γεύματος.`
       : 'ΣΗΜΑΝΤΙΚΟ: Μην προτείνεις πάνω από 1.5 scoop whey συνολικά την ημέρα στον Στέργιο.';
 
+    const dislikeRule = `Αν ο χρήστης αναφέρει στο αίτημά του κάποιο τρόφιμο που ΔΕΝ του αρέσει ή δεν τρώει (π.χ. "δεν μ' αρέσει το cottage"), πρόσθεσέ το στον πίνακα "addDislikes" (π.χ. [{"person":"${target === 'kyr' ? 'kyr' : (target === 'ster' ? 'ster' : 'both')}","item":"cottage"}]), αλλιώς βάλε [].`;
     let prompt = '';
     if (target === 'kyr') {
-      prompt = `Είσαι διατροφολόγος. Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) ΜΟΝΟ για την Κυριακή (θηλασμός, ισορροπημένο μεσογειακό, Πράγα):
+      prompt = `Είσαι διατροφολόγος. ${buildAiProfileContext('kyr', _swapDayId)}
+Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) ΜΟΝΟ για την Κίκα/Κυριακή (θηλασμός, ισορροπημένο μεσογειακό, Πράγα):
 - Στόχος περίπου ${rawM.kyr.kcal} kcal και ${rawM.kyr.prot}g πρωτεΐνη.
 Αίτημα χρήστη: "${userReq}"
-Δώσε ακριβείς ποσότητες σε γραμμάρια (μαγειρεμένο βάρος).
+${dislikeRule}
+Δώσε προτεραιότητα στα διαθέσιμα υλικά του ψυγείου και ακριβείς ποσότητες σε γραμμάρια (μαγειρεμένο βάρος).
 Απάντησε ΜΟΝΟ με έγκυρο JSON χωρίς markdown:
-{"kyr":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":500,"prot":40}}`;
+{"kyr":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":500,"prot":40},"addDislikes":[]}`;
     } else if (target === 'ster') {
-      prompt = `Είσαι διατροφολόγος. Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) ΜΟΝΟ για τον Στέργιο (υψηλή πρωτεΐνη, γυμναστήριο, Πράγα):
+      prompt = `Είσαι διατροφολόγος. ${buildAiProfileContext('ster', _swapDayId)}
+Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) ΜΟΝΟ για τον Στέργιο (υψηλή πρωτεΐνη, γυμναστήριο, Πράγα):
 - Στόχος περίπου ${rawM.ster.kcal} kcal και ${rawM.ster.prot}g πρωτεΐνη.
 ${wheyNote}
 Αίτημα χρήστη: "${userReq}"
-Δώσε ακριβείς ποσότητες σε γραμμάρια (μαγειρεμένο βάρος).
+${dislikeRule}
+Δώσε προτεραιότητα στα διαθέσιμα υλικά του ψυγείου και ακριβείς ποσότητες σε γραμμάρια (μαγειρεμένο βάρος).
 Απάντησε ΜΟΝΟ με έγκυρο JSON χωρίς markdown:
-{"ster":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":680,"prot":60}}`;
+{"ster":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":680,"prot":60},"addDislikes":[]}`;
     } else {
-      prompt = `Είσαι διατροφολόγος. ${buildAiProfileContext('both')}
+      prompt = `Είσαι διατροφολόγος. ${buildAiProfileContext('both', _swapDayId)}
 Αντικατάστησε το γεύμα "${rawM.title}" (${dayObj.name}) για ένα ζευγάρι στην Πράγα:
-- Κυριακή (θηλασμός, ισορροπημένο μεσογειακό): στόχος περίπου ${rawM.kyr.kcal} kcal και ${rawM.kyr.prot}g πρωτεΐνη.
+- Κίκα/Κυριακή (θηλασμός, ισορροπημένο μεσογειακό): στόχος περίπου ${rawM.kyr.kcal} kcal και ${rawM.kyr.prot}g πρωτεΐνη.
 - Στέργιος (υψηλή πρωτεΐνη, γυμναστήριο): στόχος περίπου ${rawM.ster.kcal} kcal και ${rawM.ster.prot}g πρωτεΐνη.
 ${wheyNote}
 Αίτημα χρήστη: "${userReq}"
-Δώσε κοινή βάση φαγητού με προσαρμοσμένες ποσότητες σε γραμμάρια (μαγειρεμένο βάρος) για τον καθένα.
+${dislikeRule}
+Δώσε προτεραιότητα στα διαθέσιμα υλικά του ψυγείου και κοινή βάση φαγητού με προσαρμοσμένες ποσότητες σε γραμμάρια (μαγειρεμένο βάρος) για τον καθένα.
 Απάντησε ΜΟΝΟ με έγκυρο JSON χωρίς markdown:
-{"kyr":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":500,"prot":40},"ster":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":680,"prot":60}}`;
+{"kyr":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":500,"prot":40},"ster":{"text":"Περιγραφή με ακριβείς ποσότητες στα ελληνικά","kcal":680,"prot":60},"addDislikes":[]}`;
     }
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -5179,6 +5219,10 @@ ${wheyNote}
     const jsonMatch = rawText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('Δεν μπόρεσα να διαβάσω την πρόταση. Δοκίμασε ξανά.');
     const parsed = JSON.parse(jsonMatch[0]);
+    if (Array.isArray(parsed.addDislikes) && parsed.addDislikes.length > 0) {
+      applyDetectedDislikes(parsed.addDislikes, target);
+      renderSwapPantryPreview(_swapDayId, target);
+    }
 
     _pendingSwapData = {};
     if (target === 'both' || target === 'kyr') {
@@ -6019,13 +6063,15 @@ ${buildAiProfileContext('both')}
 1. Προσάρμοσε ΜΟΝΟ τα μη-τσεκαρισμένα γεύματα από αυτή την ώρα (${timeStr}) και μετά.
 2. Αν ο χρήστης θέλει να παραλείψει ένα γεύμα (π.χ. απογευματινό sn), βάλε "skip": true με kcal: 0, prot: 0 και text: "Παραλείφθηκε — μεταφέρθηκε στο βραδινό", και προσάρμοσε το βραδινό (di) ώστε να είναι χορταστικό αλλά όχι υπερβολικά βαρύ για την ώρα (${timeStr}).
 3. ΑΥΣΤΗΡΟ ΟΡΙΟ WHEY (1.5 scoop/ημέρα): ΑΝ ο Στέργιος έχει ήδη πάρει >= 1 scoop whey σήμερα (${sCtx.wheyScoops} scoop), ΜΗΝ προτείνεις ξανά scoop whey / σκόνη πρωτεΐνης σε κανένα γεύμα — χρησιμοποίησε ΜΟΝΟ κανονικό φαγητό! Επίσης ΜΗΝ αφαιρείς τις θερμίδες/πρωτεΐνη του whey από τον στόχο των γευμάτων του.
-4. Αν ο χρήστης κάνει απλή ερώτηση χωρίς ανάγκη αλλαγής στο πρόγραμμα, άφησε το "changes": {}.
+4. Δώσε προτεραιότητα στα διαθέσιμα υλικά που υπάρχουν ήδη στο ψυγείο/ντουλάπι και ΜΗΝ προτείνεις τρόφιμα από τα ανεπιθύμητα.
+5. Αν ο χρήστης πει ότι δεν του αρέσει κάποιο τρόφιμο (π.χ. cottage), πρόσθεσέ το στο "addDislikes": [{"person":"ster"|"kyr"|"both","item":"..."}].
+6. Αν ο χρήστης κάνει απλή ερώτηση χωρίς ανάγκη αλλαγής στο πρόγραμμα, άφησε το "changes": {}.
 
 ΣΥΖΗΤΗΣΗ:
 ${historyTxt}
 
 Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown:
-{"reply":"Σύντομη, φιλική απάντηση στα ελληνικά","changes":{"sn":{"skip":true,"kyr":{"text":"Παραλείφθηκε (αργά)","kcal":0,"prot":0},"ster":{"text":"Παραλείφθηκε (αργά)","kcal":0,"prot":0}},"di":{"kyr":{"text":"...","kcal":520,"prot":45},"ster":{"text":"...","kcal":780,"prot":70}}}}`;
+{"reply":"Σύντομη, φιλική απάντηση στα ελληνικά","addDislikes":[],"changes":{"sn":{"skip":true,"kyr":{"text":"Παραλείφθηκε (αργά)","kcal":0,"prot":0},"ster":{"text":"Παραλείφθηκε (αργά)","kcal":0,"prot":0}},"di":{"kyr":{"text":"...","kcal":520,"prot":45},"ster":{"text":"...","kcal":780,"prot":70}}}}`;
 
   try {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -6040,6 +6086,9 @@ ${historyTxt}
     const jsonMatch = rawText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('Δεν μπόρεσα να διαβάσω την απάντηση.');
     const parsed = JSON.parse(jsonMatch[0]);
+    if (Array.isArray(parsed.addDislikes) && parsed.addDislikes.length > 0) {
+      applyDetectedDislikes(parsed.addDislikes, 'both');
+    }
 
     _coachHistory.push({ role: 'ai', text: String(parsed.reply || 'Έτοιμη η πρόταση!') });
     renderCoachChat();
@@ -6474,10 +6523,11 @@ ${historyTxt}
 ΟΔΗΓΙΕΣ:
 1. Απάντησε φιλικά στα ελληνικά στο πεδίο "reply" (προτείνοντας συνταγές, βήματα ή αλλαγές).
 2. Αν ο χρήστης ζητά να αλλάξει κάποιο γεύμα (ή αν προτείνεις συγκεκριμένη αλλαγή για κάποια μέρα της εβδομάδας), συμπλήρωσε το "changes" (πίνακας αντικειμένων) με το ακριβές dateStr από την παραπάνω λίστα, mealKey ("bf", "lu", "sn", ή "di"), νέα γεύματα για "kyr" και "ster" (με ακριβή μαγειρεμένα γραμμάρια, kcal, prot) και προαιρετικά "recipe" με { "title", "time", "when", "steps": ["βήμα 1", "βήμα 2"] }.
-3. Αν είναι απλή ερώτηση / ιδέες χωρίς άμεση εφαρμογή, άφησε το "changes": [].
+3. Δώσε προτεραιότητα στα διαθέσιμα υλικά του ψυγείου και ΜΗΝ προτείνεις τρόφιμα που δεν τους αρέσουν. Αν ο χρήστης πει ότι δεν του αρέσει κάποιο τρόφιμο, βάλε το στο "addDislikes": [{"person":"ster"|"kyr"|"both","item":"..."}].
+4. Αν είναι απλή ερώτηση / ιδέες χωρίς άμεση εφαρμογή, άφησε το "changes": [].
 
 Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown:
-{"reply":"...","changes":[{"dateStr":"2026-12-17","mealKey":"lu","kyr":{"text":"...","kcal":550,"prot":42},"ster":{"text":"...","kcal":700,"prot":60},"recipe":{"title":"...","time":"30 λεπτά","when":"Πέμπτη μεσημέρι","steps":["...","..."]}}]}`;
+{"reply":"...","addDislikes":[],"changes":[{"dateStr":"2026-12-17","mealKey":"lu","kyr":{"text":"...","kcal":550,"prot":42},"ster":{"text":"...","kcal":700,"prot":60},"recipe":{"title":"...","time":"30 λεπτά","when":"Πέμπτη μεσημέρι","steps":["...","..."]}}]}`;
 
   try {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -6492,6 +6542,9 @@ ${historyTxt}
     const jsonMatch = rawText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('Δεν μπόρεσα να διαβάσω την απάντηση.');
     const parsed = JSON.parse(jsonMatch[0]);
+    if (Array.isArray(parsed.addDislikes) && parsed.addDislikes.length > 0) {
+      applyDetectedDislikes(parsed.addDislikes, 'both');
+    }
 
     _cookChatHistory.push({ role: 'ai', text: String(parsed.reply || 'Έτοιμη η πρόταση!') });
     renderCookChatBox();
@@ -6628,7 +6681,159 @@ function calcSmartTargets(p) {
   }
 }
 
-function buildAiProfileContext(who) {
+function getAvailablePantryItems(dateStr) {
+  const ds = dateStr || selectedDate;
+  const ws = getWeekShop(ds);
+  const pantryMap = calcPantryStock(ds);
+  const items = [];
+  SHOP_CATEGORIES.forEach(cat => {
+    cat.items.forEach(it => {
+      if (!ws.checked[it.id]) return;
+      const pm = pantryMap[it.id];
+      if (pm && pm.depleted) return;
+      items.push({ id: it.id, gr: it.gr, rem: pm ? pm.remLabel : it.qty });
+    });
+  });
+  (state.customShop || []).forEach(c => {
+    if (ws.checked[c.id] && !(ws.lowStock && ws.lowStock[c.id])) {
+      items.push({ id: c.id, gr: c.gr, rem: c.qty || 'διαθέσιμο' });
+    }
+  });
+  return items;
+}
+
+function buildAiPantryContext(dateStr) {
+  const avail = getAvailablePantryItems(dateStr);
+  if (avail.length === 0) {
+    return 'ΔΙΑΘΕΣΙΜΑ ΥΛΙΚΑ (Ψυγείο/Ντουλάπι): Δεν έχουν μαρκαριστεί αγορασμένα υλικά ακόμα για αυτή την εβδομάδα.';
+  }
+  const listStr = avail.map(x => `${x.gr} (${x.rem})`).join(', ');
+  return `ΔΙΑΘΕΣΙΜΑ ΥΛΙΚΑ ΣΤΟ ΨΥΓΕΙΟ/ΝΤΟΥΛΑΠΙ (${avail.length} είδη): ${listStr}.
+ΚΑΝΟΝΑΣ ΥΛΙΚΩΝ: Δώσε ΠΡΟΤΕΡΑΙΟΤΗΤΑ σε αυτά τα υλικά που ήδη υπάρχουν στο σπίτι, ώστε να αξιοποιηθούν και να μη χρειαστούν περιττά ψώνια (εκτός αν ο χρήστης ζητήσει ρητά κάτι άλλο).`;
+}
+
+function buildAiDislikesContext(who) {
+  const d = state.dislikes || { ster: [], kyr: [] };
+  const people = who === 'both' ? ['ster', 'kyr'] : [who];
+  const lines = [];
+  people.forEach(p => {
+    const arr = Array.isArray(d[p]) ? d[p] : [];
+    if (arr.length > 0) {
+      const nm = p === 'kyr' ? 'Κίκα/Κυριακή' : 'Στέργιος';
+      lines.push(`- ${nm} ΔΕΝ τρώει / δεν του αρέσει: ${arr.join(', ')}`);
+    }
+  });
+  if (lines.length === 0) return '';
+  return `ΤΡΟΦΙΜΑ ΠΟΥ ΔΕΝ ΤΟΥΣ ΑΡΕΣΟΥΝ (ΑΠΑΓΟΡΕΥΕΤΑΙ ΝΑ ΤΑ ΠΡΟΤΕΙΝΕΙΣ):
+${lines.join('
+')}`;
+}
+
+function addDislike(person, rawItem, silent) {
+  const item = String(rawItem || '').trim();
+  if (!item) return false;
+  if (!state.dislikes || typeof state.dislikes !== 'object') state.dislikes = { ster: [], kyr: [] };
+  const targets = person === 'both' ? ['ster', 'kyr'] : [person === 'kyr' ? 'kyr' : 'ster'];
+  let added = false;
+  targets.forEach(p => {
+    if (!Array.isArray(state.dislikes[p])) state.dislikes[p] = [];
+    if (!state.dislikes[p].some(x => x.toLowerCase() === item.toLowerCase())) {
+      state.dislikes[p].push(item);
+      added = true;
+    }
+  });
+  if (added) {
+    saveState();
+    renderDislikesCard();
+    if (!silent) showToast(`🚫 Αποθηκεύτηκε: ${item}`);
+  }
+  return added;
+}
+
+function removeDislike(person, idx) {
+  if (!state.dislikes || !Array.isArray(state.dislikes[person])) return;
+  state.dislikes[person].splice(idx, 1);
+  saveState();
+  renderDislikesCard();
+  if (_swapDayId) renderSwapPantryPreview(_swapDayId, _swapTargetPerson);
+  showToast('Αφαιρέθηκε από τα ανεπιθύμητα');
+}
+
+function applyDetectedDislikes(list, fallbackTarget) {
+  if (!Array.isArray(list)) return;
+  const savedNames = [];
+  list.forEach(entry => {
+    if (!entry) return;
+    if (typeof entry === 'string') {
+      if (addDislike(fallbackTarget || 'both', entry, true)) savedNames.push(entry);
+    } else if (entry.item) {
+      const p = ['ster', 'kyr', 'both'].includes(entry.person) ? entry.person : (fallbackTarget || 'both');
+      if (addDislike(p, entry.item, true)) savedNames.push(entry.item);
+    }
+  });
+  if (savedNames.length > 0) {
+    showToast(`🚫 Αποθηκεύτηκε στα ανεπιθύμητα: ${savedNames.join(', ')}`);
+  }
+}
+
+function renderSwapPantryPreview(dateStr, target) {
+  const box = document.getElementById('swapPantryPreview');
+  if (!box) return;
+  const avail = getAvailablePantryItems(dateStr);
+  const d = state.dislikes || { ster: [], kyr: [] };
+  const targets = target === 'both' ? ['ster', 'kyr'] : [target];
+  const disItems = [];
+  targets.forEach(p => {
+    (d[p] || []).forEach(it => {
+      if (!disItems.includes(it)) disItems.push(it);
+    });
+  });
+
+  const pantryTxt = avail.length > 0
+    ? `<strong>🧊 Υπόλοιπα υλικά (${avail.length}):</strong> ${avail.slice(0, 6).map(x => x.gr).join(', ')}${avail.length > 6 ? ' κ.ά.' : ''}`
+    : `<span class="small-muted">🧊 Δεν έχουν τσεκαριστεί αγορασμένα υλικά για αυτή την εβδομάδα.</span>`;
+  const disTxt = disItems.length > 0
+    ? `<div style="margin-top:4px; color:var(--danger);"><strong>🚫 Αποκλείονται:</strong> ${disItems.join(', ')}</div>`
+    : '';
+  box.innerHTML = pantryTxt + disTxt;
+}
+
+let dislikeInputPerson = 'ster';
+document.querySelectorAll('#dislikePersonSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#dislikePersonSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    dislikeInputPerson = btn.dataset.dp;
+  });
+});
+
+document.getElementById('addDislikeBtn').addEventListener('click', () => {
+  const inp = document.getElementById('dislikeInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  val.split(',').map(s => s.trim()).filter(Boolean).forEach(item => addDislike(dislikeInputPerson, item, false));
+  inp.value = '';
+});
+
+function renderDislikesCard() {
+  const box = document.getElementById('dislikesListBox');
+  if (!box) return;
+  const d = state.dislikes || { ster: [], kyr: [] };
+  const renderRow = (p, label, color) => {
+    const arr = Array.isArray(d[p]) ? d[p] : [];
+    if (arr.length === 0) return '';
+    return `<div style="margin-top:6px;">
+      <div class="small-muted" style="font-weight:800; color:${color}; margin-bottom:4px;">${label}:</div>
+      <div class="shop-meta-row" style="margin-top:0;">
+        ${arr.map((it, i) => `<span class="price-chip" style="border-color:var(--danger); color:var(--danger); background:var(--danger-bg); cursor:pointer;" onclick="removeDislike('${p}', ${i})">🚫 ${it} ✕</span>`).join('')}
+      </div>
+    </div>`;
+  };
+  const html = renderRow('ster', 'Στέργιος', 'var(--ster)') + renderRow('kyr', 'Κίκα', 'var(--kyr)');
+  box.innerHTML = html || '<div class="small-muted" style="text-align:center; padding:4px 0;">Δεν έχουν προστεθεί ανεπιθύμητα τρόφιμα ακόμα.</div>';
+}
+
+function buildAiProfileContext(who, dateStr) {
   const people = who === 'both' ? ['ster', 'kyr'] : [who];
   const lines = ['ΠΡΟΦΙΛ & ΔΕΔΟΜΕΝΑ ΖΥΓΑΡΙΑΣ XIAOMI:'];
   people.forEach(p => {
@@ -6649,6 +6854,9 @@ function buildAiProfileContext(who) {
     }
     lines.push(`- ${prof.name} (${prof.age} ετών, ${prof.sex}): ${prof.goal} | ${scTxt} | Συνιστώμενος στόχος: ~${st.targetKcal} kcal, ~${st.targetProt}g πρωτεΐνη.`);
   });
+  const disCtx = buildAiDislikesContext(who);
+  if (disCtx) lines.push(disCtx);
+  lines.push(buildAiPantryContext(dateStr || selectedDate));
   return lines.join('\n');
 }
 
