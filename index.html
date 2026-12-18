@@ -2140,33 +2140,327 @@
     .shop-item.pantry-readonly {
       cursor: default;
     }
+
+    /* ================= SHOPPING HUB & FOCUS VIEWS ================= */
+    .shop-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .dock-btn.shop-go .dock-ico-wrap { background: var(--kyr-bg); color: var(--kyr); border: 1px solid var(--kyr-border); }
+    .dock-btn.stock-go .dock-ico-wrap { background: var(--ster-bg); color: var(--ster); border: 1px solid var(--ster-border); }
+    .dock-btn.budget-go .dock-ico-wrap { background: rgba(16, 185, 129, 0.14); color: var(--kyr); border: 1px solid var(--kyr-border); }
+    .dock-sub-pill {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: -3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hide list workspace on default Shopping Hub; show only inside Αγορές or Έλεγχος Στοκ */
+    .shop-workspace { display: none; }
+    body.shop-focus .shop-workspace,
+    body.stock-focus .shop-workspace { display: block; }
+
+    /* Show Καταστήματα & Πλάνο drawer ONLY inside Λειτουργία Αγορών */
+    .shop-only-drawer { display: none; }
+    body.shop-focus .shop-only-drawer { display: block; }
+
+    /* Hide inline #shopFilter in both focus modes (Αγορές doesn't need it, Στοκ uses bottom dock) */
+    body.shop-focus #shopFilter,
+    body.stock-focus #shopFilter { display: none !important; }
+
+    /* Sleek Exit Bar shown at top of Αγορές / Έλεγχος Στοκ */
+    .shop-exit-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    body.shop-focus .shop-exit-bar,
+    body.stock-focus .shop-exit-bar { display: flex; }
+
+    /* ================= BOTTOM-LEFT BRAND BUTTON & SIDE DRAWER ================= */
+    .container {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+    }
+    .bottom-nav .nav-inner {
+      grid-template-columns: 50px repeat(4, 1fr);
+      align-items: center;
+    }
+    .nav-brand-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      margin: 0 auto;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #0f172a, #17253f);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
+      padding: 4px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .nav-brand-btn:active { transform: scale(0.92); }
+    .nav-brand-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--kyr);
+      border: 2px solid var(--bg);
+    }
+
+    /* Slide-out Side Drawer */
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(4, 7, 14, 0.68);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .side-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .side-drawer-panel {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: min(295px, 82vw);
+      z-index: 71;
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border-strong);
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.48);
+      padding: calc(env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 16px) + 18px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateX(-104%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .side-drawer-backdrop.open .side-drawer-panel {
+      transform: translateX(0);
+    }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .drawer-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #0f172a, #17253f);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      padding: 5px;
+      flex-shrink: 0;
+    }
+    .drawer-action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-action-btn {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .drawer-action-btn:active { transform: scale(0.98); }
+    .drawer-action-btn.accent {
+      background: var(--kyr-bg);
+      border-color: var(--kyr-border);
+      color: var(--kyr);
+    }
+    .drawer-action-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .drawer-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ================= COMPLETE PREMIUM LIGHT THEME REDESIGN ================= */
+    [data-theme="light"] {
+      --bg: #eef2f6;
+      --bg-elevated: #ffffff;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-soft: #334155;
+      --text-muted: #52627a;
+      --kyr: #047857;
+      --kyr-bg: rgba(5, 150, 105, 0.11);
+      --kyr-border: rgba(5, 150, 105, 0.34);
+      --ster: #0369a1;
+      --ster-bg: rgba(2, 132, 199, 0.11);
+      --ster-border: rgba(2, 132, 199, 0.34);
+      --amber: #b45309;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --amber-border: rgba(217, 119, 6, 0.35);
+      --purple: #6d28d9;
+      --purple-bg: rgba(124, 58, 237, 0.10);
+      --purple-border: rgba(124, 58, 237, 0.30);
+      --danger: #be123c;
+      --danger-bg: rgba(225, 29, 72, 0.10);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="light"] body {
+      background: var(--bg);
+      color: var(--text);
+    }
+    [data-theme="light"] .week-nav-bar,
+    [data-theme="light"] .day-pill,
+    [data-theme="light"] .dock-btn,
+    [data-theme="light"] .water-widget,
+    [data-theme="light"] details.ux-drawer,
+    [data-theme="light"] .store-card,
+    [data-theme="light"] .shop-cat-pill,
+    [data-theme="light"] .note-ico-btn,
+    [data-theme="light"] .focus-toggle-btn {
+      background: #ffffff;
+      border-color: var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    [data-theme="light"] .day-pill.active {
+      background: linear-gradient(135deg, rgba(5,150,105,0.16), rgba(2,132,199,0.12));
+      border-color: var(--kyr);
+    }
+    [data-theme="light"] .segmented,
+    [data-theme="light"] .sub-tabs {
+      background: #e2e8f0;
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="light"] .seg-btn,
+    [data-theme="light"] .sub-tab-btn {
+      color: #475569;
+    }
+    [data-theme="light"] .seg-btn.active,
+    [data-theme="light"] .sub-tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
+    }
+    [data-theme="light"] .person-row {
+      background: #f8fafc;
+      border-color: rgba(15, 23, 42, 0.09);
+    }
+    [data-theme="light"] .person-row.checked.ster .check-circle,
+    [data-theme="light"] .water-plus-pill.ster,
+    [data-theme="light"] .round-btn.plus-ster {
+      color: #ffffff;
+    }
+    [data-theme="light"] .macro-pill,
+    [data-theme="light"] .water-tile,
+    [data-theme="light"] .metric-pill,
+    [data-theme="light"] .scale-chart-wrap,
+    [data-theme="light"] .chart-svg-box,
+    [data-theme="light"] .info-box,
+    [data-theme="light"] .extra-item,
+    [data-theme="light"] textarea.note-input,
+    [data-theme="light"] input.text-input,
+    [data-theme="light"] select.select-input {
+      background: #f8fafc;
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #0f172a;
+    }
+    [data-theme="light"] .prog-bar,
+    [data-theme="light"] .budget-bar,
+    [data-theme="light"] .water-prog,
+    [data-theme="light"] .pantry-bar {
+      background: #e2e8f0;
+    }
+    [data-theme="light"] .bottom-nav,
+    [data-theme="light"] .person-dock {
+      background: rgba(255, 255, 255, 0.96);
+      border-top-color: rgba(15, 23, 42, 0.10);
+    }
+    [data-theme="light"] .nav-btn { color: #64748b; }
+    [data-theme="light"] .nav-btn.active {
+      color: var(--kyr);
+      background: var(--kyr-bg);
+    }
+    [data-theme="light"] .dock-lbl { color: #1e293b; }
+    [data-theme="light"] .nav-brand-dot { border-color: #ffffff; }
+    [data-theme="light"] .side-drawer-panel {
+      background: #ffffff;
+      box-shadow: 12px 0 36px rgba(15, 23, 42, 0.18);
+    }
+    [data-theme="light"] .drawer-action-btn {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    [data-theme="light"] .drawer-action-btn.accent {
+      background: var(--kyr-bg);
+      color: var(--kyr);
+    }
+    [data-theme="light"] .toast {
+      background: #059669;
+      color: #ffffff;
+    }
+    [data-theme="light"] .btn-primary.amber { color: #ffffff; }
+    [data-theme="light"] .price-chip.rohlik { color: #15803d; }
+    [data-theme="light"] .price-chip.tesco { color: #0369a1; }
+    [data-theme="light"] .price-chip.albert { color: #c2410c; }
+    [data-theme="light"] .price-chip.butcher { color: #be123c; }
+    [data-theme="light"] .price-chip.deal { color: #b45309; }
+    [data-theme="light"] .store-card.rohlik .st-name { color: #15803d; }
+    [data-theme="light"] .store-card.tesco .st-name { color: #0369a1; }
+    [data-theme="light"] .store-card.albert .st-name { color: #c2410c; }
+    [data-theme="light"] .store-card.butcher .st-name { color: #be123c; }
+    [data-theme="light"] .confirm-card {
+      background: #ffffff;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+    }
+    [data-theme="light"] .modal-sheet {
+      background: #ffffff;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    }
   </style>
 </head>
 <body class="meals-tab-active">
 
-  <!-- Top Header (auto-collapses on scroll/tab switch; tap logo to toggle) -->
-  <header class="topbar" id="mainTopbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <button type="button" class="brand-icon" id="brandToggleBtn" title="Άνοιγμα / Κλείσιμο μπάρας" aria-label="Άνοιγμα / Κλείσιμο μπάρας">
-          <svg viewBox="0 0 36 36" style="width:100%;height:100%;display:block;">
-            <path d="M18 4 A14 14 0 1 0 32 18" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M32 18 A14 14 0 0 0 18 4" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
-            <polygon points="18,10 23,18 18,26 13,18" fill="#f8fafc"/>
-            <polygon points="18,14 20.5,18 18,22 15.5,18" fill="#10b981"/>
-          </svg>
-        </button>
-        <div class="brand-text">
-          <div class="brand-title">NutriPlan</div>
-          <div class="brand-sub">Κίκα & Στέργιος • Πράγα</div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button class="icon-btn" id="themeBtn" title="Αλλαγή θέματος" aria-label="Αλλαγή θέματος"></button>
-        <button class="icon-btn accent" id="shareBtn"></button>
-      </div>
-    </div>
-  </header>
+
 
   <div id="toast" class="toast">Αποθηκεύτηκε!</div>
 
@@ -2295,133 +2589,133 @@
         <button class="week-nav-btn" id="shopNextWeekBtn" title="Επόμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
 
-      <div class="day-banner" style="margin-bottom:8px;">
-        <div class="day-name">Ψώνια & Budget</div>
+      <!-- Exit Bar (visible only inside Λειτουργία Αγορών or Έλεγχος Στοκ) -->
+      <div class="shop-exit-bar" id="shopExitBar">
+        <button type="button" class="focus-toggle-btn active" id="shopExitBtn" onclick="exitShopFocusModes()">
+          <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span id="shopExitLbl">Έξοδος Αγορών</span>
+        </button>
         <span class="cook-badge" id="shopCountBadge">0 / 0</span>
       </div>
-      <div class="shop-mode-bar">
-        <button class="focus-toggle-btn" id="shopFocusBtn" onclick="toggleShopFocusMode()">
-          <svg class="svg-ico sm" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          <span id="shopFocusLbl">Λειτουργία Αγορών</span>
-        </button>
-        <button class="focus-toggle-btn" id="stockFocusBtn" onclick="toggleStockFocusMode()">
-          <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-          <span id="stockFocusLbl">Έλεγχος Στοκ</span>
-        </button>
-      </div>
 
+      <!-- Shopping Hub (Default View: 6 uniform dock-btn cards) -->
       <div class="shop-focus-hide">
-      <!-- Compact 3-Button Shop Action Dock -->
-      <div class="shop-dock">
-        <button class="dock-btn receipt" id="openReceiptBtn">
-          <span class="dock-ico-wrap">
-            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
-          </span>
-          <span class="dock-lbl">Απόδειξη</span>
-        </button>
-        <button class="dock-btn deals" id="checkDealsBtn">
-          <span class="dock-ico-wrap">
-            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
-          </span>
-          <span class="dock-lbl">Προσφορές</span>
-        </button>
-        <button class="dock-btn ai-list" id="syncShopPlanBtn">
-          <span class="dock-ico-wrap">
-            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
-          </span>
-          <span class="dock-lbl">Έξυπνη Λίστα</span>
-        </button>
-      </div>
+        <div class="shop-hub-grid">
+          <button type="button" class="dock-btn shop-go" id="shopFocusBtn" onclick="toggleShopFocusMode()">
+            <span class="dock-ico-wrap">
+              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            </span>
+            <span class="dock-lbl">Αγορές</span>
+            <span class="dock-sub-pill" id="shopHubCountSub">0 / 0</span>
+          </button>
 
-      <!-- Early-Out / Low Stock Alert Banner -->
-      <div id="lowStockBanner" class="hidden"></div>
+          <button type="button" class="dock-btn stock-go" id="stockFocusBtn" onclick="toggleStockFocusMode()">
+            <span class="dock-ico-wrap">
+              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            </span>
+            <span class="dock-lbl">Έλεγχος Στοκ</span>
+          </button>
 
-      <div id="shopSyncLoading" class="hidden" style="text-align:center; padding:8px 0; font-size:12.5px;">
-        <span class="spinner"></span> Υπολογισμός λίστας βάσει γευμάτων & υπολοίπων...
-      </div>
-      <div id="shopSyncBanner" class="hidden"></div>
+          <button type="button" class="dock-btn budget-go" id="openBudgetOverviewBtn" onclick="openBudgetOverviewModal()">
+            <span class="dock-ico-wrap">
+              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+            </span>
+            <span class="dock-lbl">Budget</span>
+            <span class="dock-sub-pill" id="budgetQuickTag">0 Kč</span>
+          </button>
 
-      <div id="dealsLoading" class="hidden" style="text-align:center; padding:10px 0; font-size:13px;">
-        <span class="spinner"></span> Έλεγχος προσφορών (Tesco Clubcard, Albert, Rohlík / Kupi.cz)...
-      </div>
-      <div id="dealsBanner" class="hidden"></div>
+          <button type="button" class="dock-btn receipt" id="openReceiptBtn">
+            <span class="dock-ico-wrap">
+              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+            </span>
+            <span class="dock-lbl">Απόδειξη</span>
+          </button>
 
-      <!-- Collapsible Budget Drawer -->
-      <details class="ux-drawer">
-        <summary>
-          <span style="display:flex; align-items:center; gap:7px;">
-            <svg class="svg-ico" style="color:var(--kyr);" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
-            Budget & Αποδείξεις
-          </span>
-          <span style="display:flex; align-items:center; gap:6px;">
-            <span id="budgetQuickTag" class="small-muted" style="font-weight:700;"></span>
-            <svg class="svg-ico sm drawer-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-          </span>
-        </summary>
-        <div class="drawer-body">
-          <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom:6px;">
-            <button class="icon-btn" id="openCalFromShopBtn" style="height:28px; font-size:11.5px; padding:0 8px;">📅 <span id="budgetMonthTag">Μήνας</span></button>
-            <button class="icon-btn" id="openBudgetSettingsBtn" style="height:28px; font-size:11.5px; padding:0 8px;">⚙️ Όρια</button>
-          </div>
-          <div id="budgetContent"></div>
+          <button type="button" class="dock-btn deals" id="checkDealsBtn">
+            <span class="dock-ico-wrap">
+              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+            </span>
+            <span class="dock-lbl">Προσφορές</span>
+          </button>
+
+          <button type="button" class="dock-btn ai-list" id="syncShopPlanBtn">
+            <span class="dock-ico-wrap">
+              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+            </span>
+            <span class="dock-lbl">Έξυπνη Λίστα</span>
+          </button>
         </div>
-      </details>
 
-      <!-- Collapsible Stores & Plan Mode Drawer -->
-      <details class="ux-drawer">
-        <summary>
-          <span style="display:flex; align-items:center; gap:7px;">
-            <svg class="svg-ico" style="color:var(--ster);" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
-            Καταστήματα & Πλάνο
-          </span>
-          <span style="display:flex; align-items:center; gap:6px;">
-            <strong id="mixTotalVal" style="font-size:13.5px; color:var(--kyr);">~0 Kč</strong>
-            <svg class="svg-ico sm drawer-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-          </span>
-        </summary>
-        <div class="drawer-body">
-          <div class="segmented" id="shopModeSeg" style="grid-template-columns:1fr 1fr; margin-bottom:10px;">
-            <button class="seg-btn active" data-smode="next">Επόμενη Εβδ.</button>
-            <button class="seg-btn" data-smode="current">Τρέχουσα Εβδ.</button>
-          </div>
-          <div class="small-muted" id="storeSelectHint" style="margin-bottom:6px; font-weight:700;">Επίλεξε από πού θα ψωνίσεις:</div>
-          <div class="store-grid" id="storeGrid"></div>
-          <div class="mix-bar active" id="mixBar" onclick="toggleGroupByStore()" style="margin-bottom:0;">
-            <div>
-              <strong style="color:var(--kyr);" id="mixTitle">Έξυπνος Διαχωρισμός</strong>
-              <div class="small-muted" id="mixSub">Πάτα για προβολή ανά κατάστημα ή κατηγορία</div>
-            </div>
-            <div style="text-align:right; white-space:nowrap;">
-              <div id="mixSaveVal" class="small-muted" style="color:var(--amber); font-weight:700;"></div>
-            </div>
-          </div>
+        <!-- Early-Out / Low Stock Alert Banner -->
+        <div id="lowStockBanner" class="hidden"></div>
+
+        <div id="shopSyncLoading" class="hidden" style="text-align:center; padding:8px 0; font-size:12.5px;">
+          <span class="spinner"></span> Υπολογισμός λίστας βάσει γευμάτων & υπολοίπων...
         </div>
-      </details>
+        <div id="shopSyncBanner" class="hidden"></div>
 
+        <div id="dealsLoading" class="hidden" style="text-align:center; padding:10px 0; font-size:13px;">
+          <span class="spinner"></span> Έλεγχος προσφορών (Tesco Clubcard, Albert, Rohlík / Kupi.cz)...
+        </div>
+        <div id="dealsBanner" class="hidden"></div>
       </div><!-- /.shop-focus-hide -->
 
-      <div class="shop-toolbar">
-        <input type="text" class="text-input" id="shopSearch" placeholder="Αναζήτηση (π.χ. κοτόπουλο, tvaroh)..." />
-        <button type="button" class="shop-add-toggle" id="toggleCustomAddBtn">+ Προϊόν</button>
-      </div>
+      <!-- Shopping & Stock Workspace (visible only when inside Αγορές or Έλεγχος Στοκ) -->
+      <div class="shop-workspace">
+        <!-- Collapsible Stores & Plan Mode Drawer (inside Λειτουργία Αγορών only) -->
+        <details class="ux-drawer shop-only-drawer">
+          <summary>
+            <span style="display:flex; align-items:center; gap:7px;">
+              <svg class="svg-ico" style="color:var(--ster);" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+              Καταστήματα & Πλάνο
+            </span>
+            <span style="display:flex; align-items:center; gap:6px;">
+              <strong id="mixTotalVal" style="font-size:13.5px; color:var(--kyr);">~0 Kč</strong>
+              <svg class="svg-ico sm drawer-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </summary>
+          <div class="drawer-body">
+            <div class="segmented" id="shopModeSeg" style="grid-template-columns:1fr 1fr; margin-bottom:10px;">
+              <button class="seg-btn active" data-smode="next">Επόμενη Εβδ.</button>
+              <button class="seg-btn" data-smode="current">Τρέχουσα Εβδ.</button>
+            </div>
+            <div class="small-muted" id="storeSelectHint" style="margin-bottom:6px; font-weight:700;">Επίλεξε από πού θα ψωνίσεις:</div>
+            <div class="store-grid" id="storeGrid"></div>
+            <div class="mix-bar active" id="mixBar" onclick="toggleGroupByStore()" style="margin-bottom:0;">
+              <div>
+                <strong style="color:var(--kyr);" id="mixTitle">Έξυπνος Διαχωρισμός</strong>
+                <div class="small-muted" id="mixSub">Πάτα για προβολή ανά κατάστημα ή κατηγορία</div>
+              </div>
+              <div style="text-align:right; white-space:nowrap;">
+                <div id="mixSaveVal" class="small-muted" style="color:var(--amber); font-weight:700;"></div>
+              </div>
+            </div>
+          </div>
+        </details>
 
-      <div class="shop-add-drawer hidden" id="customAddDrawer">
-        <input type="text" class="text-input" id="customItemInput" placeholder="Όνομα επιπλέον προϊόντος..." style="height:38px; padding:0 11px; font-size:13.5px;" />
-        <button class="icon-btn accent" id="addCustomItemBtn" style="height:38px; padding:0 14px;">Προσθήκη</button>
-      </div>
+        <div class="shop-toolbar">
+          <input type="text" class="text-input" id="shopSearch" placeholder="Αναζήτηση (π.χ. κοτόπουλο, tvaroh)..." />
+          <button type="button" class="shop-add-toggle" id="toggleCustomAddBtn">+ Προϊόν</button>
+        </div>
 
-      <div class="segmented" id="shopFilter">
-        <button class="seg-btn active" data-sfilter="all" data-i18n="shopAll">Λίστα</button>
-        <button class="seg-btn" data-sfilter="todo" data-i18n="shopTodo">Στοκ</button>
-        <button class="seg-btn" data-sfilter="done" data-i18n="shopDone">Αγορασμένα</button>
-      </div>
+        <div class="shop-add-drawer hidden" id="customAddDrawer">
+          <input type="text" class="text-input" id="customItemInput" placeholder="Όνομα επιπλέον προϊόντος..." style="height:38px; padding:0 11px; font-size:13.5px;" />
+          <button class="icon-btn accent" id="addCustomItemBtn" style="height:38px; padding:0 14px;">Προσθήκη</button>
+        </div>
 
-      <!-- Category Filter Pills & Grouping Toggle -->
-      <div class="shop-cat-bar" id="shopCatBar"></div>
+        <div class="segmented" id="shopFilter">
+          <button class="seg-btn active" data-sfilter="all" data-i18n="shopAll">Λίστα</button>
+          <button class="seg-btn" data-sfilter="todo" data-i18n="shopTodo">Στοκ</button>
+          <button class="seg-btn" data-sfilter="done" data-i18n="shopDone">Αγορασμένα</button>
+        </div>
 
-      <div id="shopList"></div>
+        <!-- Category Filter Pills & Grouping Toggle -->
+        <div class="shop-cat-bar" id="shopCatBar"></div>
 
-      <button class="subtle-reset-link" id="resetShopBtn">↺ Επαναφορά λίστας εβδομάδας</button>
+        <div id="shopList"></div>
+
+        <button class="subtle-reset-link" id="resetShopBtn">↺ Επαναφορά λίστας εβδομάδας</button>
+      </div><!-- /.shop-workspace -->
     </section>
 
     <!-- TAB 3: COOKING & RECIPES -->
@@ -2582,9 +2876,61 @@
     </div>
   </div>
 
+  <!-- Slide-Out Side Drawer -->
+  <div class="side-drawer-backdrop" id="sideDrawer">
+    <aside class="side-drawer-panel" id="sideDrawerPanel" role="dialog" aria-label="Μενού NutriPlan">
+      <div class="drawer-head">
+        <div class="drawer-brand-row">
+          <div class="drawer-logo">
+            <svg viewBox="0 0 36 36" style="width:100%;height:100%;display:block;">
+              <path d="M18 4 A14 14 0 1 0 32 18" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M32 18 A14 14 0 0 0 18 4" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+              <polygon points="18,10 23,18 18,26 13,18" fill="#f8fafc"/>
+              <polygon points="18,14 20.5,18 18,22 15.5,18" fill="#10b981"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title" style="font-size:18px;">NutriPlan</div>
+            <div class="brand-sub" style="font-size:12px;">Στέργιος & Κίκα • Πράγα</div>
+          </div>
+        </div>
+        <button type="button" class="close-btn" id="closeSideDrawerBtn" aria-label="Κλείσιμο"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+
+      <div class="drawer-action-list">
+        <button type="button" class="drawer-action-btn accent" id="shareBtn">
+          <span class="drawer-action-left">
+            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <span>Sync</span>
+          </span>
+          <span id="drawerSyncStatus" style="font-size:11.5px; opacity:0.85;">Ρυθμίσεις</span>
+        </button>
+
+        <button type="button" class="drawer-action-btn" id="themeBtn" title="Αλλαγή θέματος" aria-label="Αλλαγή θέματος">
+          <span class="drawer-action-left" id="themeBtnInner"></span>
+          <span class="small-muted" id="themeBtnState"></span>
+        </button>
+      </div>
+
+      <div class="drawer-footer">
+        NutriPlan • Στέργιος & Κίκα • Πράγα<br>
+        <span style="opacity:0.75;">Σύρε αριστερά / δεξιά για εναλλαγή καρτελών</span>
+      </div>
+    </aside>
+  </div>
+
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <div class="nav-inner">
+      <button type="button" class="nav-brand-btn" id="openSideDrawerBtn" title="Μενού NutriPlan" aria-label="Μενού NutriPlan">
+        <svg viewBox="0 0 36 36" style="width:100%;height:100%;display:block;">
+          <path d="M18 4 A14 14 0 1 0 32 18" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M32 18 A14 14 0 0 0 18 4" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+          <polygon points="18,10 23,18 18,26 13,18" fill="#f8fafc"/>
+          <polygon points="18,14 20.5,18 18,22 15.5,18" fill="#10b981"/>
+        </svg>
+        <span class="nav-brand-dot hidden" id="navSyncDot"></span>
+      </button>
       <button class="nav-btn active" data-tab="meals">
         <span class="nav-ico">
           <svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
@@ -3241,6 +3587,21 @@
     </div>
   </div>
 
+  <!-- MODAL 14: BUDGET OVERVIEW -->
+  <div class="modal-backdrop" id="budgetOverviewModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Budget</div>
+        <button class="close-btn" onclick="closeModal('budgetOverviewModal')"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom:8px;">
+        <button class="icon-btn" id="openCalFromShopBtn" style="height:30px; font-size:12px; padding:0 10px;">📅 <span id="budgetMonthTag">Μήνας</span></button>
+        <button class="icon-btn" id="openBudgetSettingsBtn" style="height:30px; font-size:12px; padding:0 10px;">⚙️ Όρια</button>
+      </div>
+      <div id="budgetContent"></div>
+    </div>
+  </div>
+
 <script>
 // ================= DATA =================
 const DAYS = [
@@ -3766,9 +4127,17 @@ const SVG_MOON = '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 
 const SVG_CLOUD_ON = '<svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
 
 function applyTheme() {
-  document.documentElement.setAttribute('data-theme', state.theme || 'dark');
-  document.getElementById('themeBtn').innerHTML = state.theme === 'light' ? SVG_MOON : SVG_SUN;
-  document.getElementById('theme-color-meta').setAttribute('content', state.theme === 'light' ? '#ffffff' : '#090d16');
+  const isLight = state.theme === 'light';
+  document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+  const inner = document.getElementById('themeBtnInner');
+  const stEl = document.getElementById('themeBtnState');
+  if (inner) {
+    inner.innerHTML = isLight
+      ? `${SVG_MOON}<span>Σκούρο Θέμα</span>`
+      : `${SVG_SUN}<span>Φωτεινό Θέμα</span>`;
+  }
+  if (stEl) stEl.textContent = isLight ? 'Φωτεινό' : 'Σκούρο';
+  document.getElementById('theme-color-meta').setAttribute('content', isLight ? '#eef2f6' : '#090d16');
 }
 
 document.getElementById('themeBtn').addEventListener('click', () => {
@@ -5553,6 +5922,8 @@ function renderShopTab() {
   }));
 
   document.getElementById('shopCountBadge').textContent = `${boughtItems} / ${totalItems}`;
+  const hubSub = document.getElementById('shopHubCountSub');
+  if (hubSub) hubSub.textContent = `${boughtItems} / ${totalItems}`;
 
   // Multi-store selector cards (2x2)
   document.getElementById('storeGrid').innerHTML = ['rohlik', 'tesco', 'albert', 'butcher'].map(st => {
@@ -6010,18 +6381,22 @@ function updateFbUI() {
   const form = document.getElementById('fbConfigForm');
   const bar = document.getElementById('fbConnectedBar');
   const shareBtn = document.getElementById('shareBtn');
+  const dStatus = document.getElementById('drawerSyncStatus');
+  const navDot = document.getElementById('navSyncDot');
   if (active) {
     badge.textContent = '🟢 Ενεργό (' + room + ')';
     badge.style.color = 'var(--kyr)';
     form.classList.add('hidden');
     bar.classList.remove('hidden');
-    shareBtn.innerHTML = SVG_CLOUD_ON + '<span>Sync</span>';
+    if (dStatus) dStatus.textContent = '● Live';
+    if (navDot) navDot.classList.remove('hidden');
   } else {
     badge.textContent = '⚪ Ανενεργό';
     badge.style.color = 'var(--text-muted)';
     form.classList.remove('hidden');
     bar.classList.add('hidden');
-    shareBtn.innerHTML = SVG_CLOUD_ON + '<span>Sync</span>';
+    if (dStatus) dStatus.textContent = 'Ρυθμίσεις';
+    if (navDot) navDot.classList.add('hidden');
   }
 }
 
@@ -6163,6 +6538,7 @@ function checkUrlAutoSync() {
 }
 
 document.getElementById('shareBtn').addEventListener('click', () => {
+  closeSideDrawer();
   updateFbUI();
   openModal('shareModal');
 });
@@ -6249,58 +6625,106 @@ document.getElementById('importSyncBtn').addEventListener('click', () => {
   }
 });
 
-// ================= COLLAPSIBLE TOPBAR =================
-let _topbarCollapsed = false;
-let _topbarManualUntil = 0;
+// ================= SIDE DRAWER =================
+function openSideDrawer() {
+  haptic(8);
+  updateFbUI();
+  document.getElementById('sideDrawer')?.classList.add('open');
+}
+function closeSideDrawer() {
+  document.getElementById('sideDrawer')?.classList.remove('open');
+}
+document.getElementById('openSideDrawerBtn')?.addEventListener('click', openSideDrawer);
+document.getElementById('closeSideDrawerBtn')?.addEventListener('click', closeSideDrawer);
+document.getElementById('sideDrawer')?.addEventListener('click', (e) => {
+  if (e.target.id === 'sideDrawer') closeSideDrawer();
+});
 
-function setTopbarCollapsed(collapsed) {
-  _topbarCollapsed = !!collapsed;
-  const bar = document.getElementById('mainTopbar');
-  if (bar) bar.classList.toggle('collapsed', _topbarCollapsed);
+// Swipe left on side drawer to close it
+(function() {
+  let sx = 0, sy = 0;
+  const panel = document.getElementById('sideDrawer');
+  if (!panel) return;
+  panel.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, { passive: true });
+  panel.addEventListener('touchend', (e) => {
+    if (!panel.classList.contains('open') || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (dx < -45 && Math.abs(dx) > Math.abs(dy) * 1.2) closeSideDrawer();
+  }, { passive: true });
+})();
+
+// ================= TABS & HORIZONTAL SWIPE NAVIGATION =================
+const TAB_ORDER = ['meals', 'shop', 'cook', 'progress'];
+let activeTab = 'meals';
+
+function switchTab(tab) {
+  if (!TAB_ORDER.includes(tab)) return;
+  activeTab = tab;
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  document.getElementById('tab-meals').classList.toggle('hidden', tab !== 'meals');
+  document.getElementById('tab-shop').classList.toggle('hidden', tab !== 'shop');
+  document.getElementById('tab-cook').classList.toggle('hidden', tab !== 'cook');
+  document.getElementById('tab-progress').classList.toggle('hidden', tab !== 'progress');
+  const isMeals = tab === 'meals';
+  const isShop = tab === 'shop';
+  document.getElementById('personDock')?.classList.toggle('hidden', !isMeals);
+  document.body.classList.toggle('meals-tab-active', isMeals);
+  document.body.classList.toggle('shop-tab-active', isShop);
+  syncShopModeUI();
+  if (tab === 'shop') renderShopTab();
+  if (tab === 'cook') renderCookTab();
+  if (tab === 'progress') renderProgressTab();
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-document.getElementById('brandToggleBtn').addEventListener('click', () => {
-  haptic(8);
-  const next = !_topbarCollapsed;
-  setTopbarCollapsed(next);
-  if (!next) {
-    // Brief cooldown so opening it doesn't immediately re-collapse from tiny scroll jitter
-    _topbarManualUntil = Date.now() + 800;
-  }
-});
-
-let _lastScrollY = 0;
-window.addEventListener('scroll', () => {
-  const y = window.scrollY || 0;
-  if (!_topbarCollapsed && y > 24 && y > _lastScrollY && Date.now() > _topbarManualUntil) {
-    setTopbarCollapsed(true);
-  }
-  _lastScrollY = y;
-}, { passive: true });
-
-// ================= TABS =================
 document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    const tab = btn.dataset.tab;
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-meals').classList.toggle('hidden', tab !== 'meals');
-    document.getElementById('tab-shop').classList.toggle('hidden', tab !== 'shop');
-    document.getElementById('tab-cook').classList.toggle('hidden', tab !== 'cook');
-    document.getElementById('tab-progress').classList.toggle('hidden', tab !== 'progress');
-    const isMeals = tab === 'meals';
-    const isShop = tab === 'shop';
-    document.getElementById('personDock')?.classList.toggle('hidden', !isMeals);
-    document.body.classList.toggle('meals-tab-active', isMeals);
-    document.body.classList.toggle('shop-tab-active', isShop);
-    syncShopModeUI();
-    setTopbarCollapsed(true);
-    if (tab === 'shop') renderShopTab();
-    if (tab === 'cook') renderCookTab();
-    if (tab === 'progress') renderProgressTab();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    haptic(8);
+    switchTab(btn.dataset.tab);
   });
 });
+
+(function() {
+  let startX = 0, startY = 0, startTime = 0, blocked = false;
+  const ignoreSel = '.shop-cat-bar, .chip-row, .beer-tabs, .metric-tabs, input, textarea, select';
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { blocked = true; return; }
+    if (document.querySelector('.modal-backdrop.open, .confirm-backdrop.open, .side-drawer-backdrop.open')) {
+      blocked = true; return;
+    }
+    if (e.target && e.target.closest && e.target.closest(ignoreSel)) {
+      blocked = true; return;
+    }
+    blocked = false;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startTime = Date.now();
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (blocked || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    const dt = Date.now() - startTime;
+    if (dt < 650 && Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+      const idx = TAB_ORDER.indexOf(activeTab);
+      if (dx < 0 && idx < TAB_ORDER.length - 1) {
+        haptic(8);
+        switchTab(TAB_ORDER[idx + 1]);
+      } else if (dx > 0 && idx > 0) {
+        haptic(8);
+        switchTab(TAB_ORDER[idx - 1]);
+      }
+    }
+  }, { passive: true });
+})();
 
 // Close modal on backdrop click
 document.querySelectorAll('.modal-backdrop').forEach(bg => {
@@ -6633,8 +7057,8 @@ function buildScaleMetricSvg(entries, metricKey, color) {
     const showLbl = idx === 0 || idx === coords.length - 1 || idx === Math.floor(coords.length / 2);
     return `
       <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="${color}" />
-      ${showVal ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 7).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">${c.val.toFixed(meta.dec)}</text>` : ''}
-      ${showLbl ? `<text x="${c.x.toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="#94a3b8" font-size="9">${c.lbl}</text>` : ''}
+      ${showVal ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 7).toFixed(1)}" text-anchor="middle" fill="var(--text-soft)" font-size="9.5" font-weight="700">${c.val.toFixed(meta.dec)}</text>` : ''}
+      ${showLbl ? `<text x="${c.x.toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="var(--text-muted)" font-size="9">${c.lbl}</text>` : ''}
     `;
   }).join('');
 
@@ -7186,7 +7610,7 @@ function renderBudgetCard() {
 
   const b = calcBudgetStats(selectedDate);
   const bq = document.getElementById('budgetQuickTag');
-  if (bq) bq.textContent = `${b.weekSpent.toLocaleString('el-GR')} / ${b.weeklyLimit.toLocaleString('el-GR')} Kč`;
+  if (bq) bq.textContent = `${b.weekSpent.toLocaleString('el-GR')} Kč`;
   const wPct = Math.min(100, Math.round((b.weekSpent / Math.max(1, b.weeklyLimit)) * 100));
   const mPct = Math.min(100, Math.round((b.monthSpent / Math.max(1, b.monthlyLimit)) * 100));
   const wCls = b.weekSpent > b.weeklyLimit ? 'over' : (wPct >= 80 ? 'warn' : '');
@@ -7277,33 +7701,41 @@ function syncShopModeUI() {
   const stockOn = document.body.classList.contains('stock-focus');
   const isShopTab = !document.getElementById('tab-shop').classList.contains('hidden');
 
-  const sBtn = document.getElementById('shopFocusBtn');
-  const sLbl = document.getElementById('shopFocusLbl');
-  if (sBtn) sBtn.classList.toggle('active', shopOn);
-  if (sLbl) sLbl.textContent = shopOn ? 'Έξοδος Αγορών' : 'Λειτουργία Αγορών';
-
-  const kBtn = document.getElementById('stockFocusBtn');
-  const kLbl = document.getElementById('stockFocusLbl');
-  if (kBtn) kBtn.classList.toggle('active', stockOn);
-  if (kLbl) kLbl.textContent = stockOn ? 'Έξοδος Στοκ' : 'Έλεγχος Στοκ';
+  const exitLbl = document.getElementById('shopExitLbl');
+  if (exitLbl) exitLbl.textContent = stockOn ? 'Έξοδος Στοκ' : 'Έξοδος Αγορών';
 
   document.getElementById('shopFilterDock')?.classList.toggle('hidden', !(stockOn && isShopTab));
 }
 
+function exitShopFocusModes() {
+  haptic(8);
+  document.body.classList.remove('shop-focus', 'stock-focus');
+  syncShopModeUI();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
 function toggleShopFocusMode() {
   haptic(10);
-  const next = !document.body.classList.contains('shop-focus');
-  document.body.classList.toggle('shop-focus', next);
-  if (next) document.body.classList.remove('stock-focus');
+  document.body.classList.add('shop-focus');
+  document.body.classList.remove('stock-focus');
+  setShopFilter('all');
   syncShopModeUI();
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function toggleStockFocusMode() {
   haptic(10);
-  const next = !document.body.classList.contains('stock-focus');
-  document.body.classList.toggle('stock-focus', next);
-  if (next) document.body.classList.remove('shop-focus');
+  document.body.classList.add('stock-focus');
+  document.body.classList.remove('shop-focus');
+  setShopFilter('todo');
   syncShopModeUI();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function openBudgetOverviewModal() {
+  haptic(8);
+  renderBudgetCard();
+  openModal('budgetOverviewModal');
 }
 
 document.getElementById('openReceiptBtn').addEventListener('click', () => {
@@ -7651,7 +8083,7 @@ function buildBarChartSvg(items, limitVal, barColor) {
     const valLbl = it.val > 0 ? (it.val >= 1000 ? (it.val / 1000).toFixed(1) + 'k' : String(it.val)) : '';
     return `
       <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3.5" fill="${fill}" fill-opacity="0.9" />
-      ${valLbl ? `<text x="${cx.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="700">${valLbl}</text>` : ''}
+      ${valLbl ? `<text x="${cx.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" fill="var(--text-soft)" font-size="8.5" font-weight="700">${valLbl}</text>` : ''}
       <text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${it.highlight ? '#10b981' : '#94a3b8'}" font-size="8.5" font-weight="${it.highlight ? '800' : '600'}">${it.label}</text>
     `;
   }).join('');
@@ -8838,4 +9270,4 @@ pullFromFirebase(false);
 </body>
 </html>
 
-<!-- build: 2026-12-19-premium-v9 -->
+<!-- build: 2026-12-19-premium-v11 -->
