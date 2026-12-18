@@ -1697,7 +1697,9 @@
         </div>
       </div>
 
-      <label class="field-label">Τι θα αφαιρέσεις από τη μέρα (χωρίς να χάσεις πρωτεΐνη);</label>
+      <div id="pivoDayContext" class="info-box" style="font-size:12px; padding:9px 11px; margin:10px 0 6px;"></div>
+
+      <label class="field-label" style="margin-top:6px;">Επιλογές ανταλλαγής από τα υπόλοιπα γεύματα σήμερα:</label>
       <div id="swapOptions"></div>
 
       <div class="balance-banner" id="pivoBalance">Χρειάζεσαι ακόμα -215 kcal ανταλλαγή</div>
@@ -3038,16 +3040,163 @@ document.querySelectorAll('#personFilter .seg-btn').forEach(btn => {
   });
 });
 
-// ================= PIVO TRADE =================
+// ================= PIVO TRADE (DYNAMIC & MEAL-AWARE) =================
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+let _currentPivoSwaps = [];
+
+function buildDynamicPivoSwaps(dateStr, p) {
+  const dayObj = getDayTemplate(dateStr);
+  const unchecked = dayObj.meals
+    .filter(rawM => !state.checked[`${dateStr}_${rawM.key}_${p}`])
+    .map(rawM => getMealData(dateStr, rawM));
+
+  const swaps = [];
+
+  unchecked.forEach(m => {
+    const mealData = m[p];
+    if (!mealData || mealData.kcal <= 0) return;
+    const txt = mealData.text || '';
+    const shortTitle = m.title.replace(/^[^\s]+\s*/, '');
+
+    // Option 1: Full skip for Snack (Απογευματινό) or light meals
+    if (m.key === 'sn') {
+      swaps.push({
+        id: `skip_${m.key}`,
+        mealKey: m.key,
+        action: 'skip',
+        shortNote: `Skip ${shortTitle}`,
+        label: `⏭️ Skip ${shortTitle} (ολόκληρο)`,
+        kcal: mealData.kcal,
+        prot: mealData.prot || 0
+      });
+    }
+
+    // Option 2: Smart ingredient trims based on what is ACTUALLY in this unchecked meal
+    if (/τορτίγ/i.test(txt)) {
+      swaps.push({
+        id: `trim_${m.key}_tortilla`,
+        mealKey: m.key,
+        action: 'trim',
+        shortNote: 'Χωρίς τορτίγια',
+        label: `Χωρίς τορτίγια ολικής (${shortTitle})`,
+        kcal: Math.min(170, Math.max(80, mealData.kcal - 150))
+      });
+    }
+    if (/ρύζ|κινόα|πατάτες|γλυκοπατάτ/i.test(txt)) {
+      const carbName = /γλυκοπατάτ/i.test(txt) ? 'γλυκοπατάτα' : (/πατάτες/i.test(txt) ? 'πατάτες' : 'ρύζι/κινόα');
+      swaps.push({
+        id: `trim_${m.key}_carb`,
+        mealKey: m.key,
+        action: 'trim',
+        shortNote: `Μισό ${carbName}`,
+        label: `Μισό ${carbName} (${shortTitle})`,
+        kcal: Math.min(135, Math.max(70, mealData.kcal - 150))
+      });
+    }
+    if (/ψωμ|παξιμάδ|φρυγαν|ρυζογκοφρέτ/i.test(txt)) {
+      const breadName = /παξιμάδ|φρυγαν/i.test(txt) ? 'παξιμάδια' : (/ρυζογκοφρέτ/i.test(txt) ? 'ρυζογκοφρέτες' : 'ψωμί');
+      swaps.push({
+        id: `trim_${m.key}_bread`,
+        mealKey: m.key,
+        action: 'trim',
+        shortNote: `Χωρίς ${breadName}`,
+        label: `Χωρίς ${breadName} (${shortTitle})`,
+        kcal: Math.min(140, Math.max(70, mealData.kcal - 120))
+      });
+    }
+    if (/ελαιόλαδ|λάδι/i.test(txt)) {
+      const isTbsp = /κ\.σ\./i.test(txt);
+      swaps.push({
+        id: `trim_${m.key}_oil`,
+        mealKey: m.key,
+        action: 'trim',
+        shortNote: isTbsp ? '−1 κ.σ. λάδι' : 'Χωρίς λάδι',
+        label: `${isTbsp ? '−1 κ.σ. ελαιόλαδο' : 'Χωρίς ελαιόλαδο'} (${shortTitle})`,
+        kcal: isTbsp ? 115 : 55
+      });
+    }
+    if (/eidam|gouda|φέτα|καρύδ|αμύγδαλ|αβοκάντ|ταχίν|φυστικοβούτ/i.test(txt) && m.key !== 'sn') {
+      swaps.push({
+        id: `trim_${m.key}_fat`,
+        mealKey: m.key,
+        action: 'trim',
+        shortNote: 'Χωρίς τυρί/καρπούς/αβοκάντο',
+        label: `Χωρίς τυρί / ξηρούς καρπούς / αβοκάντο (${shortTitle})`,
+        kcal: 95
+      });
+    }
+    if (/μήλο|μπανάν|πορτοκάλ|φρούτο|μούρ/i.test(txt) && m.key !== 'sn') {
+      swaps.push({
+        id: `trim_${m.key}_fruit`,
+        mealKey: m.key,
+        action: 'trim',
+        shortNote: 'Χωρίς φρούτο',
+        label: `Χωρίς φρούτο (${shortTitle})`,
+        kcal: 90
+      });
+    }
+
+    // Option 3: Full skip for Dinner / Breakfast if user wants a big trade
+    if (m.key === 'di' || m.key === 'bf') {
+      swaps.push({
+        id: `skip_${m.key}`,
+        mealKey: m.key,
+        action: 'skip',
+        shortNote: `Skip ${shortTitle}`,
+        label: `⏭️ Skip ${shortTitle} (ολόκληρο)`,
+        kcal: mealData.kcal,
+        prot: mealData.prot || 0
+      });
+    }
+  });
+
+  return { unchecked, swaps };
+}
+
+function renderPivoContextAndSwaps() {
+  const ctx = getPersonDayContext(selectedDate, pivoPerson);
+  const { unchecked, swaps } = buildDynamicPivoSwaps(selectedDate, pivoPerson);
+  _currentPivoSwaps = swaps;
+
+  // Prune any selectedSwaps that no longer exist for this person
+  const validIds = new Set(swaps.map(s => s.id));
+  selectedSwaps.forEach(id => { if (!validIds.has(id)) selectedSwaps.delete(id); });
+
+  const whoName = pivoPerson === 'kyr' ? 'Κυριακή' : 'Στέργιος';
+  const remColor = ctx.remainingKcal >= 0 ? 'var(--kyr)' : 'var(--danger)';
+  const ctxBox = document.getElementById('pivoDayContext');
+  if (ctxBox) {
+    ctxBox.innerHTML =
+      `<strong>${whoName}:</strong> Έχεις φάει <strong>${ctx.stats.eatenKcal} / ${ctx.stats.targetKcal} kcal</strong> ` +
+      `(υπόλοιπο: <strong style="color:${remColor}">${ctx.remainingKcal} kcal</strong>)<br>` +
+      `<span class="small-muted">${unchecked.length > 0
+        ? `Απομένουν ${unchecked.length} γεύματα σήμερα (${unchecked.map(m => m.title.replace(/^[^\s]+\s*/, '')).join(', ')}).`
+        : 'Έχουν ολοκληρωθεί όλα τα γεύματα της ημέρας — η μπύρα θα προστεθεί στο σύνολο.'}</span>`;
+  }
+
+  const box = document.getElementById('swapOptions');
+  if (swaps.length === 0) {
+    box.innerHTML = `<div class="small-muted" style="text-align:center; padding:8px 0;">Δεν απομένουν άλλα γεύματα σήμερα για ανταλλαγή.</div>`;
+  } else {
+    box.innerHTML = swaps.map(s => `
+      <div class="swap-option ${selectedSwaps.has(s.id) ? 'selected' : ''}" onclick="toggleSwap('${s.id}')">
+        <span>${selectedSwaps.has(s.id) ? '✅' : '⬜'} ${s.label}</span>
+        <strong style="color:var(--kyr); white-space:nowrap;">−${s.kcal} kcal</strong>
+      </div>
+    `).join('');
+  }
+  updatePivoBalance();
+}
 
 document.getElementById('openPivoBtn').addEventListener('click', () => {
   beerQty = 1;
   selectedSwaps.clear();
+  pivoPerson = personFilter === 'kyr' ? 'kyr' : 'ster';
+  document.querySelectorAll('#pivoPersonSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.pp === pivoPerson));
   document.getElementById('beerQtyVal').textContent = beerQty;
-  renderPivoSwaps();
-  updatePivoBalance();
+  renderPivoContextAndSwaps();
   openModal('pivoModal');
 });
 
@@ -3056,6 +3205,8 @@ document.querySelectorAll('#pivoPersonSeg .seg-btn').forEach(btn => {
     document.querySelectorAll('#pivoPersonSeg .seg-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     pivoPerson = btn.dataset.pp;
+    selectedSwaps.clear();
+    renderPivoContextAndSwaps();
   });
 });
 
@@ -3067,20 +3218,24 @@ function changeBeerQty(d) {
   updatePivoBalance();
 }
 
-function renderPivoSwaps() {
-  document.getElementById('swapOptions').innerHTML = PIVO_SWAPS.map(s => `
-    <div class="swap-option ${selectedSwaps.has(s.id) ? 'selected' : ''}" onclick="toggleSwap('${s.id}')">
-      <span>${selectedSwaps.has(s.id) ? '✅' : '⬜'} ${s.label}</span>
-      <strong style="color:var(--kyr); white-space:nowrap;">−${s.kcal} kcal</strong>
-    </div>
-  `).join('');
-}
-
 function toggleSwap(id) {
-  if (selectedSwaps.has(id)) selectedSwaps.delete(id);
-  else selectedSwaps.add(id);
-  renderPivoSwaps();
-  updatePivoBalance();
+  const clicked = _currentPivoSwaps.find(s => s.id === id);
+  if (!clicked) return;
+
+  if (selectedSwaps.has(id)) {
+    selectedSwaps.delete(id);
+  } else {
+    // If user selects full skip of a meal, deselect individual trims of the same meal (and vice versa)
+    if (clicked.action === 'skip') {
+      _currentPivoSwaps.forEach(s => {
+        if (s.mealKey === clicked.mealKey && s.action === 'trim') selectedSwaps.delete(s.id);
+      });
+    } else {
+      selectedSwaps.delete(`skip_${clicked.mealKey}`);
+    }
+    selectedSwaps.add(id);
+  }
+  renderPivoContextAndSwaps();
 }
 
 function getPivoNet() {
@@ -3088,7 +3243,7 @@ function getPivoNet() {
   const beerTotal = perBeer * beerQty;
   let swapTotal = 0;
   selectedSwaps.forEach(id => {
-    const f = PIVO_SWAPS.find(s => s.id === id);
+    const f = _currentPivoSwaps.find(s => s.id === id);
     if (f) swapTotal += f.kcal;
   });
   return { beerTotal, swapTotal, net: beerTotal - swapTotal };
@@ -3096,33 +3251,82 @@ function getPivoNet() {
 
 function updatePivoBalance() {
   const { beerTotal, swapTotal, net } = getPivoNet();
+  const ctx = getPersonDayContext(selectedDate, pivoPerson);
+  const afterDayRem = ctx.remainingKcal - net;
   const el = document.getElementById('pivoBalance');
   if (net <= 0) {
     el.className = 'balance-banner ok';
-    el.textContent = `Ισοφαρίστηκε! (${net} kcal) Na zdraví! 🍻`;
+    el.textContent = `Ισοφαρίστηκε! (Μπύρα +${beerTotal} | Ανταλλαγές −${swapTotal} kcal) Na zdraví! 🍻`;
+  } else if (afterDayRem >= 0) {
+    el.className = 'balance-banner ok';
+    el.textContent = `Μπύρα: +${beerTotal} kcal | Ανταλλαγές: −${swapTotal} kcal → Χωράει στον στόχο (υπόλοιπο ημέρας ${afterDayRem} kcal) 🍻`;
   } else {
     el.className = 'balance-banner';
-    el.textContent = `Μπύρα: +${beerTotal} kcal | Ανταλλαγές: −${swapTotal} kcal → Υπόλοιπο: +${net} kcal`;
+    el.textContent = `Μπύρα: +${beerTotal} kcal | Ανταλλαγές: −${swapTotal} kcal → Υπόλοιπο: +${net} kcal (ημέρα: +${Math.abs(afterDayRem)} kcal)`;
   }
 }
 
 document.getElementById('savePivoBtn').addEventListener('click', () => {
   const sel = document.getElementById('beerType');
   const beerName = sel.options[sel.selectedIndex].text.split('—')[0].trim();
-  const { net } = getPivoNet();
+  const { beerTotal, swapTotal } = getPivoNet();
+
+  // 1. Apply selected swaps directly to today's meals (skip or trim)
+  const chosenSwaps = _currentPivoSwaps.filter(s => selectedSwaps.has(s.id));
+  if (chosenSwaps.length > 0) {
+    if (!state.overrides) state.overrides = {};
+    const dayObj = getDayTemplate(selectedDate);
+    const byMeal = {};
+    chosenSwaps.forEach(s => {
+      if (!byMeal[s.mealKey]) byMeal[s.mealKey] = [];
+      byMeal[s.mealKey].push(s);
+    });
+
+    Object.entries(byMeal).forEach(([mealKey, list]) => {
+      const rawM = dayObj.meals.find(m => m.key === mealKey);
+      if (!rawM) return;
+      const curM = getMealData(selectedDate, rawM);
+      const ovKey = `${selectedDate}_${mealKey}`;
+      const existing = state.overrides[ovKey] || { kyr: Object.assign({}, curM.kyr), ster: Object.assign({}, curM.ster) };
+      const isSkip = list.some(x => x.action === 'skip');
+
+      if (isSkip) {
+        existing[pivoPerson] = {
+          text: 'Παραλείφθηκε (Pivo Trade 🍺)',
+          kcal: 0,
+          prot: 0
+        };
+        state.checked[`${selectedDate}_${mealKey}_${pivoPerson}`] = true;
+      } else {
+        const trimKcal = list.reduce((a, b) => a + b.kcal, 0);
+        const notes = list.map(x => x.shortNote).join(', ');
+        existing[pivoPerson] = {
+          text: `${curM[pivoPerson].text} [🍺 Pivo Trade: ${notes}]`,
+          kcal: Math.max(0, curM[pivoPerson].kcal - trimKcal),
+          prot: curM[pivoPerson].prot
+        };
+      }
+      state.overrides[ovKey] = existing;
+    });
+  }
+
+  // 2. Log the beer itself with its actual calories (since swaps were deducted directly from the meals)
   if (!state.extras[selectedDate]) state.extras[selectedDate] = [];
+  const tradeTag = chosenSwaps.length ? ` (ανταλλαγή −${swapTotal} kcal)` : '';
   state.extras[selectedDate].push({
     id: 'p_' + Date.now(),
     person: pivoPerson,
     type: 'pivo',
-    label: `${beerQty}× ${beerName}${selectedSwaps.size ? ` (${selectedSwaps.size} trade)` : ''}`,
-    kcal: net,
+    label: `${beerQty}× ${beerName}${tradeTag}`,
+    kcal: beerTotal,
     prot: 0
   });
+
   saveState();
   closeModal('pivoModal');
   renderMealsTab();
-  showToast('Na zdraví! 🍻 Καταχωρήθηκε');
+  showToast('Na zdraví! 🍻 Ενημερώθηκαν και τα γεύματα');
+  if (chosenSwaps.length > 0) scheduleShopPlanSync();
 });
 
 // ================= AI PHOTO SCAN =================
