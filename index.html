@@ -1661,6 +1661,110 @@
       border-color: var(--kyr);
       color: var(--kyr);
     }
+
+    /* ================= COHESIVE UX ARCHITECTURE ================= */
+    /* Next/Active meal subtle highlight */
+    .meal-card.next-meal {
+      border-color: rgba(16, 185, 129, 0.42);
+      box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.14), 0 10px 28px rgba(0, 0, 0, 0.36);
+    }
+    .next-pill {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--kyr-bg);
+      color: var(--kyr);
+      border: 1px solid var(--kyr-border);
+    }
+
+    /* Compact 3-button Shop Dock */
+    .shop-dock {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .dock-btn.receipt .dock-ico-wrap { background: var(--kyr-bg); color: var(--kyr); border: 1px solid var(--kyr-border); }
+    .dock-btn.deals .dock-ico-wrap { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .dock-btn.ai-list .dock-ico-wrap { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+
+    /* Collapsible sleek drawer cards (Stores & Budget details) */
+    details.ux-drawer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), var(--shadow);
+    }
+    details.ux-drawer > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    details.ux-drawer > summary::-webkit-details-marker { display: none; }
+    details.ux-drawer .drawer-chev {
+      transition: transform 0.18s ease;
+      color: var(--text-muted);
+    }
+    details.ux-drawer[open] .drawer-chev { transform: rotate(180deg); }
+    details.ux-drawer .drawer-body { margin-top: 10px; }
+
+    /* Sleek Chef Banner */
+    .chef-banner {
+      width: 100%;
+      border: 1px solid var(--purple-border);
+      background: linear-gradient(135deg, rgba(167,139,250,0.14), var(--card));
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .chef-banner:active { transform: scale(0.98); }
+
+    /* Progress Sub-tabs */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .sub-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .sub-tab-btn.active {
+      background: var(--card-2);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
   </style>
 </head>
 <body>
@@ -1831,48 +1935,31 @@
       </div>
 
       <div class="shop-focus-hide">
-      <!-- Weekly & Monthly Budget Card -->
-      <div class="budget-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <div class="meal-title" style="font-size:14.5px;">💰 Budget Εβδομάδας & Μήνα</div>
-          <div style="display:flex; gap:5px;">
-            <button class="icon-btn" id="openCalFromShopBtn" style="height:28px; font-size:11.5px; padding:0 8px;">📅 <span id="budgetMonthTag">Μήνας</span></button>
-            <button class="icon-btn" id="openBudgetSettingsBtn" style="height:28px; font-size:11.5px; padding:0 8px;">⚙️ Όρια</button>
-          </div>
-        </div>
-        <div id="budgetContent"></div>
+      <!-- Compact 3-Button Shop Action Dock -->
+      <div class="shop-dock">
+        <button class="dock-btn receipt" id="openReceiptBtn">
+          <span class="dock-ico-wrap">
+            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+          </span>
+          <span class="dock-lbl">Απόδειξη</span>
+        </button>
+        <button class="dock-btn deals" id="checkDealsBtn">
+          <span class="dock-ico-wrap">
+            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+          </span>
+          <span class="dock-lbl">Προσφορές</span>
+        </button>
+        <button class="dock-btn ai-list" id="syncShopPlanBtn">
+          <span class="dock-ico-wrap">
+            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+          </span>
+          <span class="dock-lbl">Έξυπνη Λίστα</span>
+        </button>
       </div>
 
-      <!-- Quick Actions: Receipt AI Scan & Weekly Deals -->
-      <div class="quick-actions" style="margin-bottom:10px;">
-        <button class="action-card scan" id="openReceiptBtn" style="border-color:var(--kyr-border); background:linear-gradient(135deg, var(--kyr-bg), var(--card));">
-          <span class="action-emoji">🧾</span>
-          <span>
-            <span class="action-title">Απόδειξη AI</span>
-            <span class="action-sub">Φώτο → Τιμές & Budget</span>
-          </span>
-        </button>
-        <button class="action-card pivo" id="checkDealsBtn" style="border-color:var(--purple-border); background:linear-gradient(135deg, var(--purple-bg), var(--card));">
-          <span class="action-emoji">🔍</span>
-          <span>
-            <span class="action-title">Προσφορές</span>
-            <span class="action-sub">Φυλλάδια εβδομάδας</span>
-          </span>
-        </button>
-      </div>
       <!-- Early-Out / Low Stock Alert Banner -->
       <div id="lowStockBanner" class="hidden"></div>
 
-      <!-- Shopping Plan Mode: Next Week (with leftovers) vs Current Week -->
-      <div class="segmented" id="shopModeSeg" style="grid-template-columns:1fr 1fr; margin-bottom:10px;">
-        <button class="seg-btn active" data-smode="next">📅 Επόμενη Εβδομάδα</button>
-        <button class="seg-btn" data-smode="current">🥗 Τρέχουσα Εβδ.</button>
-      </div>
-
-      <!-- Sync Shopping List with Meal Plan & Consumption -->
-      <button class="btn-secondary" id="syncShopPlanBtn" style="margin-bottom:10px; border-color:var(--purple-border); background:var(--purple-bg); color:var(--purple); font-weight:800;">
-        ✨ Έξυπνη Λίστα AI (με υπόλοιπα)
-      </button>
       <div id="shopSyncLoading" class="hidden" style="text-align:center; padding:8px 0; font-size:12.5px;">
         <span class="spinner"></span> Υπολογισμός λίστας βάσει γευμάτων & υπολοίπων...
       </div>
@@ -1883,19 +1970,57 @@
       </div>
       <div id="dealsBanner" class="hidden"></div>
 
-      <!-- Multi-Store Selector (2x2: tap to toggle stores you will shop from) -->
-      <div class="small-muted" id="storeSelectHint" style="margin-bottom:6px; font-weight:700;">🏪 Επίλεξε από πού θα ψωνίσεις (1 ή περισσότερα):</div>
-      <div class="store-grid" id="storeGrid"></div>
-      <div class="mix-bar active" id="mixBar" onclick="toggleGroupByStore()">
-        <div>
-          <strong style="color:var(--kyr);" id="mixTitle">💡 Έξυπνος Διαχωρισμός (Φτηνότερο / Προσφορά)</strong>
-          <div class="small-muted" id="mixSub">Πάτα για προβολή ανά κατάστημα ή ανά κατηγορία</div>
+      <!-- Collapsible Budget Drawer -->
+      <details class="ux-drawer">
+        <summary>
+          <span style="display:flex; align-items:center; gap:7px;">
+            <svg class="svg-ico" style="color:var(--kyr);" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+            Budget & Αποδείξεις
+          </span>
+          <span style="display:flex; align-items:center; gap:6px;">
+            <span id="budgetQuickTag" class="small-muted" style="font-weight:700;"></span>
+            <svg class="svg-ico sm drawer-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </summary>
+        <div class="drawer-body">
+          <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom:6px;">
+            <button class="icon-btn" id="openCalFromShopBtn" style="height:28px; font-size:11.5px; padding:0 8px;">📅 <span id="budgetMonthTag">Μήνας</span></button>
+            <button class="icon-btn" id="openBudgetSettingsBtn" style="height:28px; font-size:11.5px; padding:0 8px;">⚙️ Όρια</button>
+          </div>
+          <div id="budgetContent"></div>
         </div>
-        <div style="text-align:right; white-space:nowrap;">
-          <strong id="mixTotalVal" style="font-size:15px; color:var(--kyr);">~0 Kč</strong>
-          <div id="mixSaveVal" class="small-muted" style="color:var(--amber); font-weight:700;"></div>
+      </details>
+
+      <!-- Collapsible Stores & Plan Mode Drawer -->
+      <details class="ux-drawer">
+        <summary>
+          <span style="display:flex; align-items:center; gap:7px;">
+            <svg class="svg-ico" style="color:var(--ster);" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+            Καταστήματα & Πλάνο
+          </span>
+          <span style="display:flex; align-items:center; gap:6px;">
+            <strong id="mixTotalVal" style="font-size:13.5px; color:var(--kyr);">~0 Kč</strong>
+            <svg class="svg-ico sm drawer-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </summary>
+        <div class="drawer-body">
+          <div class="segmented" id="shopModeSeg" style="grid-template-columns:1fr 1fr; margin-bottom:10px;">
+            <button class="seg-btn active" data-smode="next">Επόμενη Εβδ.</button>
+            <button class="seg-btn" data-smode="current">Τρέχουσα Εβδ.</button>
+          </div>
+          <div class="small-muted" id="storeSelectHint" style="margin-bottom:6px; font-weight:700;">Επίλεξε από πού θα ψωνίσεις:</div>
+          <div class="store-grid" id="storeGrid"></div>
+          <div class="mix-bar active" id="mixBar" onclick="toggleGroupByStore()" style="margin-bottom:0;">
+            <div>
+              <strong style="color:var(--kyr);" id="mixTitle">Έξυπνος Διαχωρισμός</strong>
+              <div class="small-muted" id="mixSub">Πάτα για προβολή ανά κατάστημα ή κατηγορία</div>
+            </div>
+            <div style="text-align:right; white-space:nowrap;">
+              <div id="mixSaveVal" class="small-muted" style="color:var(--amber); font-weight:700;"></div>
+            </div>
+          </div>
         </div>
-      </div>
+      </details>
 
       </div><!-- /.shop-focus-hide -->
 
@@ -1936,14 +2061,16 @@
       </div>
 
       <div class="day-banner">
-        <div class="day-name">🍳 Μαγείρεμα & Συνταγές</div>
+        <div class="day-name">Μαγείρεμα & Συνταγές</div>
         <span class="cook-badge" id="cookWeekProgressBadge">0 / 5 ημέρες</span>
       </div>
 
-      <!-- AI Recipe & Weekly Meal Plan Chat Button -->
-      <button class="action-card coach" id="openCookChatBtn" style="margin-bottom:12px;">
+      <!-- Sleek AI Chef Banner -->
+      <button class="chef-banner" id="openCookChatBtn">
         <span style="display:flex; align-items:center; gap:10px;">
-          <span class="action-emoji">👨‍🍳</span>
+          <span class="dock-ico-wrap" style="background:var(--purple-bg); color:var(--purple); border:1px solid var(--purple-border);">
+            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+          </span>
           <span>
             <span class="action-title">AI Chef — Συνταγές Εβδομάδας</span>
             <span class="action-sub">Αλλαγή συνταγών → ενημερώνει Γεύματα & Ψώνια</span>
@@ -1952,89 +2079,107 @@
         <span class="macro-pill" style="color:var(--purple); border-color:var(--purple-border);">Άνοιγμα</span>
       </button>
 
+      <div class="segmented" id="cookFilterSeg" style="grid-template-columns:1fr 1fr; margin-bottom:12px;">
+        <button class="seg-btn active" data-cfilter="all">Όλη η Εβδομάδα (7)</button>
+        <button class="seg-btn" data-cfilter="cook">Μόνο Μαγείρεμα (5)</button>
+      </div>
+
       <div id="cookScheduleList"></div>
     </section>
 
     <!-- TAB 4: PROGRESS & INFO -->
     <section id="tab-progress" class="hidden">
       <div class="day-banner">
-        <div class="day-name">📊 Εβδομαδιαία Πρόοδος</div>
+        <div class="day-name">Πρόοδος & Προφίλ</div>
       </div>
 
-      <div id="weeklyStats"></div>
-
-      <!-- Spending Analytics Charts (Week / Month / Year) -->
-      <div class="meal-card">
-        <div class="meal-header" style="margin-bottom:8px;">
-          <div class="meal-title">💸 Γραφήματα Εξόδων (Kč)</div>
-          <span class="small-muted" id="spendChartYearLbl">2026</span>
-        </div>
-        <div class="segmented" id="spendChartSeg" style="margin-bottom:8px;">
-          <button class="seg-btn active" data-scmode="week">Εβδομάδες</button>
-          <button class="seg-btn" data-scmode="month">Μήνες</button>
-          <button class="seg-btn" data-scmode="year">Έτος</button>
-        </div>
-        <div id="spendChartContent"></div>
+      <div class="sub-tabs" id="progressSubTabs">
+        <button class="sub-tab-btn active" data-ptab="overview">Σύνοψη</button>
+        <button class="sub-tab-btn" data-ptab="body">Σώμα & Στόχοι</button>
+        <button class="sub-tab-btn" data-ptab="prefs">Προτιμήσεις</button>
       </div>
 
-      <!-- Smart Health & Scale-Driven Targets Card -->
-      <div class="meal-card" style="border-top:3px solid var(--purple);">
-        <div class="meal-header" style="margin-bottom:8px;">
-          <div class="meal-title">🎯 Ανάλυση Υγείας & Στόχοι (βάσει Ζυγαριάς)</div>
-        </div>
-        <div id="healthGoalsContent"></div>
-        <button class="btn-primary purple" id="runAiHealthAnalysisBtn" style="margin-top:10px; font-size:13px; padding:10px;">
-          ✨ Εξατομικευμένη Ανάλυση AI (Ζυγαριά + Διατροφή)
-        </button>
-        <div id="aiHealthLoading" class="hidden" style="text-align:center; padding:10px 0; font-size:12.5px;">
-          <span class="spinner"></span> Ανάλυση δεδομένων ζυγαριάς, θερμίδων & στόχων υγείας...
-        </div>
-        <div id="aiHealthResult" class="hidden info-box" style="margin-top:10px; margin-bottom:0; border-color:var(--purple-border); font-size:12.5px; white-space:pre-line;"></div>
-      </div>
+      <!-- SUB-TAB 1: OVERVIEW (Weekly Nutrition + Spending Charts) -->
+      <div id="ptab-overview">
+        <div id="weeklyStats"></div>
 
-      <!-- Food Dislikes / Preferences Card -->
-      <div class="meal-card">
-        <div class="meal-header" style="margin-bottom:6px;">
-          <div class="meal-title">🚫 Τρόφιμα που δεν μας αρέσουν</div>
-        </div>
-        <div class="small-muted" style="margin-bottom:8px;">
-          Ό,τι προσθέσεις εδώ (ή αναφέρεις στο AI, π.χ. «δεν μ' αρέσει το cottage») δεν θα ξαναπροταθεί ποτέ σε αλλαγές γευμάτων ή συνταγές.
-        </div>
-        <div class="segmented" id="dislikePersonSeg" style="grid-template-columns:1fr 1fr 1fr; margin-bottom:8px;">
-          <button class="seg-btn active" data-dp="ster">Στέργιος</button>
-          <button class="seg-btn" data-dp="kyr">Κίκα</button>
-          <button class="seg-btn" data-dp="both">Και οι δύο</button>
-        </div>
-        <div style="display:flex; gap:6px; margin-bottom:8px;">
-          <input type="text" class="text-input" id="dislikeInput" placeholder="π.χ. cottage, φακές, τόνος..." />
-          <button class="icon-btn accent" id="addDislikeBtn" style="height:auto; padding:0 14px;">+</button>
-        </div>
-        <div id="dislikesListBox"></div>
-      </div>
-
-      <!-- Xiaomi Scale Tracker -->
-      <div class="meal-card">
-        <div class="meal-header" style="margin-bottom:8px;">
-          <div class="meal-title">⚖️ Ζυγαριά Xiaomi</div>
-          <button class="icon-btn accent" id="openScaleBtn" style="height:32px; font-size:12px;">+ Μέτρηση</button>
-        </div>
-        <div class="segmented" id="scalePersonSeg" style="grid-template-columns:1fr 1fr; margin-bottom:10px;">
-          <button class="seg-btn active" data-scale-p="ster">Στέργιος</button>
-          <button class="seg-btn" data-scale-p="kyr">Κίκα</button>
-        </div>
-        <div id="scaleContent"></div>
-      </div>
-
-      <div class="meal-card">
-        <div class="meal-header"><div class="meal-title">📋 Οδηγίες Εφαρμογής</div></div>
-        <div class="info-box">
-          • <strong>Μαγείρεμα 5 ημέρες/εβδομάδα:</strong> Την <strong>Τρίτη</strong> και την <strong>Παρασκευή</strong> ετοιμάζετε διπλή δόση για την Τετάρτη και το Σάββατο αντίστοιχα.<br><br>
-          • <strong>Βάρος γευμάτων:</strong> Όλες οι ποσότητες κρέατος, ψαριού, ρυζιού και πατάτας στο πλάνο αφορούν <strong>μαγειρεμένο βάρος</strong> (στη λίστα αγορών είναι ωμό βάρος).<br><br>
-          • <strong>Κεφίρ / Γιαούρτι:</strong> Αντί για κεφίρ χρησιμοποιείτε στραγγιστό γιαούρτι 2% (αραιωμένο με λίγο νερό για smoothie).
+        <!-- Spending Analytics Charts (Week / Month / Year) -->
+        <div class="meal-card">
+          <div class="meal-header" style="margin-bottom:8px;">
+            <div class="meal-title">Γραφήματα Εξόδων (Kč)</div>
+            <span class="small-muted" id="spendChartYearLbl">2026</span>
+          </div>
+          <div class="segmented" id="spendChartSeg" style="margin-bottom:8px;">
+            <button class="seg-btn active" data-scmode="week">Εβδομάδες</button>
+            <button class="seg-btn" data-scmode="month">Μήνες</button>
+            <button class="seg-btn" data-scmode="year">Έτος</button>
+          </div>
+          <div id="spendChartContent"></div>
         </div>
       </div>
 
+      <!-- SUB-TAB 2: BODY & GOALS (Xiaomi Scale + Smart Health Targets) -->
+      <div id="ptab-body" class="hidden">
+        <!-- Xiaomi Scale Tracker -->
+        <div class="meal-card">
+          <div class="meal-header" style="margin-bottom:8px;">
+            <div class="meal-title">Ζυγαριά Xiaomi</div>
+            <button class="icon-btn accent" id="openScaleBtn" style="height:32px; font-size:12px;">+ Μέτρηση</button>
+          </div>
+          <div class="segmented" id="scalePersonSeg" style="grid-template-columns:1fr 1fr; margin-bottom:10px;">
+            <button class="seg-btn active" data-scale-p="ster">Στέργιος</button>
+            <button class="seg-btn" data-scale-p="kyr">Κίκα</button>
+          </div>
+          <div id="scaleContent"></div>
+        </div>
 
+        <!-- Smart Health & Scale-Driven Targets Card -->
+        <div class="meal-card" style="border-top:3px solid var(--purple);">
+          <div class="meal-header" style="margin-bottom:8px;">
+            <div class="meal-title">Ανάλυση Υγείας & Στόχοι</div>
+          </div>
+          <div id="healthGoalsContent"></div>
+          <button class="btn-primary purple" id="runAiHealthAnalysisBtn" style="margin-top:10px; font-size:13px; padding:10px;">
+            ✨ Εξατομικευμένη Ανάλυση AI (Ζυγαριά + Διατροφή)
+          </button>
+          <div id="aiHealthLoading" class="hidden" style="text-align:center; padding:10px 0; font-size:12.5px;">
+            <span class="spinner"></span> Ανάλυση δεδομένων ζυγαριάς, θερμίδων & στόχων υγείας...
+          </div>
+          <div id="aiHealthResult" class="hidden info-box" style="margin-top:10px; margin-bottom:0; border-color:var(--purple-border); font-size:12.5px; white-space:pre-line;"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3: PREFERENCES (Dislikes + Guide) -->
+      <div id="ptab-prefs" class="hidden">
+        <!-- Food Dislikes / Preferences Card -->
+        <div class="meal-card">
+          <div class="meal-header" style="margin-bottom:6px;">
+            <div class="meal-title">Τρόφιμα που δεν μας αρέσουν</div>
+          </div>
+          <div class="small-muted" style="margin-bottom:8px;">
+            Ό,τι προσθέσεις εδώ (ή αναφέρεις στο AI, π.χ. «δεν μ' αρέσει το cottage») δεν θα ξαναπροταθεί ποτέ σε αλλαγές γευμάτων ή συνταγές.
+          </div>
+          <div class="segmented" id="dislikePersonSeg" style="grid-template-columns:1fr 1fr 1fr; margin-bottom:8px;">
+            <button class="seg-btn active" data-dp="ster">Στέργιος</button>
+            <button class="seg-btn" data-dp="kyr">Κίκα</button>
+            <button class="seg-btn" data-dp="both">Και οι δύο</button>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" class="text-input" id="dislikeInput" placeholder="π.χ. cottage, φακές, τόνος..." />
+            <button class="icon-btn accent" id="addDislikeBtn" style="height:auto; padding:0 14px;">+</button>
+          </div>
+          <div id="dislikesListBox"></div>
+        </div>
+
+        <div class="meal-card">
+          <div class="meal-header"><div class="meal-title">Οδηγίες Εφαρμογής</div></div>
+          <div class="info-box" style="margin-bottom:0;">
+            • <strong>Μαγείρεμα 5 ημέρες/εβδομάδα:</strong> Την <strong>Τρίτη</strong> και την <strong>Παρασκευή</strong> ετοιμάζετε διπλή δόση για την Τετάρτη και το Σάββατο αντίστοιχα.<br><br>
+            • <strong>Βάρος γευμάτων:</strong> Όλες οι ποσότητες κρέατος, ψαριού, ρυζιού και πατάτας στο πλάνο αφορούν <strong>μαγειρεμένο βάρος</strong> (στη λίστα αγορών είναι ωμό βάρος).<br><br>
+            • <strong>Κεφίρ / Γιαούρτι:</strong> Αντί για κεφίρ χρησιμοποιείτε στραγγιστό γιαούρτι 2% (αραιωμένο με λίγο νερό για smoothie).
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -3339,9 +3484,18 @@ function renderMealsTab() {
   mg.style.gridTemplateColumns = personFilter === 'both' ? '1fr 1fr' : '1fr';
   mg.innerHTML = macroHtml;
 
-  // Meals list
+  // Meals list (highlight first unchecked meal as "Επόμενο")
+  const firstPendingKey = (selectedDate === getTodayDateStr())
+    ? (dayObj.meals.find(rm => {
+        if (personFilter === 'kyr') return !state.checked[`${selectedDate}_${rm.key}_kyr`];
+        if (personFilter === 'ster') return !state.checked[`${selectedDate}_${rm.key}_ster`];
+        return !state.checked[`${selectedDate}_${rm.key}_kyr`] || !state.checked[`${selectedDate}_${rm.key}_ster`];
+      }) || {}).key
+    : null;
+
   document.getElementById('mealsList').innerHTML = dayObj.meals.map(rawM => {
     const m = getMealData(selectedDate, rawM);
+    const isNext = firstPendingKey && m.key === firstPendingKey;
     let rows = '';
     if (personFilter === 'both' || personFilter === 'kyr') {
       const kKey = `${selectedDate}_${m.key}_kyr`;
@@ -3371,9 +3525,9 @@ function renderMealsTab() {
         </div>
       </div>`;
     }
-    return `<div class="meal-card">
+    return `<div class="meal-card ${isNext ? 'next-meal' : ''}">
       <div class="meal-header">
-        <div class="meal-title">${isEn() ? (EN_MEAL_TITLES[m.key] || m.title) : m.title} ${m.isCustom ? '<span style="font-size:11px;color:var(--purple);font-weight:700;">(AI)</span>' : ''}</div>
+        <div class="meal-title">${isEn() ? (EN_MEAL_TITLES[m.key] || m.title) : m.title} ${isNext ? '<span class="next-pill">Επόμενο</span>' : ''} ${m.isCustom ? '<span style="font-size:11px;color:var(--purple);font-weight:700;">(AI)</span>' : ''}</div>
         <button class="icon-btn" style="height:28px; padding:0 9px; font-size:11.5px; color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${selectedDate}', '${m.key}')">${isEn() ? '✨ Swap' : '✨ Αλλαγή'}</button>
       </div>
       ${rows}
@@ -4822,11 +4976,9 @@ function renderShopTab() {
   // Sync mode switcher UI
   const curMode = state.shopPlanMode || 'next';
   document.querySelectorAll('#shopModeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.smode === curMode));
-  const syncBtn = document.getElementById('syncShopPlanBtn');
-  if (syncBtn) {
-    syncBtn.textContent = curMode === 'next'
-      ? '✨ Έξυπνη Λίστα AI (Επόμενη Εβδ. με υπόλοιπα)'
-      : (isEn() ? '✨ Sync Remaining Items for This Week — AI' : '✨ Προσαρμογή Υπολοίπων Τρέχουσας Εβδ. (AI)');
+  const syncBtnLbl = document.querySelector('#syncShopPlanBtn .dock-lbl');
+  if (syncBtnLbl) {
+    syncBtnLbl.textContent = curMode === 'next' ? 'Έξυπνη Λίστα' : 'Υπόλοιπα Εβδ.';
   }
 
   renderBudgetCard();
@@ -6433,6 +6585,8 @@ function renderBudgetCard() {
   if (mTag) mTag.textContent = `${GREEK_MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
 
   const b = calcBudgetStats(selectedDate);
+  const bq = document.getElementById('budgetQuickTag');
+  if (bq) bq.textContent = `${b.weekSpent.toLocaleString('el-GR')} / ${b.weeklyLimit.toLocaleString('el-GR')} Kč`;
   const wPct = Math.min(100, Math.round((b.weekSpent / Math.max(1, b.weeklyLimit)) * 100));
   const mPct = Math.min(100, Math.round((b.monthSpent / Math.max(1, b.monthlyLimit)) * 100));
   const wCls = b.weekSpent > b.weeklyLimit ? 'over' : (wPct >= 80 ? 'warn' : '');
@@ -7477,7 +7631,10 @@ function renderCookTab() {
   const container = document.getElementById('cookScheduleList');
   if (!container) return;
 
-  container.innerHTML = week.map(w => {
+  const filteredWeek = cookFilterMode === 'cook'
+    ? week.filter(w => !getDayTemplate(w.dateStr).leftover)
+    : week;
+  container.innerHTML = filteredWeek.map(w => {
     const tpl = getDayTemplate(w.dateStr);
     const lu = getMealData(w.dateStr, tpl.meals.find(m => m.key === 'lu'));
     const di = getMealData(w.dateStr, tpl.meals.find(m => m.key === 'di'));
@@ -8022,6 +8179,30 @@ ${buildAiProfileContext('both')}
 
 function isEn() { return false; }
 
+let cookFilterMode = 'all';
+document.querySelectorAll('#cookFilterSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    haptic(8);
+    document.querySelectorAll('#cookFilterSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    cookFilterMode = btn.dataset.cfilter;
+    renderCookTab();
+  });
+});
+
+document.querySelectorAll('#progressSubTabs .sub-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    haptic(8);
+    const target = btn.dataset.ptab;
+    document.querySelectorAll('#progressSubTabs .sub-tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['overview', 'body', 'prefs'].forEach(id => {
+      const el = document.getElementById('ptab-' + id);
+      if (el) el.classList.toggle('hidden', id !== target);
+    });
+  });
+});
+
 // Init
 checkUrlAutoSync();
 applyTheme();
@@ -8032,4 +8213,4 @@ pullFromFirebase(false);
 </body>
 </html>
 
-<!-- build: 2026-12-18-premium-v4 -->
+<!-- build: 2026-12-18-premium-v5 -->
