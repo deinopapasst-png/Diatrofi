@@ -2147,15 +2147,24 @@
         <button class="seg-btn" data-sp="both">Και οι δύο</button>
       </div>
 
+      <label class="field-label">Περιγραφή / Σημείωση (προαιρετικά — συνδυάζεται με φώτο)</label>
+      <textarea class="note-input" id="scanTextInput" rows="2" placeholder="π.χ. Έφαγα το μισό από τη φώτο, ή δες το μενού και πες τι να διαλέξω, ή απλά γράψε τι έφαγες..."></textarea>
+
+      <label class="field-label" style="margin-top:8px;">📷 Φωτογραφίες (έως 4 — π.χ. πιάτο + μενού)</label>
       <input type="file" id="photoInput" accept="image/*" class="hidden" />
-      <div class="grid-2" style="margin-top:8px;">
-        <button class="btn-primary purple" id="triggerPhotoBtn">
+      <div class="grid-2">
+        <button type="button" class="btn-secondary" id="triggerPhotoBtn" style="padding:9px 10px; font-size:12.5px; border-color:var(--purple-border); color:var(--purple);">
           📸 Κάμερα
         </button>
-        <button class="btn-secondary" id="triggerGalleryBtn" style="border-color:var(--purple-border); color:var(--purple);">
-          🖼️ Από Συλλογή
+        <button type="button" class="btn-secondary" id="triggerGalleryBtn" style="padding:9px 10px; font-size:12.5px; border-color:var(--purple-border); color:var(--purple);">
+          🖼️ Από Κινητό
         </button>
       </div>
+      <div id="scanPhotoPreview" class="hidden" style="margin-top:8px;"></div>
+
+      <button type="button" class="btn-primary purple" id="runScanAiBtn" style="margin-top:10px;">
+        ✨ Ανάλυση (AI)
+      </button>
 
       <div id="scanLoading" class="hidden" style="text-align:center; padding:18px 0;">
         <span class="spinner"></span> Ανάλυση γεύματος & υπολογισμός θερμίδων...
@@ -2164,8 +2173,8 @@
       <div id="scanError" class="hidden" style="color:var(--danger); font-size:13px; margin-top:10px; padding:10px; background:var(--danger-bg); border-radius:10px;"></div>
 
       <div id="scanResultBox" class="hidden" style="margin-top:12px;">
-        <div style="background:var(--kyr-bg); border:1px solid var(--kyr-border); color:var(--kyr); padding:8px 10px; border-radius:10px; font-size:12px; font-weight:700; margin-bottom:10px;">
-          🗑️ Η φωτογραφία διαγράφηκε αυτόματα από τη μνήμη
+        <div id="scanPhotoWipedBar" class="hidden" style="background:var(--kyr-bg); border:1px solid var(--kyr-border); color:var(--kyr); padding:8px 10px; border-radius:10px; font-size:12px; font-weight:700; margin-bottom:10px;">
+          🗑️ Οι φωτογραφίες διαγράφηκαν αυτόματα από τη μνήμη
         </div>
         <label class="field-label">Περιγραφή Γεύματος</label>
         <input type="text" class="text-input" id="scanMealName" />
@@ -3924,13 +3933,55 @@ function populateScanReplaceMeals() {
   }).join('');
 }
 
+let _scanPhotos = []; // [ { id, name, base64 } ]
+
+function clearScanPhotos() {
+  _scanPhotos = [];
+  const inp = document.getElementById('photoInput');
+  if (inp) inp.value = '';
+  renderScanPhotoPreview();
+}
+
+function removeScanPhoto(id) {
+  _scanPhotos = _scanPhotos.filter(p => p.id !== id);
+  renderScanPhotoPreview();
+}
+
+function renderScanPhotoPreview() {
+  const box = document.getElementById('scanPhotoPreview');
+  if (!box) return;
+  if (_scanPhotos.length === 0) {
+    box.className = 'hidden';
+    box.innerHTML = '';
+    return;
+  }
+  box.className = 'info-box';
+  box.style.padding = '8px 10px';
+  box.style.marginBottom = '0';
+  box.style.borderColor = 'var(--purple-border)';
+  const chips = _scanPhotos.map((p, idx) =>
+    `<span class="price-chip" style="border-color:var(--purple-border); color:var(--purple); background:var(--purple-bg); cursor:pointer;" onclick="removeScanPhoto('${p.id}')">🖼️ Φώτο ${idx + 1} ✕</span>`
+  ).join('');
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <strong style="font-size:12px; color:var(--purple);">📎 Έτοιμες για ανάλυση (${_scanPhotos.length})</strong>
+      <button type="button" class="mini-act-btn" onclick="clearScanPhotos()">Καθαρισμός</button>
+    </div>
+    <div class="shop-meta-row" style="margin-top:0;">${chips}</div>
+  `;
+}
+
 document.getElementById('openScanBtn').addEventListener('click', () => {
   refreshApiKeyUI();
   scanMode = 'extra';
+  clearScanPhotos();
+  const txtEl = document.getElementById('scanTextInput');
+  if (txtEl) txtEl.value = '';
   document.querySelectorAll('#scanModeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.sm === 'extra'));
   document.getElementById('scanReplaceMealWrap').classList.add('hidden');
   populateScanReplaceMeals();
   document.getElementById('scanResultBox').classList.add('hidden');
+  document.getElementById('scanPhotoWipedBar').classList.add('hidden');
   document.getElementById('scanError').classList.add('hidden');
   document.getElementById('scanLoading').classList.add('hidden');
   openModal('scanModal');
@@ -3963,6 +4014,7 @@ document.getElementById('triggerPhotoBtn').addEventListener('click', () => {
     return showToast('Βάλε πρώτα το δωρεάν Gemini API Key!');
   }
   const inp = document.getElementById('photoInput');
+  inp.removeAttribute('multiple');
   inp.setAttribute('capture', 'environment');
   inp.value = '';
   inp.click();
@@ -3974,6 +4026,7 @@ document.getElementById('triggerGalleryBtn').addEventListener('click', () => {
   }
   const inp = document.getElementById('photoInput');
   inp.removeAttribute('capture');
+  inp.setAttribute('multiple', 'multiple');
   inp.value = '';
   inp.click();
 });
@@ -4009,39 +4062,71 @@ function compressImageToBase64(file) {
 }
 
 document.getElementById('photoInput').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+  const files = Array.from(e.target.files || []);
+  if (files.length === 0) return;
+  const maxTotal = 4;
+  for (const file of files) {
+    if (_scanPhotos.length >= maxTotal) {
+      showToast('Μέχρι 4 φωτογραφίες ανά σάρωση');
+      break;
+    }
+    try {
+      const b64 = await compressImageToBase64(file);
+      _scanPhotos.push({
+        id: 'scph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: file.name || 'photo',
+        base64: b64
+      });
+    } catch (err) {
+      showToast('⚠️ ' + err.message);
+    }
+  }
+  e.target.value = '';
+  renderScanPhotoPreview();
+  if (_scanPhotos.length > 0) showToast(`📷 Προστέθηκαν ${_scanPhotos.length} φώτο`);
+});
+
+document.getElementById('runScanAiBtn').addEventListener('click', async () => {
+  const apiKey = localStorage.getItem(API_KEY_STORAGE);
+  if (!apiKey) return showToast('Βάλε πρώτα το δωρεάν Gemini API Key!');
+
+  const userNote = (document.getElementById('scanTextInput')?.value || '').trim();
+  const hasPhotos = _scanPhotos.length > 0;
+  if (!userNote && !hasPhotos) {
+    return showToast('Γράψε μια περιγραφή ή πρόσθεσε φωτογραφία!');
+  }
 
   const loading = document.getElementById('scanLoading');
   const errBox = document.getElementById('scanError');
   const resBox = document.getElementById('scanResultBox');
+  const wipedBar = document.getElementById('scanPhotoWipedBar');
   errBox.classList.add('hidden');
   resBox.classList.add('hidden');
+  wipedBar.classList.add('hidden');
   loading.classList.remove('hidden');
 
-  let base64 = null;
+  const photosToSend = _scanPhotos.map(p => p.base64);
+
   try {
-    base64 = await compressImageToBase64(file);
-    const apiKey = localStorage.getItem(API_KEY_STORAGE);
-    const prompt = `Αναγνώρισε το φαγητό στη φωτογραφία και εκτίμησε ρεαλιστικά τις θερμίδες (kcal) και την πρωτεΐνη (γραμμάρια) για τη μερίδα που φαίνεται. Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown: {"name":"Σύντομο όνομα γεύματος στα ελληνικά","kcal":450,"protein":30,"note":"Σύντομη ανάλυση υλικών στα ελληνικά"}`;
+    const prompt = `Είσαι διατροφολόγος. ${hasPhotos ? `Επισυνάπτονται ${photosToSend.length} φωτογραφία/ες (μπορεί να είναι φαγητό, συσκευασία ή/και μενού εστιατορίου).` : 'Δεν επισυνάπτεται φωτογραφία — βασίσου στην περιγραφή του χρήστη.'}
+${userNote ? `Σημείωση / ερώτηση χρήστη: "${userNote}"` : ''}
+Αν φαίνεται φαγητό ή το περιγράφει ο χρήστης, εκτίμησε ρεαλιστικά τις θερμίδες (kcal) και την πρωτεΐνη (γραμμάρια) συνδυάζοντας όσα φαίνονται στις φωτογραφίες με τις διευκρινίσεις του χρήστη (π.χ. μισή μερίδα, χωρίς σως, έξτρα ψωμί). Αν είναι μενού και ο χρήστης ρωτά τι να διαλέξει, πρότεινε την καλύτερη επιλογή με υψηλή πρωτεΐνη και δώσε τις εκτιμώμενες θερμίδες/πρωτεΐνη της.
+Απάντησε ΜΟΝΟ σε έγκυρο JSON χωρίς markdown: {"name":"Σύντομο όνομα γεύματος στα ελληνικά","kcal":450,"protein":30,"note":"Σύντομη ανάλυση υλικών / συμβουλή στα ελληνικά"}`;
+
+    const parts = [{ text: prompt }];
+    photosToSend.forEach(b64 => {
+      parts.push({ inlineData: { mimeType: 'image/jpeg', data: b64 } });
+    });
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
     const resp = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [
-            { text: prompt },
-            { inlineData: { mimeType: 'image/jpeg', data: base64 } }
-          ]
-        }]
-      })
+      body: JSON.stringify({ contents: [{ parts }] })
     });
 
-    // Immediately wipe image data from memory and input
-    base64 = null;
-    e.target.value = '';
+    // Immediately wipe image data from memory
+    clearScanPhotos();
 
     const data = await resp.json();
     if (!resp.ok) {
@@ -4057,11 +4142,11 @@ document.getElementById('photoInput').addEventListener('change', async (e) => {
     document.getElementById('scanMealKcal').value = Math.round(Number(parsed.kcal) || 0);
     document.getElementById('scanMealProt').value = Math.round(Number(parsed.protein) || 0);
     document.getElementById('scanNotes').textContent = parsed.note || '';
+    if (hasPhotos) wipedBar.classList.remove('hidden');
     resBox.classList.remove('hidden');
     evaluateScanVerdict();
   } catch (err) {
-    base64 = null;
-    e.target.value = '';
+    clearScanPhotos();
     errBox.textContent = '⚠️ ' + err.message;
     errBox.classList.remove('hidden');
   } finally {
@@ -7947,4 +8032,4 @@ pullFromFirebase(false);
 </body>
 </html>
 
-<!-- build: 2026-12-18-premium-v3 -->
+<!-- build: 2026-12-18-premium-v4 -->
