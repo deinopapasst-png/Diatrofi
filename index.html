@@ -1657,9 +1657,21 @@
       cursor: pointer;
     }
     .focus-toggle-btn.active {
-      background: var(--kyr-bg);
-      border-color: var(--kyr);
-      color: var(--kyr);
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    body.stock-focus .shop-focus-hide { display: none !important; }
+    body.stock-focus #shopFilter { display: none !important; }
+    body.stock-focus.shop-tab-active {
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 16px) + 66px);
+    }
+    .shop-mode-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
 
     /* ================= COHESIVE UX ARCHITECTURE ================= */
@@ -2040,6 +2052,94 @@
     body.meals-tab-active {
       padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 16px) + 66px);
     }
+
+    /* ================= SHOPPING CATEGORIES & COMPACT CONFIRM OVERLAY ================= */
+    .shop-cat-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 8px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .shop-cat-bar::-webkit-scrollbar { display: none; }
+    .shop-cat-pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      border-radius: 99px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+    .shop-cat-pill:active { transform: scale(0.95); }
+    .shop-cat-pill.active {
+      background: var(--kyr-bg);
+      border-color: var(--kyr);
+      color: var(--kyr);
+    }
+    .shop-cat-pill.group-pill {
+      border-color: var(--ster-border);
+      color: var(--ster);
+      background: var(--ster-bg);
+    }
+
+    /* Compact centered confirmation overlay (fits content tightly) */
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(4, 7, 14, 0.72);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .confirm-backdrop.open { display: flex; }
+    .confirm-card {
+      width: 100%;
+      max-width: 310px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      animation: popIn 0.14s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .confirm-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .confirm-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .shop-item.pantry-readonly {
+      cursor: default;
+    }
   </style>
 </head>
 <body class="meals-tab-active">
@@ -2195,15 +2295,19 @@
         <button class="week-nav-btn" id="shopNextWeekBtn" title="Επόμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
 
-      <div class="day-banner">
+      <div class="day-banner" style="margin-bottom:8px;">
         <div class="day-name">Ψώνια & Budget</div>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <button class="focus-toggle-btn" id="shopFocusBtn" onclick="toggleShopFocusMode()">
-            <svg class="svg-ico sm" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-            <span id="shopFocusLbl">Λειτουργία Αγορών</span>
-          </button>
-          <span class="cook-badge" id="shopCountBadge">0 / 0</span>
-        </div>
+        <span class="cook-badge" id="shopCountBadge">0 / 0</span>
+      </div>
+      <div class="shop-mode-bar">
+        <button class="focus-toggle-btn" id="shopFocusBtn" onclick="toggleShopFocusMode()">
+          <svg class="svg-ico sm" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span id="shopFocusLbl">Λειτουργία Αγορών</span>
+        </button>
+        <button class="focus-toggle-btn" id="stockFocusBtn" onclick="toggleStockFocusMode()">
+          <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          <span id="stockFocusLbl">Έλεγχος Στοκ</span>
+        </button>
       </div>
 
       <div class="shop-focus-hide">
@@ -2307,10 +2411,13 @@
       </div>
 
       <div class="segmented" id="shopFilter">
-        <button class="seg-btn active" data-sfilter="all" data-i18n="shopAll">Όλα</button>
-        <button class="seg-btn" data-sfilter="todo" data-i18n="shopTodo">Υπόλοιπα υλικά</button>
+        <button class="seg-btn active" data-sfilter="all" data-i18n="shopAll">Λίστα</button>
+        <button class="seg-btn" data-sfilter="todo" data-i18n="shopTodo">Στοκ</button>
         <button class="seg-btn" data-sfilter="done" data-i18n="shopDone">Αγορασμένα</button>
       </div>
+
+      <!-- Category Filter Pills & Grouping Toggle -->
+      <div class="shop-cat-bar" id="shopCatBar"></div>
 
       <div id="shopList"></div>
 
@@ -2460,6 +2567,17 @@
         <button class="seg-btn active" data-filter="both">Και οι δύο</button>
         <button class="seg-btn" data-filter="kyr">Κίκα</button>
         <button class="seg-btn" data-filter="ster">Στέργιος</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Shop Filter Dock (Active in Έλεγχος Στοκ mode on Shopping Tab) -->
+  <div class="person-dock hidden" id="shopFilterDock">
+    <div class="person-dock-inner">
+      <div class="segmented" id="shopFilterDockSeg">
+        <button class="seg-btn active" data-sfilter="all">Λίστα</button>
+        <button class="seg-btn" data-sfilter="todo">Στοκ</button>
+        <button class="seg-btn" data-sfilter="done">Αγορασμένα</button>
       </div>
     </div>
   </div>
@@ -3107,6 +3225,18 @@
       <div class="grid-2" style="margin-top:12px;">
         <button type="button" class="btn-secondary" id="clearNoteBtn">Καθαρισμός</button>
         <button type="button" class="btn-primary" onclick="closeModal('noteModal')">Αποθήκευση</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPACT CONFIRM OVERLAY: LOW STOCK / RESTORE -->
+  <div class="confirm-backdrop" id="confirmLowStockModal">
+    <div class="confirm-card">
+      <div class="confirm-title" id="confirmLowTitle">Τελείωσε το προϊόν;</div>
+      <div class="confirm-sub" id="confirmLowSub"></div>
+      <div class="confirm-actions">
+        <button type="button" class="btn-secondary" style="padding:10px;" id="confirmLowNoBtn">Όχι</button>
+        <button type="button" class="btn-primary" style="padding:10px;" id="confirmLowYesBtn">Ναι</button>
       </div>
     </div>
   </div>
@@ -5230,16 +5360,78 @@ function toggleGroupByStore() {
   renderShopTab();
 }
 
+let shopCatFilter = 'all';
+let _pendingLowStockId = null;
+
+function setShopCatFilter(catId) {
+  haptic(8);
+  shopCatFilter = catId;
+  renderShopTab();
+}
+
+function getShopItemLabel(id) {
+  for (const c of SHOP_CATEGORIES) {
+    const f = c.items.find(it => it.id === id);
+    if (f) return f.gr;
+  }
+  const cf = (state.customShop || []).find(c => c.id === id);
+  return cf ? cf.gr : id;
+}
+
+function requestToggleLowStock(id) {
+  haptic(8);
+  const ws = getWeekShop(selectedDate);
+  const isAlreadyLow = !!ws.lowStock[id];
+  const name = getShopItemLabel(id);
+  _pendingLowStockId = id;
+
+  const titleEl = document.getElementById('confirmLowTitle');
+  const subEl = document.getElementById('confirmLowSub');
+  const yesBtn = document.getElementById('confirmLowYesBtn');
+
+  if (isAlreadyLow) {
+    titleEl.textContent = 'Επαναφορά προϊόντος;';
+    subEl.innerHTML = `Θέλεις να επαναφέρεις το <strong>${name}</strong> στα διαθέσιμα (αγορασμένα);`;
+    yesBtn.textContent = 'Ναι, επαναφορά';
+    yesBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+  } else {
+    titleEl.textContent = 'Τελείωσε το προϊόν;';
+    subEl.innerHTML = `Να σημειωθεί ότι τελείωσε το <strong>${name}</strong>; (Μπορείς να το επαναφέρεις όποτε θέλεις)`;
+    yesBtn.textContent = 'Ναι, τελείωσε';
+    yesBtn.style.background = 'linear-gradient(135deg, #f43f5e, #e11d48)';
+  }
+  document.getElementById('confirmLowStockModal').classList.add('open');
+}
+
+function closeConfirmLowStock() {
+  _pendingLowStockId = null;
+  document.getElementById('confirmLowStockModal').classList.remove('open');
+}
+
+document.getElementById('confirmLowNoBtn').addEventListener('click', closeConfirmLowStock);
+document.getElementById('confirmLowStockModal').addEventListener('click', (e) => {
+  if (e.target.id === 'confirmLowStockModal') closeConfirmLowStock();
+});
+
+document.getElementById('confirmLowYesBtn').addEventListener('click', () => {
+  if (!_pendingLowStockId) return;
+  const id = _pendingLowStockId;
+  closeConfirmLowStock();
+  toggleLowStock(id);
+});
+
 function toggleLowStock(id) {
   const ws = getWeekShop(selectedDate);
   if (ws.lowStock[id]) {
     delete ws.lowStock[id];
-    showToast('Αφαιρέθηκε η ειδοποίηση');
+    // Restore to bought/available so it reappears in Υπόλοιπα υλικά
+    ws.checked[id] = true;
+    showToast('↺ Επαναφέρθηκε στα διαθέσιμα!');
   } else {
     ws.lowStock[id] = true;
     ws.checked[id] = false; // needs to be bought!
     delete ws.meta[id];
-    showToast('⚠️ Σημειώθηκε ότι τελείωσε νωρίτερα!');
+    showToast('⚠️ Σημειώθηκε ότι τελείωσε (πάτα πάνω του για επαναφορά)');
   }
   saveState();
   renderShopTab();
@@ -5258,12 +5450,12 @@ function renderLowStockBanner(allCats) {
   allCats.forEach(c => c.items.forEach(it => { idMap[it.id] = it.gr; }));
   const chips = lowIds.map(id => {
     const nm = idMap[id] || id;
-    return `<span class="price-chip" style="border-color:var(--danger); color:var(--danger); background:rgba(244,63,94,0.12); cursor:pointer;" onclick="toggleLowStock('${id}')">⚠️ ${nm} ✕</span>`;
+    return `<span class="price-chip" style="border-color:var(--danger); color:var(--danger); background:rgba(244,63,94,0.12); cursor:pointer;" onclick="requestToggleLowStock('${id}')">↺ ${nm}</span>`;
   }).join('');
   box.className = 'low-stock-banner';
   box.innerHTML = `
     <div style="font-weight:800; margin-bottom:5px;">
-      🚨 ${isEn() ? 'Ran out early — add to next shop:' : 'Τελείωσαν νωρίτερα (προτεραιότητα για ψώνια):'}
+      🚨 ${isEn() ? 'Ran out early (tap to restore):' : 'Τελείωσαν νωρίτερα (πάτα για επαναφορά):'}
     </div>
     <div class="shop-meta-row" style="margin-top:0;">${chips}</div>
   `;
@@ -5396,6 +5588,29 @@ function renderShopTab() {
   const pantryMap = calcPantryStock(selectedDate);
   const isPantryView = shopFilter === 'todo';
 
+  // Render Category Pills + Quick Category/Store Grouping Toggle
+  const catShortLabels = {
+    custom: '➕ Επιπλέον',
+    meat: '🥩 Κρέας & Ψάρι',
+    dairy: '🥛 Γαλακτοκομικά',
+    produce: '🥦 Φρούτα & Λαχανικά',
+    grains: '🌾 Όσπρια & Δημ.',
+    nuts: '🥜 Καρποί & Βασικά'
+  };
+  const catBar = document.getElementById('shopCatBar');
+  if (catBar) {
+    const validCatIds = new Set(allCats.map(c => c.id));
+    if (shopCatFilter !== 'all' && !validCatIds.has(shopCatFilter)) shopCatFilter = 'all';
+    const groupPill = !isPantryView
+      ? `<button type="button" class="shop-cat-pill group-pill" onclick="toggleGroupByStore()">${state.groupByStore ? '🏪 Καταστήματα' : '📂 Κατηγορίες'}</button>`
+      : '';
+    const pills = [
+      `<button type="button" class="shop-cat-pill ${shopCatFilter === 'all' ? 'active' : ''}" onclick="setShopCatFilter('all')">Όλες</button>`,
+      ...allCats.map(c => `<button type="button" class="shop-cat-pill ${shopCatFilter === c.id ? 'active' : ''}" onclick="setShopCatFilter('${c.id}')">${catShortLabels[c.id] || c.title}</button>`)
+    ];
+    catBar.innerHTML = groupPill + pills.join('');
+  }
+
   function matchesShopFilter(it) {
     const bought = !!ws.checked[it.id];
     const isLow = !!ws.lowStock[it.id];
@@ -5447,7 +5662,9 @@ function renderShopTab() {
       subLineHtml = `${it.cz} • ${displayQty}`;
     }
 
-    return `<div class="shop-item ${!isPantryView && (bought || isSkipped) ? 'bought' : ''}" onclick="toggleShop('${it.id}')">
+    const rowClickAttr = isPantryView ? '' : `onclick="toggleShop('${it.id}')"`;
+    const lowBtnLbl = isLow ? '↺ Επαναφορά' : (isPantryView ? '⚠️ Τελείωσε' : '⚠️');
+    return `<div class="shop-item ${isPantryView ? 'pantry-readonly' : ''} ${!isPantryView && (bought || isSkipped) ? 'bought' : ''}" ${rowClickAttr}>
       <div class="shop-box" style="${isPantryView ? 'background:var(--kyr-bg); border-color:var(--kyr); color:var(--kyr);' : ''}">${isPantryView ? '🧊' : '✓'}</div>
       <div style="flex:1; min-width:0;">
         <span class="shop-gr">${isLow ? '🚨 ' : ''}${it.gr}${it.fromAi ? ' <span style="font-size:10.5px; color:var(--purple); font-weight:800;">(AI)</span>' : ''}</span>
@@ -5455,7 +5672,7 @@ function renderShopTab() {
         ${pantryBarHtml}
         <div class="shop-meta-row">
           ${priceBadge}
-          <button class="mini-act-btn ${isLow ? 'warn-on' : ''}" onclick="event.stopPropagation(); toggleLowStock('${it.id}')" title="Τελείωσε νωρίτερα">${isPantryView ? '⚠️ Τελείωσε' : '⚠️'}</button>
+          <button type="button" class="mini-act-btn ${isLow ? 'warn-on' : ''}" onclick="event.stopPropagation(); requestToggleLowStock('${it.id}')" title="${isLow ? 'Επαναφορά στα διαθέσιμα' : 'Τελείωσε νωρίτερα'}">${lowBtnLbl}</button>
           ${!isPantryView ? `<button class="mini-act-btn" onclick="event.stopPropagation(); openPriceModal('${it.id}', '${it.gr.replace(/'/g, '')}', '${it.cz.replace(/'/g, '')}', '${(aiQty || it.qty || '1×').replace(/'/g, '')}')">✏️ Kč</button>` : ''}
           ${!isPantryView ? `<a class="mini-act-btn" href="${kupiUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">🔎 Kupi</a>` : ''}
           ${it.custom ? `<button class="del-btn" style="padding:2px 6px; font-size:11px;" onclick="event.stopPropagation(); removeCustomShop('${it.id}')">✕</button>` : ''}
@@ -5476,13 +5693,15 @@ function renderShopTab() {
     // Group items by assigned store among selectedStores
     const byStore = {};
     selectedStores.forEach(s => { byStore[s] = []; });
-    allCats.forEach(cat => cat.items.forEach(it => {
+    allCats.forEach(cat => {
+      if (shopCatFilter !== 'all' && cat.id !== shopCatFilter) return;
+      cat.items.forEach(it => {
       if (!matchesShopFilter(it)) return;
       if (q && !(it.gr.toLowerCase().includes(q) || it.cz.toLowerCase().includes(q))) return;
       const st = (itemAssign[it.id] && itemAssign[it.id].store) || selectedStores[0];
       if (!byStore[st]) byStore[st] = [];
       byStore[st].push(it);
-    }));
+    }); });
 
     html += selectedStores.map(st => {
       const list = byStore[st] || [];
@@ -5497,7 +5716,7 @@ function renderShopTab() {
       </div>`;
     }).join('');
   } else {
-    html += allCats.map(cat => {
+    html += allCats.filter(cat => shopCatFilter === 'all' || cat.id === shopCatFilter).map(cat => {
       const filtered = cat.items.filter(it => {
         if (!matchesShopFilter(it)) return false;
         if (q && !(it.gr.toLowerCase().includes(q) || it.cz.toLowerCase().includes(q))) return false;
@@ -5693,13 +5912,20 @@ document.getElementById('addCustomItemBtn').addEventListener('click', () => {
 
 document.getElementById('shopSearch').addEventListener('input', renderShopTab);
 
-document.querySelectorAll('#shopFilter .seg-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#shopFilter .seg-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    shopFilter = btn.dataset.sfilter;
-    renderShopTab();
+function setShopFilter(nextFilter) {
+  haptic(8);
+  const keepY = window.scrollY;
+  shopFilter = nextFilter;
+  document.querySelectorAll('#shopFilter .seg-btn, #shopFilterDockSeg .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.sfilter === shopFilter);
   });
+  renderShopTab();
+  window.scrollTo({ top: keepY, behavior: 'instant' });
+  requestAnimationFrame(() => window.scrollTo({ top: keepY, behavior: 'instant' }));
+}
+
+document.querySelectorAll('#shopFilter .seg-btn, #shopFilterDockSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => setShopFilter(btn.dataset.sfilter));
 });
 
 document.getElementById('resetShopBtn').addEventListener('click', () => {
@@ -6063,8 +6289,11 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
     document.getElementById('tab-cook').classList.toggle('hidden', tab !== 'cook');
     document.getElementById('tab-progress').classList.toggle('hidden', tab !== 'progress');
     const isMeals = tab === 'meals';
+    const isShop = tab === 'shop';
     document.getElementById('personDock')?.classList.toggle('hidden', !isMeals);
     document.body.classList.toggle('meals-tab-active', isMeals);
+    document.body.classList.toggle('shop-tab-active', isShop);
+    syncShopModeUI();
     setTopbarCollapsed(true);
     if (tab === 'shop') renderShopTab();
     if (tab === 'cook') renderCookTab();
@@ -7043,13 +7272,38 @@ document.querySelectorAll('#rcStoreGrid .picker-pill').forEach(btn => {
   });
 });
 
+function syncShopModeUI() {
+  const shopOn = document.body.classList.contains('shop-focus');
+  const stockOn = document.body.classList.contains('stock-focus');
+  const isShopTab = !document.getElementById('tab-shop').classList.contains('hidden');
+
+  const sBtn = document.getElementById('shopFocusBtn');
+  const sLbl = document.getElementById('shopFocusLbl');
+  if (sBtn) sBtn.classList.toggle('active', shopOn);
+  if (sLbl) sLbl.textContent = shopOn ? 'Έξοδος Αγορών' : 'Λειτουργία Αγορών';
+
+  const kBtn = document.getElementById('stockFocusBtn');
+  const kLbl = document.getElementById('stockFocusLbl');
+  if (kBtn) kBtn.classList.toggle('active', stockOn);
+  if (kLbl) kLbl.textContent = stockOn ? 'Έξοδος Στοκ' : 'Έλεγχος Στοκ';
+
+  document.getElementById('shopFilterDock')?.classList.toggle('hidden', !(stockOn && isShopTab));
+}
+
 function toggleShopFocusMode() {
   haptic(10);
-  const on = document.body.classList.toggle('shop-focus');
-  const btn = document.getElementById('shopFocusBtn');
-  const lbl = document.getElementById('shopFocusLbl');
-  if (btn) btn.classList.toggle('active', on);
-  if (lbl) lbl.textContent = on ? 'Έξοδος Αγορών' : 'Λειτουργία Αγορών';
+  const next = !document.body.classList.contains('shop-focus');
+  document.body.classList.toggle('shop-focus', next);
+  if (next) document.body.classList.remove('stock-focus');
+  syncShopModeUI();
+}
+
+function toggleStockFocusMode() {
+  haptic(10);
+  const next = !document.body.classList.contains('stock-focus');
+  document.body.classList.toggle('stock-focus', next);
+  if (next) document.body.classList.remove('shop-focus');
+  syncShopModeUI();
 }
 
 document.getElementById('openReceiptBtn').addEventListener('click', () => {
@@ -8584,4 +8838,4 @@ pullFromFirebase(false);
 </body>
 </html>
 
-<!-- build: 2026-12-18-premium-v7 -->
+<!-- build: 2026-12-19-premium-v9 -->
