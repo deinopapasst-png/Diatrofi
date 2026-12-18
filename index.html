@@ -1765,6 +1765,204 @@
       color: var(--text);
       box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
+
+    /* ================= DEEP UX & VISUAL POLISH ================= */
+    .week-nav-bar {
+      background: rgba(19, 27, 44, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px 6px;
+      margin-bottom: 10px;
+    }
+    [data-theme="light"] .week-nav-bar { background: var(--card); }
+    .week-nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: var(--text-soft);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .week-nav-btn:active { background: var(--card-2); transform: scale(0.94); }
+    .week-nav-center {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    /* Day banner + Note icon button */
+    .day-banner {
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .day-name {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .day-banner-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .note-ico-btn {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .note-ico-btn:active { transform: scale(0.93); }
+    .note-ico-btn.has-note {
+      color: var(--amber);
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+    }
+    .note-ico-btn .note-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    /* Sleeker segmented controls */
+    .segmented {
+      background: rgba(19, 27, 44, 0.78);
+      border-radius: 12px;
+      padding: 3px;
+      margin-bottom: 10px;
+    }
+    [data-theme="light"] .segmented { background: var(--card-2); }
+    .seg-btn {
+      font-size: 12.5px;
+      padding: 7px 6px;
+      border-radius: 9px;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--card-2);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+    [data-theme="light"] .seg-btn.active {
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Ultra-clean 2-column Hydration Widget */
+    .water-widget {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.045), var(--shadow);
+    }
+    .water-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .water-grid.single { grid-template-columns: 1fr; }
+    .water-tile {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .water-tile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12.5px;
+    }
+    .water-tile-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    /* Unified Shopping Search + Quick Add Bar */
+    .shop-toolbar {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .shop-toolbar .text-input {
+      flex: 1;
+      height: 40px;
+      padding: 0 12px;
+      font-size: 13.5px;
+    }
+    .shop-add-toggle {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--kyr-border);
+      background: var(--kyr-bg);
+      color: var(--kyr);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .shop-add-drawer {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 10px;
+      padding: 8px;
+      background: var(--card);
+      border: 1px solid var(--kyr-border);
+      border-radius: 13px;
+    }
+    .subtle-reset-link {
+      display: block;
+      margin: 14px auto 4px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .subtle-reset-link:active { background: var(--card); color: var(--text); }
+
+    /* Minimal meal swap button */
+    .swap-pill-btn {
+      height: 27px;
+      padding: 0 9px;
+      border-radius: 99px;
+      border: 1px solid var(--purple-border);
+      background: var(--purple-bg);
+      color: var(--purple);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .swap-pill-btn:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
@@ -1801,20 +1999,26 @@
     <section id="tab-meals">
       <!-- Full-Year Week Navigator -->
       <div class="week-nav-bar">
-        <button class="week-nav-btn" id="prevWeekBtn" title="Προηγούμενη εβδομάδα">◀</button>
+        <button class="week-nav-btn" id="prevWeekBtn" title="Προηγούμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
         <button class="week-nav-center" id="openCalBtn">
-          <span>📅</span>
+          <svg class="svg-ico sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
           <span id="weekRangeLabel">Εβδομάδα</span>
         </button>
         <button class="week-nav-btn hidden" id="jumpTodayBtn" style="font-size:11px; color:var(--kyr); border-color:var(--kyr-border);">Σήμερα</button>
-        <button class="week-nav-btn" id="nextWeekBtn" title="Επόμενη εβδομάδα">▶</button>
+        <button class="week-nav-btn" id="nextWeekBtn" title="Επόμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
 
       <div class="day-strip" id="dayStrip"></div>
 
       <div class="day-banner">
         <div class="day-name" id="dayTitle">Δευτέρα</div>
-        <span class="cook-badge" id="cookBadge">🍳 Μαγείρεμα</span>
+        <div class="day-banner-right">
+          <span class="cook-badge" id="cookBadge">Μαγείρεμα</span>
+          <button class="note-ico-btn" id="openNoteBtn" title="Σημείωση ημέρας" aria-label="Σημείωση ημέρας">
+            <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+            <span class="note-dot hidden" id="dayNoteDot"></span>
+          </button>
+        </div>
       </div>
 
       <!-- Time-Aware Smart Alert Banner -->
@@ -1864,49 +2068,45 @@
       <!-- Extra Logged Items (AI Scans & Pivo Trades for selected day) -->
       <div id="dayExtrasContainer"></div>
 
-      <!-- Compact Water Tracker -->
-      <div class="meal-card">
-        <div class="meal-header" style="margin-bottom:4px;">
-          <div class="meal-title">
-            <svg class="svg-ico" style="color:var(--ster);" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      <!-- Ultra-Clean 2-Column Hydration Widget -->
+      <div class="water-widget">
+        <div class="meal-header" style="margin-bottom:0;">
+          <div class="meal-title" style="font-size:14px;">
+            <svg class="svg-ico sm" style="color:var(--ster);" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
             Ενυδάτωση
           </div>
-          <span class="small-muted">Στόχος: 2.0 L (8 ποτ.)</span>
+          <span class="small-muted" style="font-size:11.5px;">Στόχος 2.0 L</span>
         </div>
-        <div class="water-row-compact" id="waterKyrRow">
-          <div class="water-info">
-            <div class="water-info-top">
+        <div class="water-grid" id="waterGrid">
+          <div class="water-tile" id="waterKyrRow">
+            <div class="water-tile-head">
               <strong style="color:var(--kyr)">Κίκα</strong>
-              <span class="small-muted"><strong id="waterKyrL" style="color:var(--text);">0.00 L</strong> (<span id="waterKyrVal">0</span>/8)</span>
+              <strong id="waterKyrL" style="color:var(--text);">0.00 L</strong>
             </div>
             <div class="water-prog"><div class="water-prog-fill kyr" id="waterKyrBar" style="width:0%"></div></div>
+            <div class="water-tile-actions">
+              <span class="small-muted" style="font-size:11px;"><span id="waterKyrVal">0</span>/8 ποτ.</span>
+              <div style="display:flex; gap:5px;">
+                <button class="water-minus-btn" style="width:28px;height:28px;font-size:14px;" onclick="changeWater('kyr', -1)">−</button>
+                <button class="water-plus-pill kyr" style="height:28px;padding:0 9px;font-size:12px;" onclick="changeWater('kyr', 1)">+1</button>
+              </div>
+            </div>
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <button class="water-minus-btn" onclick="changeWater('kyr', -1)">−</button>
-            <button class="water-plus-pill kyr" onclick="changeWater('kyr', 1)">+1</button>
-          </div>
-        </div>
-        <div class="water-row-compact" id="waterSterRow">
-          <div class="water-info">
-            <div class="water-info-top">
+          <div class="water-tile" id="waterSterRow">
+            <div class="water-tile-head">
               <strong style="color:var(--ster)">Στέργιος</strong>
-              <span class="small-muted"><strong id="waterSterL" style="color:var(--text);">0.00 L</strong> (<span id="waterSterVal">0</span>/8)</span>
+              <strong id="waterSterL" style="color:var(--text);">0.00 L</strong>
             </div>
             <div class="water-prog"><div class="water-prog-fill ster" id="waterSterBar" style="width:0%"></div></div>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <button class="water-minus-btn" onclick="changeWater('ster', -1)">−</button>
-            <button class="water-plus-pill ster" onclick="changeWater('ster', 1)">+1</button>
+            <div class="water-tile-actions">
+              <span class="small-muted" style="font-size:11px;"><span id="waterSterVal">0</span>/8 ποτ.</span>
+              <div style="display:flex; gap:5px;">
+                <button class="water-minus-btn" style="width:28px;height:28px;font-size:14px;" onclick="changeWater('ster', -1)">−</button>
+                <button class="water-plus-pill ster" style="height:28px;padding:0 9px;font-size:12px;" onclick="changeWater('ster', 1)">+1</button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-
-      <!-- Shared Daily Note -->
-      <div class="meal-card">
-        <div class="meal-header" style="margin-bottom:8px;">
-          <div class="meal-title">📝 Σημείωση Ημέρας (Κοινή)</div>
-        </div>
-        <textarea class="note-input" id="dayNote" rows="2" placeholder="π.χ. Έβρασα διπλή δόση ρύζι, πήραμε επιπλέον φρούτα..."></textarea>
       </div>
     </section>
 
@@ -1914,13 +2114,13 @@
     <section id="tab-shop" class="hidden">
       <!-- Full-Year Week Navigator (Shopping Tab) -->
       <div class="week-nav-bar">
-        <button class="week-nav-btn" id="shopPrevWeekBtn" title="Προηγούμενη εβδομάδα">◀</button>
+        <button class="week-nav-btn" id="shopPrevWeekBtn" title="Προηγούμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
         <button class="week-nav-center" id="shopOpenCalBtn">
-          <span>📅</span>
+          <svg class="svg-ico sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
           <span id="shopWeekRangeLabel">Εβδομάδα</span>
         </button>
         <button class="week-nav-btn hidden" id="shopJumpTodayBtn" style="font-size:11px; color:var(--kyr); border-color:var(--kyr-border);">Σήμερα</button>
-        <button class="week-nav-btn" id="shopNextWeekBtn" title="Επόμενη εβδομάδα">▶</button>
+        <button class="week-nav-btn" id="shopNextWeekBtn" title="Επόμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
 
       <div class="day-banner">
@@ -2024,8 +2224,14 @@
 
       </div><!-- /.shop-focus-hide -->
 
-      <div class="search-row">
+      <div class="shop-toolbar">
         <input type="text" class="text-input" id="shopSearch" placeholder="Αναζήτηση (π.χ. κοτόπουλο, tvaroh)..." />
+        <button type="button" class="shop-add-toggle" id="toggleCustomAddBtn">+ Προϊόν</button>
+      </div>
+
+      <div class="shop-add-drawer hidden" id="customAddDrawer">
+        <input type="text" class="text-input" id="customItemInput" placeholder="Όνομα επιπλέον προϊόντος..." style="height:38px; padding:0 11px; font-size:13.5px;" />
+        <button class="icon-btn accent" id="addCustomItemBtn" style="height:38px; padding:0 14px;">Προσθήκη</button>
       </div>
 
       <div class="segmented" id="shopFilter">
@@ -2034,30 +2240,22 @@
         <button class="seg-btn" data-sfilter="done" data-i18n="shopDone">Αγορασμένα</button>
       </div>
 
-      <!-- Add Custom Item -->
-      <div class="meal-card" style="padding:12px;">
-        <div style="display:flex; gap:8px;">
-          <input type="text" class="text-input" id="customItemInput" placeholder="+ Προσθήκη επιπλέον προϊόντος..." />
-          <button class="icon-btn accent" id="addCustomItemBtn" style="height:auto; padding:0 14px;">+</button>
-        </div>
-      </div>
-
       <div id="shopList"></div>
 
-      <button class="btn-secondary" id="resetShopBtn" style="margin-top:6px;">↺ Επαναφορά Λίστας Ψωνιών</button>
+      <button class="subtle-reset-link" id="resetShopBtn">↺ Επαναφορά λίστας εβδομάδας</button>
     </section>
 
     <!-- TAB 3: COOKING & RECIPES -->
     <section id="tab-cook" class="hidden">
       <!-- Full-Year Week Navigator (Cooking Tab) -->
       <div class="week-nav-bar">
-        <button class="week-nav-btn" id="cookPrevWeekBtn" title="Προηγούμενη εβδομάδα">◀</button>
+        <button class="week-nav-btn" id="cookPrevWeekBtn" title="Προηγούμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
         <button class="week-nav-center" id="cookOpenCalBtn">
-          <span>📅</span>
+          <svg class="svg-ico sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
           <span id="cookWeekRangeLabel">Εβδομάδα</span>
         </button>
         <button class="week-nav-btn hidden" id="cookJumpTodayBtn" style="font-size:11px; color:var(--kyr); border-color:var(--kyr-border);">Σήμερα</button>
-        <button class="week-nav-btn" id="cookNextWeekBtn" title="Επόμενη εβδομάδα">▶</button>
+        <button class="week-nav-btn" id="cookNextWeekBtn" title="Επόμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
 
       <div class="day-banner">
@@ -2727,9 +2925,9 @@
       </div>
 
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-        <button class="week-nav-btn" id="calPrevYearBtn">◀</button>
+        <button class="week-nav-btn" id="calPrevYearBtn"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
         <strong id="calYearLabel" style="font-size:17px;">2026</strong>
-        <button class="week-nav-btn" id="calNextYearBtn">▶</button>
+        <button class="week-nav-btn" id="calNextYearBtn"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
 
       <div class="cal-months" id="calMonthsGrid"></div>
@@ -2810,6 +3008,22 @@
       <div style="display:flex; gap:6px; align-items:flex-end;">
         <textarea class="note-input" id="cookChatInput" rows="2" placeholder="π.χ. Άλλαξε τη συνταγή της Τρίτης σε κοτόπουλο λεμονάτο με πατάτες, ή δώσε συνταγή για..."></textarea>
         <button class="icon-btn accent" id="sendCookChatBtn" style="height:44px; padding:0 14px; flex-shrink:0;">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 13: DAILY NOTE -->
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="noteModalTitle">Σημείωση Ημέρας</div>
+        <button class="close-btn" onclick="closeModal('noteModal')"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="small-muted" style="margin-bottom:8px;">Κοινή σημείωση για Κίκα & Στέργιο (συγχρονίζεται αυτόματα).</div>
+      <textarea class="note-input" id="dayNote" rows="4" placeholder="π.χ. Έβρασα διπλή δόση ρύζι, πήραμε επιπλέον φρούτα..."></textarea>
+      <div class="grid-2" style="margin-top:12px;">
+        <button type="button" class="btn-secondary" id="clearNoteBtn">Καθαρισμός</button>
+        <button type="button" class="btn-primary" onclick="closeModal('noteModal')">Αποθήκευση</button>
       </div>
     </div>
   </div>
@@ -3528,7 +3742,7 @@ function renderMealsTab() {
     return `<div class="meal-card ${isNext ? 'next-meal' : ''}">
       <div class="meal-header">
         <div class="meal-title">${isEn() ? (EN_MEAL_TITLES[m.key] || m.title) : m.title} ${isNext ? '<span class="next-pill">Επόμενο</span>' : ''} ${m.isCustom ? '<span style="font-size:11px;color:var(--purple);font-weight:700;">(AI)</span>' : ''}</div>
-        <button class="icon-btn" style="height:28px; padding:0 9px; font-size:11.5px; color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${selectedDate}', '${m.key}')">${isEn() ? '✨ Swap' : '✨ Αλλαγή'}</button>
+        <button class="swap-pill-btn" onclick="openSwapMealModal('${selectedDate}', '${m.key}')"><svg class="svg-ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>Αλλαγή</button>
       </div>
       ${rows}
     </div>`;
@@ -3582,8 +3796,18 @@ function renderMealsTab() {
   // Time-aware alert banner
   renderTimeBanner();
 
-  // Note
-  document.getElementById('dayNote').value = state.notes[selectedDate] || '';
+  // Water grid single-column when filtered
+  const wg = document.getElementById('waterGrid');
+  if (wg) wg.classList.toggle('single', personFilter !== 'both');
+
+  // Note indicator dot & modal sync
+  const curNote = (state.notes[selectedDate] || '').trim();
+  const noteInputEl = document.getElementById('dayNote');
+  if (noteInputEl) noteInputEl.value = state.notes[selectedDate] || '';
+  const noteBtn = document.getElementById('openNoteBtn');
+  const noteDot = document.getElementById('dayNoteDot');
+  if (noteBtn) noteBtn.classList.toggle('has-note', curNote.length > 0);
+  if (noteDot) noteDot.classList.toggle('hidden', curNote.length === 0);
 }
 
 let _mealShopSyncTimer = null;
@@ -3619,9 +3843,35 @@ function deleteExtra(id) {
   showToast('Διαγράφηκε');
 }
 
+document.getElementById('openNoteBtn').addEventListener('click', () => {
+  haptic(8);
+  const dayObj = getDayTemplate(selectedDate);
+  document.getElementById('noteModalTitle').textContent = `Σημείωση — ${dayObj.name}, ${formatGreekShortDate(selectedDate)}`;
+  document.getElementById('dayNote').value = state.notes[selectedDate] || '';
+  openModal('noteModal');
+});
+
+document.getElementById('clearNoteBtn').addEventListener('click', () => {
+  state.notes[selectedDate] = '';
+  document.getElementById('dayNote').value = '';
+  saveState();
+  renderMealsTab();
+  showToast('Η σημείωση καθαρίστηκε');
+});
+
 document.getElementById('dayNote').addEventListener('input', (e) => {
   state.notes[selectedDate] = e.target.value;
+  const has = e.target.value.trim().length > 0;
+  document.getElementById('openNoteBtn')?.classList.toggle('has-note', has);
+  document.getElementById('dayNoteDot')?.classList.toggle('hidden', !has);
   saveState();
+});
+
+document.getElementById('toggleCustomAddBtn').addEventListener('click', () => {
+  haptic(8);
+  const dr = document.getElementById('customAddDrawer');
+  const opening = dr.classList.toggle('hidden') === false;
+  if (opening) document.getElementById('customItemInput').focus();
 });
 
 document.querySelectorAll('#personFilter .seg-btn').forEach(btn => {
@@ -5348,6 +5598,7 @@ document.getElementById('addCustomItemBtn').addEventListener('click', () => {
   if (!val) return;
   state.customShop.push({ id: 'c_' + Date.now(), gr: val });
   inp.value = '';
+  document.getElementById('customAddDrawer')?.classList.add('hidden');
   saveState();
   renderShopTab();
   showToast('Προστέθηκε στη λίστα!');
@@ -8213,4 +8464,4 @@ pullFromFirebase(false);
 </body>
 </html>
 
-<!-- build: 2026-12-18-premium-v5 -->
+<!-- build: 2026-12-18-premium-v6 -->
