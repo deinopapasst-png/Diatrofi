@@ -1678,14 +1678,60 @@
         <button class="seg-btn" data-pp="kyr">Κυριακή</button>
       </div>
 
-      <label class="field-label">Επιλογή Μπύρας</label>
+      <label class="field-label">Επιλογή Μπύρας (kcal ανά 0.5L)</label>
       <select class="select-input" id="beerType">
-        <option value="215">Pilsner Urquell 12° (0.5L) — 215 kcal</option>
-        <option value="185">Světlé 10° / 11° (0.5L) — 185 kcal</option>
-        <option value="130">Malé Pivo 12° (0.3L) — 130 kcal</option>
-        <option value="105">Birell Χωρίς Αλκοόλ (0.5L) — 105 kcal</option>
-        <option value="250">Dark / IPA / Craft (0.5L) — 250 kcal</option>
+        <optgroup label="🐓 Dva Kohouti (Karlín)">
+          <option value="215">Dva Kohouti — Místní Pivo 12° (Ležák) — 215 kcal</option>
+          <option value="225">Dva Kohouti — Místní Ale 12° — 225 kcal</option>
+          <option value="185">Dva Kohouti — Desítka 10° — 185 kcal</option>
+          <option value="235">Dva Kohouti — Tmavý Ležák 13° — 235 kcal</option>
+          <option value="265">Dva Kohouti — IPA / Speciál 14°–15° — 265 kcal</option>
+        </optgroup>
+        <optgroup label="🦅 Pivovar Matuška">
+          <option value="225">Matuška — California 12° (APA) — 225 kcal</option>
+          <option value="240">Matuška — Apollo Galaxy 13° (APA) — 240 kcal</option>
+          <option value="270">Matuška — Raptor 15° (IPA) — 270 kcal</option>
+          <option value="295">Matuška — Zlatá Raketa 17° (IPA) — 295 kcal</option>
+          <option value="295">Matuška — Tropical Rocket 17° (IPA) — 295 kcal</option>
+          <option value="285">Matuška — Hellcat 16° (Imperial IPA) — 285 kcal</option>
+          <option value="295">Matuška — Černá Raketa 17° (Black IPA) — 295 kcal</option>
+          <option value="235">Matuška — Pšenice 13° (Weizen) — 235 kcal</option>
+          <option value="215">Matuška — Světlý Ležák 12° — 215 kcal</option>
+          <option value="185">Matuška — Desítka 10° — 185 kcal</option>
+          <option value="235">Matuška — Tmavý Ležák 13° — 235 kcal</option>
+        </optgroup>
+        <optgroup label="🇨🇿 Κλασικές Τσέχικες">
+          <option value="215" selected>Pilsner Urquell 12° — 215 kcal</option>
+          <option value="215">Radegast Ryze Hořká 12° — 215 kcal</option>
+          <option value="180">Radegast Rázná 10° — 180 kcal</option>
+          <option value="200">Kozel 11° — 200 kcal</option>
+          <option value="180">Kozel 10° — 180 kcal</option>
+          <option value="195">Kozel Černý (Dark) — 195 kcal</option>
+          <option value="180">Gambrinus Originál 10° — 180 kcal</option>
+          <option value="210">Gambrinus Plná 12° — 210 kcal</option>
+          <option value="185">Staropramen 10° / 11° — 185 kcal</option>
+          <option value="210">Staropramen 12° — 210 kcal</option>
+          <option value="215">Budweiser Budvar 12° — 215 kcal</option>
+          <option value="185">Budvar 10° — 185 kcal</option>
+          <option value="205">Bernard 11° / 12° — 205 kcal</option>
+          <option value="185">Únětice 10° — 185 kcal</option>
+          <option value="215">Únětice 12° — 215 kcal</option>
+          <option value="205">Svijany Máz 11° — 205 kcal</option>
+          <option value="205">Vinohradský Pivovar 11° / 12° — 205 kcal</option>
+        </optgroup>
+        <optgroup label="🚫 Χωρίς Αλκοόλ (Nealko)">
+          <option value="105">Birell Světlý / Polotmavý — 105 kcal</option>
+          <option value="135">Birell Pomelo & Grep — 135 kcal</option>
+          <option value="110">Matuška Nealko — 110 kcal</option>
+        </optgroup>
       </select>
+
+      <label class="field-label">Μέγεθος Ποτηριού</label>
+      <div class="segmented" id="beerSizeSeg" style="grid-template-columns:repeat(3,1fr); margin-bottom:8px;">
+        <button class="seg-btn active" data-bsize="0.5">0.5L (Velké)</button>
+        <button class="seg-btn" data-bsize="0.4">0.4L (Craft)</button>
+        <button class="seg-btn" data-bsize="0.3">0.3L (Malé)</button>
+      </div>
 
       <label class="field-label">Ποσότητα (ποτήρια)</label>
       <div class="water-row" style="margin-top:0;">
@@ -3190,11 +3236,24 @@ function renderPivoContextAndSwaps() {
   updatePivoBalance();
 }
 
+let beerSize = 0.5;
+
+document.querySelectorAll('#beerSizeSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#beerSizeSeg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    beerSize = Number(btn.dataset.bsize) || 0.5;
+    updatePivoBalance();
+  });
+});
+
 document.getElementById('openPivoBtn').addEventListener('click', () => {
   beerQty = 1;
+  beerSize = 0.5;
   selectedSwaps.clear();
   pivoPerson = personFilter === 'kyr' ? 'kyr' : 'ster';
   document.querySelectorAll('#pivoPersonSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.pp === pivoPerson));
+  document.querySelectorAll('#beerSizeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.bsize === '0.5'));
   document.getElementById('beerQtyVal').textContent = beerQty;
   renderPivoContextAndSwaps();
   openModal('pivoModal');
@@ -3239,7 +3298,8 @@ function toggleSwap(id) {
 }
 
 function getPivoNet() {
-  const perBeer = Number(document.getElementById('beerType').value);
+  const perHalfLiter = Number(document.getElementById('beerType').value);
+  const perBeer = Math.round(perHalfLiter * (beerSize / 0.5));
   const beerTotal = perBeer * beerQty;
   let swapTotal = 0;
   selectedSwaps.forEach(id => {
@@ -3317,7 +3377,7 @@ document.getElementById('savePivoBtn').addEventListener('click', () => {
     id: 'p_' + Date.now(),
     person: pivoPerson,
     type: 'pivo',
-    label: `${beerQty}× ${beerName}${tradeTag}`,
+    label: `${beerQty}× ${beerName} (${beerSize}L)${tradeTag}`,
     kcal: beerTotal,
     prot: 0
   });
