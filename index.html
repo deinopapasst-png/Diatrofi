@@ -1963,23 +1963,100 @@
       cursor: pointer;
     }
     .swap-pill-btn:active { transform: scale(0.95); }
+
+    /* ================= COLLAPSIBLE TOPBAR & FIXED PERSON DOCK ================= */
+    .topbar {
+      transition: background 0.22s ease, border-color 0.22s ease, padding 0.22s ease;
+    }
+    .brand-icon {
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+      pointer-events: auto;
+    }
+    .brand-icon:active { transform: scale(0.92); }
+    .brand-text {
+      min-width: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .top-actions {
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .topbar.collapsed {
+      height: 0;
+      padding: 0 14px;
+      background: transparent !important;
+      border-bottom-color: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .topbar.collapsed .topbar-inner {
+      align-items: flex-start;
+    }
+    .topbar.collapsed .brand-icon {
+      margin-top: calc(env(safe-area-inset-top, 0px) + 8px);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(16, 185, 129, 0.45);
+      pointer-events: auto;
+    }
+    .topbar.collapsed .brand-text,
+    .topbar.collapsed .top-actions {
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Fixed Person Filter Dock (Meals tab only, right above bottom-nav) */
+    .person-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(64px + env(safe-area-inset-bottom, 8px));
+      z-index: 44;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 14px;
+    }
+    [data-theme="light"] .person-dock {
+      background: rgba(255, 255, 255, 0.94);
+    }
+    .person-dock-inner {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .person-dock .segmented {
+      margin-bottom: 0;
+    }
+    body.meals-tab-active {
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 16px) + 66px);
+    }
   </style>
 </head>
-<body>
+<body class="meals-tab-active">
 
-  <!-- Top Header -->
-  <header class="topbar">
+  <!-- Top Header (auto-collapses on scroll/tab switch; tap logo to toggle) -->
+  <header class="topbar" id="mainTopbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-icon">
+        <button type="button" class="brand-icon" id="brandToggleBtn" title="Άνοιγμα / Κλείσιμο μπάρας" aria-label="Άνοιγμα / Κλείσιμο μπάρας">
           <svg viewBox="0 0 36 36" style="width:100%;height:100%;display:block;">
             <path d="M18 4 A14 14 0 1 0 32 18" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
             <path d="M32 18 A14 14 0 0 0 18 4" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
             <polygon points="18,10 23,18 18,26 13,18" fill="#f8fafc"/>
             <polygon points="18,14 20.5,18 18,22 15.5,18" fill="#10b981"/>
           </svg>
-        </div>
-        <div>
+        </button>
+        <div class="brand-text">
           <div class="brand-title">NutriPlan</div>
           <div class="brand-sub">Κίκα & Στέργιος • Πράγα</div>
         </div>
@@ -2024,11 +2101,6 @@
       <!-- Time-Aware Smart Alert Banner -->
       <div id="timeAlertBanner" class="hidden"></div>
 
-      <div class="segmented" id="personFilter">
-        <button class="seg-btn active" data-filter="both">Και οι δύο</button>
-        <button class="seg-btn" data-filter="kyr">Κίκα</button>
-        <button class="seg-btn" data-filter="ster">Στέργιος</button>
-      </div>
 
       <!-- Daily Macros Summary -->
       <div class="macro-grid" id="macroGrid"></div>
@@ -2380,6 +2452,17 @@
       </div>
     </section>
   </main>
+
+  <!-- Fixed Person Filter Dock (Meals Tab Only) -->
+  <div class="person-dock" id="personDock">
+    <div class="person-dock-inner">
+      <div class="segmented" id="personFilter">
+        <button class="seg-btn active" data-filter="both">Και οι δύο</button>
+        <button class="seg-btn" data-filter="kyr">Κίκα</button>
+        <button class="seg-btn" data-filter="ster">Στέργιος</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
@@ -3876,10 +3959,14 @@ document.getElementById('toggleCustomAddBtn').addEventListener('click', () => {
 
 document.querySelectorAll('#personFilter .seg-btn').forEach(btn => {
   btn.addEventListener('click', () => {
+    haptic(8);
+    const keepY = window.scrollY;
     document.querySelectorAll('#personFilter .seg-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     personFilter = btn.dataset.filter;
     renderMealsTab();
+    window.scrollTo({ top: keepY, behavior: 'instant' });
+    requestAnimationFrame(() => window.scrollTo({ top: keepY, behavior: 'instant' }));
   });
 });
 
@@ -5936,6 +6023,35 @@ document.getElementById('importSyncBtn').addEventListener('click', () => {
   }
 });
 
+// ================= COLLAPSIBLE TOPBAR =================
+let _topbarCollapsed = false;
+let _topbarManualUntil = 0;
+
+function setTopbarCollapsed(collapsed) {
+  _topbarCollapsed = !!collapsed;
+  const bar = document.getElementById('mainTopbar');
+  if (bar) bar.classList.toggle('collapsed', _topbarCollapsed);
+}
+
+document.getElementById('brandToggleBtn').addEventListener('click', () => {
+  haptic(8);
+  const next = !_topbarCollapsed;
+  setTopbarCollapsed(next);
+  if (!next) {
+    // Brief cooldown so opening it doesn't immediately re-collapse from tiny scroll jitter
+    _topbarManualUntil = Date.now() + 800;
+  }
+});
+
+let _lastScrollY = 0;
+window.addEventListener('scroll', () => {
+  const y = window.scrollY || 0;
+  if (!_topbarCollapsed && y > 24 && y > _lastScrollY && Date.now() > _topbarManualUntil) {
+    setTopbarCollapsed(true);
+  }
+  _lastScrollY = y;
+}, { passive: true });
+
 // ================= TABS =================
 document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -5946,6 +6062,10 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
     document.getElementById('tab-shop').classList.toggle('hidden', tab !== 'shop');
     document.getElementById('tab-cook').classList.toggle('hidden', tab !== 'cook');
     document.getElementById('tab-progress').classList.toggle('hidden', tab !== 'progress');
+    const isMeals = tab === 'meals';
+    document.getElementById('personDock')?.classList.toggle('hidden', !isMeals);
+    document.body.classList.toggle('meals-tab-active', isMeals);
+    setTopbarCollapsed(true);
     if (tab === 'shop') renderShopTab();
     if (tab === 'cook') renderCookTab();
     if (tab === 'progress') renderProgressTab();
@@ -8464,4 +8584,4 @@ pullFromFirebase(false);
 </body>
 </html>
 
-<!-- build: 2026-12-18-premium-v6 -->
+<!-- build: 2026-12-18-premium-v7 -->
