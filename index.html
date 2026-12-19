@@ -5034,7 +5034,13 @@ function getMealData(dateStr, m) {
   if (ov && ov.kyr && ov.ster) {
     return { key: m.key, title: m.title, kyr: ov.kyr, ster: ov.ster, isCustom: true };
   }
-  return { key: m.key, title: m.title, kyr: m.kyr, ster: m.ster, isCustom: false };
+  return {
+    key: m.key,
+    title: m.title,
+    kyr: Object.assign({}, m.kyr, { text: getLocalizedMealText(dateStr, m.key, 'kyr', m.kyr.text, false) }),
+    ster: Object.assign({}, m.ster, { text: getLocalizedMealText(dateStr, m.key, 'ster', m.ster.text, false) }),
+    isCustom: false
+  };
 }
 
 function calcDatePersonStats(dateStr, p) {
@@ -6837,7 +6843,7 @@ function toggleShopCatCollapse(collKey) {
 function getShopItemLabel(id) {
   for (const c of SHOP_CATEGORIES) {
     const f = c.items.find(it => it.id === id);
-    if (f) return f.gr;
+    if (f) return getLocalizedShopItem(f).name;
   }
   const cf = (state.customShop || []).find(c => c.id === id);
   return cf ? cf.gr : id;
@@ -7183,7 +7189,7 @@ function startGuideMock() {
 
 function explainSpot(key, el) {
   haptic(8);
-  const info = MOCK_EXPLANATIONS[key];
+  const info = getLocalizedExplanation(key);
   if (!info) return;
   if (_activeSpotEl) _activeSpotEl.classList.remove('active-spot');
   _activeSpotEl = el || null;
@@ -7228,7 +7234,7 @@ function switchMockTab(tab) {
     box.innerHTML = `
       <div class="day-banner">
         <div class="day-title-group">
-          <div class="day-name">Σάββατο, 19 Δεκ</div>
+          <div class="day-name">${getLocalizedDayFull('sat')}, 19 ${getLocalizedMonthShort(11)}</div>
           <button type="button" class="cal-toggle-btn mock-spot" onclick="explainSpot('m_cal', this)">
             <svg class="svg-ico sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
           </button>
@@ -7246,43 +7252,43 @@ function switchMockTab(tab) {
       <div class="action-dock">
         <button type="button" class="dock-btn scan mock-spot" onclick="explainSpot('m_scan', this)">
           <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
-          <span class="dock-lbl">Σάρωση</span>
+          <span class="dock-lbl">${t('scan')}</span>
         </button>
         <button type="button" class="dock-btn pivo mock-spot" onclick="explainSpot('m_pivo', this)">
           <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M17 11h1a3 3 0 0 1 0 6h-1"/><path d="M9 12v6"/><path d="M13 12v6"/><path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z"/><path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/></svg></span>
-          <span class="dock-lbl">Pivo</span>
+          <span class="dock-lbl">${t('pivo')}</span>
         </button>
         <button type="button" class="dock-btn gym mock-spot" onclick="explainSpot('m_gym', this)">
           <span class="dock-dot"></span>
           <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg></span>
-          <span class="dock-lbl">Gym ✓</span>
+          <span class="dock-lbl">${t('gym')} ✓</span>
         </button>
         <button type="button" class="dock-btn coach mock-spot" onclick="explainSpot('m_coach', this)">
           <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg></span>
-          <span class="dock-lbl">AI Coach</span>
+          <span class="dock-lbl">${t('coach')}</span>
         </button>
       </div>
 
       <div class="macro-grid mock-spot" style="border-radius:18px;" onclick="explainSpot('m_macros', this)">
         <div class="macro-card kyr">
-          <div class="macro-head"><span class="macro-name">Κίκα</span><span class="macro-meals">1/4</span></div>
+          <div class="macro-head"><span class="macro-name">${t('kyr')}</span><span class="macro-meals">1/4</span></div>
           <div class="macro-kcal">380 <span>/ 1490 kcal</span></div>
-          <div class="macro-prot">22g / 107g πρωτεΐνη</div>
+          <div class="macro-prot">22g / 107g ${t('protein')}</div>
           <div class="prog-bar"><div class="prog-fill" style="width:26%"></div></div>
-          <div class="macro-rem">Μένουν 1110 kcal</div>
+          <div class="macro-rem">${t('kcalLeft', { n: 1110 })}</div>
         </div>
         <div class="macro-card ster">
-          <div class="macro-head"><span class="macro-name">Στέργιος</span><span class="macro-meals">1/4</span></div>
+          <div class="macro-head"><span class="macro-name">${t('ster')}</span><span class="macro-meals">1/4</span></div>
           <div class="macro-kcal">460 <span>/ 1990 kcal</span></div>
-          <div class="macro-prot">34g / 184g πρωτεΐνη</div>
+          <div class="macro-prot">34g / 184g ${t('protein')}</div>
           <div class="prog-bar"><div class="prog-fill" style="width:23%"></div></div>
-          <div class="macro-rem">Μένουν 1530 kcal</div>
+          <div class="macro-rem">${t('kcalLeft', { n: 1530 })}</div>
         </div>
       </div>
 
       <div class="meal-card next-meal collapsed mock-spot" onclick="explainSpot('m_meal_collapsed', this)">
         <div class="meal-header">
-          <div class="meal-title">🌅 Πρωινό <span class="next-pill">Επόμενο</span></div>
+          <div class="meal-title">${getLocalizedMealTitle('bf', '🌅 Πρωινό')} <span class="next-pill">${t('upNext')}</span></div>
           <div class="meal-header-actions">
             <span class="meal-collapse-btn"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
           </div>
@@ -7291,9 +7297,9 @@ function switchMockTab(tab) {
 
       <div class="meal-card">
         <div class="meal-header">
-          <div class="meal-title">☀️ Μεσημεριανό <span class="meal-summary-mini">1/2</span></div>
+          <div class="meal-title">${getLocalizedMealTitle('lu', '☀️ Μεσημεριανό')} <span class="meal-summary-mini">1/2</span></div>
           <div class="meal-header-actions">
-            <button type="button" class="swap-pill-btn mock-spot" onclick="explainSpot('m_meal_swap', this)">✨ Αλλαγή</button>
+            <button type="button" class="swap-pill-btn mock-spot" onclick="explainSpot('m_meal_swap', this)">✨ ${t('swap')}</button>
             <span class="meal-collapse-btn"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
           </div>
         </div>
@@ -7302,14 +7308,14 @@ function switchMockTab(tab) {
             <div class="check-circle">✓</div>
             <div class="person-content">
               <div class="person-meta"><span class="person-tag kyr">Κίκα</span><span class="macro-pill">490 kcal • 32g P</span></div>
-              <div class="meal-desc">130 γρ. σολομός, 150 γρ. πατάτες φούρνου, σαλάτα & 1 κ.γ. λάδι.</div>
+              <div class="meal-desc">${getLocalizedMealText('2026-12-19', 'lu', 'kyr', '130 γρ. σολομός, 150 γρ. πατάτες φούρνου, σαλάτα & 1 κ.γ. λάδι.', false)}</div>
             </div>
           </div>
           <div class="person-row ster mock-spot" onclick="explainSpot('m_meal_check', this)">
             <div class="check-circle">✓</div>
             <div class="person-content">
               <div class="person-meta"><span class="person-tag ster">Στέργιος</span><span class="macro-pill">630 kcal • 60g P</span></div>
-              <div class="meal-desc">190 γρ. κοτόπουλο ή ψαρονέφρι, 200 γρ. πατάτες φούρνου, σαλάτα.</div>
+              <div class="meal-desc">${getLocalizedMealText('2026-12-19', 'lu', 'ster', '190 γρ. κοτόπουλο ή ψαρονέφρι, 200 γρ. πατάτες φούρνου, σαλάτα.', false)}</div>
             </div>
           </div>
         </div>
@@ -7317,8 +7323,8 @@ function switchMockTab(tab) {
 
       <div class="water-widget mock-spot" onclick="explainSpot('m_water', this)">
         <div class="meal-header" style="margin-bottom:0;">
-          <div class="meal-title" style="font-size:14px;">💧 Ενυδάτωση</div>
-          <span class="small-muted" style="font-size:11.5px;">Στόχος 2.0 L</span>
+          <div class="meal-title" style="font-size:14px;">💧 ${t('hydration')}</div>
+          <span class="small-muted" style="font-size:11.5px;">${t('goal2L')}</span>
         </div>
         <div class="water-grid">
           <div class="water-tile">
@@ -7333,9 +7339,9 @@ function switchMockTab(tab) {
       </div>
 
       <div class="segmented mock-spot" onclick="explainSpot('m_person_dock', this)" style="margin-top:6px;">
-        <button type="button" class="seg-btn active">Και οι δύο</button>
-        <button type="button" class="seg-btn">Κίκα</button>
-        <button type="button" class="seg-btn">Στέργιος</button>
+        <button type="button" class="seg-btn active">${t('both')}</button>
+        <button type="button" class="seg-btn">${t('kyr')}</button>
+        <button type="button" class="seg-btn">${t('ster')}</button>
       </div>
     `;
   } else if (tab === 'shop') {
@@ -7343,23 +7349,23 @@ function switchMockTab(tab) {
       <div class="shop-hub-grid grid-2x2">
         <button type="button" class="dock-btn shop-go mock-spot" onclick="explainSpot('s_shop', this)">
           <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
-          <span class="dock-lbl">Αγορές</span>
+          <span class="dock-lbl">${t('shopHubBuy')}</span>
           <span class="dock-sub-pill">36 / 45</span>
         </button>
         <button type="button" class="dock-btn stock-go mock-spot" onclick="explainSpot('s_stock', this)">
           <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span>
-          <span class="dock-lbl">Έλεγχος Στοκ</span>
-          <span class="dock-sub-pill">Ψυγείο & Ντουλάπι</span>
+          <span class="dock-lbl">${t('shopHubStock')}</span>
+          <span class="dock-sub-pill">${t('shopHubStockSub')}</span>
         </button>
         <button type="button" class="dock-btn budget-go mock-spot" onclick="explainSpot('s_budget', this)">
           <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>
-          <span class="dock-lbl">Budget</span>
+          <span class="dock-lbl">${t('shopHubBudget')}</span>
           <span class="dock-sub-pill">2.450 Kč</span>
         </button>
         <button type="button" class="dock-btn receipt mock-spot" onclick="explainSpot('s_receipt', this)">
           <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg></span>
-          <span class="dock-lbl">Απόδειξη</span>
-          <span class="dock-sub-pill">Σάρωση AI</span>
+          <span class="dock-lbl">${t('shopHubReceipt')}</span>
+          <span class="dock-sub-pill">${t('shopHubReceiptSub')}</span>
         </button>
       </div>
 
@@ -7368,8 +7374,8 @@ function switchMockTab(tab) {
           <span style="display:flex; align-items:center; gap:9px;">
             <span class="dock-ico-wrap" style="width:32px;height:32px;background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border);">✨</span>
             <span>
-              <span class="action-title">Υπόλοιπα Εβδ.</span>
-              <span class="action-sub" style="color:var(--purple);">✨ Προσαρμοσμένη • 19 Δεκ, 14:07</span>
+              <span class="action-title">${t('aiListTitleCur')}</span>
+              <span class="action-sub" style="color:var(--purple);">${t('aiListAdjusted')} • 19 ${getLocalizedMonthShort(11)}, 14:07</span>
             </span>
           </span>
           <svg class="svg-ico sm stock-sync-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
@@ -7377,21 +7383,21 @@ function switchMockTab(tab) {
       </div>
 
       <div class="shop-cat-bar mock-spot" style="border-radius:12px; padding:6px;" onclick="explainSpot('s_cats', this)">
-        <span class="shop-cat-pill group-pill">📂 Κατηγορίες</span>
-        <span class="shop-cat-pill active">Όλες</span>
-        <span class="shop-cat-pill">🥩 Κρέας & Ψάρι</span>
-        <span class="shop-cat-pill">🥛 Γαλακτοκομικά</span>
+        <span class="shop-cat-pill group-pill">${t('byCategories')}</span>
+        <span class="shop-cat-pill active">${t('allCats')}</span>
+        <span class="shop-cat-pill">${getLocalizedCatShort('meat', '🥩 Κρέας & Ψάρι')}</span>
+        <span class="shop-cat-pill">${getLocalizedCatShort('dairy', '🥛 Γαλακτοκομικά')}</span>
       </div>
 
       <div class="cat-card">
         <div class="cat-title mock-spot" style="border-radius:8px; padding:2px 4px;" onclick="explainSpot('s_cats', this)">
-          <span>🥛 Γαλακτοκομικά & Αυγά</span>
+          <span>${getLocalizedCatTitle('dairy', '🥛 Γαλακτοκομικά & Αυγά')}</span>
           <span class="small-muted">5 ▾</span>
         </div>
         <div class="shop-item bought mock-spot" onclick="explainSpot('s_bought', this)">
           <div class="shop-box">✓</div>
           <div style="flex:1;">
-            <span class="shop-gr">Τυρί cottage</span>
+            <span class="shop-gr">${getShopItemLabel('d4')}</span>
             <span class="shop-cz">Cottage cheese • ✨ 3 κεσεδάκια</span>
             <div class="shop-meta-row">
               <button type="button" class="price-chip clickable tesco mock-spot" onclick="event.stopPropagation(); explainSpot('s_store_pill', this)">Tesco: ~135 Kč ▾</button>
@@ -7405,19 +7411,19 @@ function switchMockTab(tab) {
   } else if (tab === 'cook') {
     box.innerHTML = `
       <div class="day-banner mock-spot" style="border-radius:12px; padding:4px 6px;" onclick="explainSpot('c_progress', this)">
-        <div class="day-name">Μαγείρεμα & Συνταγές</div>
-        <span class="cook-badge">2 / 5 ημέρες</span>
+        <div class="day-name">${t('cookTitle')}</div>
+        <span class="cook-badge">2 / 5 ${t('cookDaysLbl')}</span>
       </div>
 
       <button type="button" class="chef-banner mock-spot" onclick="explainSpot('c_chef', this)">
         <span style="display:flex; align-items:center; gap:10px;">
           <span class="dock-ico-wrap" style="background:var(--purple-bg); color:var(--purple); border:1px solid var(--purple-border);">✨</span>
           <span>
-            <span class="action-title">AI Chef — Συνταγές Εβδομάδας</span>
-            <span class="action-sub">Αλλαγή συνταγών → ενημερώνει Γεύματα & Ψώνια</span>
+            <span class="action-title">${t('chefTitle')}</span>
+            <span class="action-sub">${t('chefSub')}</span>
           </span>
         </span>
-        <span class="macro-pill" style="color:var(--purple); border-color:var(--purple-border);">Άνοιγμα</span>
+        <span class="macro-pill" style="color:var(--purple); border-color:var(--purple-border);">${t('openBtn')}</span>
       </button>
 
       <div class="cook-day-card collapsed mock-spot" onclick="explainSpot('c_day_collapsed', this)">
@@ -7455,13 +7461,13 @@ function switchMockTab(tab) {
   } else if (tab === 'progress') {
     box.innerHTML = `
       <div class="day-banner">
-        <div class="day-name">Πρόοδος & Προφίλ</div>
+        <div class="day-name">${t('progTitle')}</div>
       </div>
 
       <div class="sub-tabs mock-spot" onclick="explainSpot('p_subtabs', this)">
-        <button type="button" class="sub-tab-btn active">Σύνοψη</button>
-        <button type="button" class="sub-tab-btn">Σώμα & Στόχοι</button>
-        <button type="button" class="sub-tab-btn">Προτιμήσεις</button>
+        <button type="button" class="sub-tab-btn active">${t('progOverview')}</button>
+        <button type="button" class="sub-tab-btn">${t('progBody')}</button>
+        <button type="button" class="sub-tab-btn">${t('progPrefs')}</button>
       </div>
 
       <div class="stat-grid mock-spot" style="border-radius:14px;" onclick="explainSpot('p_stats', this)">
@@ -7479,8 +7485,8 @@ function switchMockTab(tab) {
 
       <div class="meal-card mock-spot" onclick="explainSpot('p_scale', this)">
         <div class="meal-header" style="margin-bottom:6px;">
-          <div class="meal-title">⚖️ Ζυγαριά Xiaomi</div>
-          <span class="icon-btn accent" style="height:28px; font-size:11.5px;">+ Μέτρηση</span>
+          <div class="meal-title">⚖️ ${t('scaleTitle')}</div>
+          <span class="icon-btn accent" style="height:28px; font-size:11.5px;">${t('addMeasure')}</span>
         </div>
         <div class="metric-grid" style="margin:6px 0 0;">
           <div class="metric-pill"><span class="m-lbl">Βάρος</span><span class="m-val" style="color:var(--ster);">84.2 kg</span></div>
@@ -7490,12 +7496,12 @@ function switchMockTab(tab) {
       </div>
 
       <div class="meal-card mock-spot" style="border-top:3px solid var(--purple);" onclick="explainSpot('p_health_ai', this)">
-        <div class="meal-title" style="margin-bottom:4px;">🧠 Ανάλυση Υγείας & Στόχοι (AI)</div>
+        <div class="meal-title" style="margin-bottom:4px;">🧠 ${t('healthTitle')} (AI)</div>
         <div class="small-muted">Εξατομικευμένες συμβουλές βάσει ζυγαριάς, θερμίδων & στόχων.</div>
       </div>
 
       <div class="meal-card mock-spot" onclick="explainSpot('p_dislikes', this)">
-        <div class="meal-title" style="margin-bottom:4px;">🚫 Τρόφιμα που δεν μας αρέσουν</div>
+        <div class="meal-title" style="margin-bottom:4px;">🚫 ${t('dislikesTitle')}</div>
         <div class="small-muted">Ό,τι προσθέσεις εδώ δεν θα ξαναπροταθεί ποτέ από το AI.</div>
       </div>
     `;
@@ -7780,6 +7786,7 @@ function renderShopTab() {
       </button>`;
     }
 
+    const locIt = getLocalizedShopItem(it);
     const aiQty = qtyUpd[it.id];
     const isSkipped = skipSet.has(it.id) && !isLow;
     const pm = pantryMap[it.id];
@@ -7787,25 +7794,25 @@ function renderShopTab() {
     let subLineHtml = '';
     let pantryBarHtml = '';
     if (isPantryView) {
-      const remTxt = pm ? pm.remLabel : (it.qty || 'Διαθέσιμο');
-      const usedTxt = pm ? pm.usedLabel : 'από τα αγορασμένα';
+      const remTxt = pm ? pm.remLabel : (locIt.qty || 'OK');
+      const usedTxt = pm ? pm.usedLabel : '';
       const pct = pm ? pm.remPct : 100;
       const lowCls = pct <= 35 ? 'low' : '';
-      subLineHtml = `<span class="pantry-pill ${lowCls}">🧊 Μένουν ${remTxt} (${pct}%)</span> <span class="small-muted">• ${usedTxt}</span>`;
+      subLineHtml = `<span class="pantry-pill ${lowCls}">🧊 ${remTxt} (${pct}%)</span> <span class="small-muted">${usedTxt ? '• ' + usedTxt : ''}</span>`;
       pantryBarHtml = `<div class="pantry-bar"><div class="pantry-bar-fill ${lowCls}" style="width:${pct}%"></div></div>`;
     } else {
       const displayQty = isSkipped
-        ? '<span style="color:var(--text-muted); text-decoration:line-through;">' + it.qty + '</span> <strong style="color:var(--purple);">(Δεν χρειάζεται)</strong>'
-        : (aiQty ? `<strong style="color:var(--purple);">✨ ${aiQty}</strong>` : (it.qty || '1×'));
-      subLineHtml = `${it.cz} • ${displayQty}`;
+        ? '<span style="color:var(--text-muted); text-decoration:line-through;">' + locIt.qty + '</span> <strong style="color:var(--purple);">(Skip)</strong>'
+        : (aiQty ? `<strong style="color:var(--purple);">✨ ${aiQty}</strong>` : (locIt.qty || '1×'));
+      subLineHtml = `${getLang() === 'cs' ? displayQty : (it.cz + ' • ' + displayQty)}`;
     }
 
     const rowClickAttr = isPantryView ? '' : (shopFilter === 'done' && bought ? `onclick="requestUncheckBought('${it.id}')"` : `onclick="toggleShop('${it.id}')"`);
-    const lowBtnLbl = isLow ? '↺ Επαναφορά' : (isPantryView ? '⚠️ Τελείωσε' : '⚠️');
+    const lowBtnLbl = isLow ? '↺' : '⚠️';
     return `<div class="shop-item ${isPantryView ? 'pantry-readonly' : ''} ${!isPantryView && (bought || isSkipped) ? 'bought' : ''}" ${rowClickAttr}>
       <div class="shop-box" style="${isPantryView ? 'background:var(--kyr-bg); border-color:var(--kyr); color:var(--kyr);' : ''}">${isPantryView ? '🧊' : '✓'}</div>
       <div style="flex:1; min-width:0;">
-        <span class="shop-gr">${isLow ? '🚨 ' : ''}${it.gr}${it.fromAi ? ' <span style="font-size:10.5px; color:var(--purple); font-weight:800;">(AI)</span>' : ''}</span>
+        <span class="shop-gr">${isLow ? '🚨 ' : ''}${locIt.name}${it.fromAi ? ' <span style="font-size:10.5px; color:var(--purple); font-weight:800;">(AI)</span>' : ''}</span>
         <span class="shop-cz" style="${isPantryView ? 'margin-top:3px;' : ''}">${subLineHtml}</span>
         ${pantryBarHtml}
         <div class="shop-meta-row">
@@ -10541,7 +10548,7 @@ function renderCookTab() {
     const lu = getMealData(w.dateStr, tpl.meals.find(m => m.key === 'lu'));
     const di = getMealData(w.dateStr, tpl.meals.find(m => m.key === 'di'));
     const customRec = state.cookRecipes && state.cookRecipes[w.dateStr];
-    const rec = customRec || DEFAULT_RECIPES[w.dayId] || { title: tpl.name, time: '30 λεπτά', steps: [] };
+    const rec = getLocalizedRecipe(w.dayId, customRec);
     const isDone = !!(state.cookDone && state.cookDone[w.dateStr]);
     const isToday = w.dateStr === todayStr;
 
@@ -10578,13 +10585,13 @@ function renderCookTab() {
         </div>
 
         <div class="info-box" style="padding:8px 10px; font-size:12px; margin-bottom:8px;">
-          <div><strong>☀️ Μεσημεριανό:</strong> ${lu.ster.text}</div>
-          <div style="margin-top:4px;"><strong>🌙 Βραδινό:</strong> ${di.ster.text}</div>
+          <div><strong>${getLocalizedMealTitle('lu', '☀️ Μεσημεριανό')}:</strong> ${lu.ster.text}</div>
+          <div style="margin-top:4px;"><strong>${getLocalizedMealTitle('di', '🌙 Βραδινό')}:</strong> ${di.ster.text}</div>
         </div>
 
         <details ${isToday ? 'open' : ''}>
           <summary class="small-muted" style="cursor:pointer; font-weight:700; color:var(--ster);">${t('cookSteps')}</summary>
-          ${rec.when ? `<div class="small-muted" style="margin-top:6px;">🕒 <strong>Πότε:</strong> ${rec.when}</div>` : ''}
+          ${rec.when ? `<div class="small-muted" style="margin-top:6px;">🕒 ${rec.when}</div>` : ''}
           ${stepsHtml}
         </details>
 
@@ -11474,6 +11481,635 @@ function getLocalizedCatShort(catId, fallback) {
   return (I18N[getLang()].catsShort && I18N[getLang()].catsShort[catId]) || fallback;
 }
 
+
+// ================= FULL CONTENT TRANSLATION PACKS (EN / IT / CS) =================
+const MEAL_TEXTS_I18N = {
+  en: {
+    mon_bf_kyr: '200g Greek yogurt 2%, 40g oats, 1 fruit, 15g walnuts.',
+    mon_bf_ster: '250g Greek yogurt 2%, 1 scoop whey, 40g oats, berries or 1/2 banana.',
+    mon_lu_kyr: '150g lentil soup + 120g chicken breast, 40g feta, 1 slice whole-grain bread, 1 tsp olive oil.',
+    mon_lu_ster: '200g lentil soup + 180g chicken breast, salad with 1 tbsp olive oil.',
+    mon_sn_kyr: '1 apple + 1 tsp tahini or peanut butter.',
+    mon_sn_ster: '1 scoop whey with water + 1 apple.',
+    mon_di_kyr: '2-egg omelette + 100g chicken, vegetables, 1 slice bread, 1 tsp olive oil.',
+    mon_di_ster: 'Omelette (3 eggs + 2 egg whites) + 140g chicken, 1 slice light Eidam 30%, 1 whole-wheat tortilla, 1 tbsp olive oil.',
+
+    tue_bf_kyr: '2 slices whole-grain bread, 100g cottage cheese or tvaroh, cherry tomatoes, 1 boiled egg.',
+    tue_bf_ster: 'Omelette (3 eggs + 2 egg whites), vegetables, 2 slices whole-grain bread.',
+    tue_lu_kyr: '130g chicken breast, 130g rice/quinoa, broccoli & 1 tbsp olive oil.',
+    tue_lu_ster: '200g chicken breast, 180g rice/quinoa, broccoli & 1 tbsp olive oil.',
+    tue_sn_kyr: '150g Greek yogurt 2%, 10–12 almonds, 1 orange.',
+    tue_sn_ster: '150g cottage cheese + 2 rice cakes with 2 slices turkey breast.',
+    tue_di_kyr: '1 whole-wheat tortilla with 100g chicken, 1 slice light Eidam 30%, vegetables, 1 tsp olive oil.',
+    tue_di_ster: '1 whole-wheat tortilla with 160g chicken, 1 slice light Eidam 30%, big salad & 1 tbsp olive oil.',
+
+    wed_bf_kyr: 'Smoothie: 150g Greek yogurt 2% + 50ml water, 1 banana, 30g oats, 1 tbsp chia seeds.',
+    wed_bf_ster: '250g Greek yogurt 2%, 1 scoop whey, 40g oats, berries.',
+    wed_lu_kyr: '130g chicken breast, 130g rice/quinoa, salad with 1 tbsp olive oil.',
+    wed_lu_ster: '200g chicken breast, 180g rice/quinoa, salad with 1 tbsp olive oil.',
+    wed_sn_kyr: '1 banana + a small handful of walnuts.',
+    wed_sn_ster: '1 scoop whey with water + 1 banana.',
+    wed_di_kyr: 'Big salad, 100g tuna, 30g feta or cottage cheese, 2 whole-grain crispbreads, 1 tsp olive oil.',
+    wed_di_ster: 'Big salad, 180g grilled chicken, 2 whole-grain crispbreads, 1 tbsp olive oil.',
+
+    thu_bf_kyr: '40g porridge oats cooked with 1.5% milk, cinnamon, 1 apple, 1 tbsp pumpkin seeds.',
+    thu_bf_ster: 'Omelette (3 eggs + 2 egg whites), vegetables, 1–2 slices whole-grain bread.',
+    thu_lu_kyr: '150g chickpeas with spinach + 110g lean beef patty, 1 slice bread, 1 tbsp olive oil.',
+    thu_lu_ster: '150g chickpeas with spinach + 180g lean beef patties, salad & 1 tbsp olive oil.',
+    thu_sn_kyr: '150g tvaroh or Greek yogurt 2% + berries or 1 pear.',
+    thu_sn_ster: '150g cottage cheese + 2 rice cakes with 2 slices turkey breast.',
+    thu_di_kyr: '100g lean beef patty, 1 slice light Eidam 30% or 1/2 avocado, 1 slice whole-grain bread, salad & 1 tsp olive oil.',
+    thu_di_ster: '170g lean beef patties, 1 slice light Eidam 30%, 1 whole-wheat tortilla, big salad & 1 tbsp olive oil.',
+
+    fri_bf_kyr: '2 slices whole-grain bread with 1/2 avocado, lemon and 1 boiled egg.',
+    fri_bf_ster: '250g Greek yogurt 2%, 1 scoop whey, 40g oats, 1/2 banana.',
+    fri_lu_kyr: '130g salmon fillet, 150g roasted potatoes, salad & 1 tsp olive oil.',
+    fri_lu_ster: '190g chicken or pork tenderloin, 200g roasted potatoes, salad & 1 tbsp olive oil.',
+    fri_sn_kyr: '1 banana + 10 almonds.',
+    fri_sn_ster: '1 scoop whey with water + 1 apple.',
+    fri_di_kyr: 'Salad with 50g feta or 120g cottage cheese (or 100g tuna), 2 whole-grain crispbreads, 1 tbsp olive oil.',
+    fri_di_ster: 'Salad with 150g grilled chicken + 50g cottage cheese, 1 whole-wheat tortilla, 1 tbsp olive oil.',
+
+    sat_bf_kyr: '200g Greek yogurt 2%, 40g oats, 1 tsp honey, cinnamon, 1 fruit.',
+    sat_bf_ster: 'Omelette (3 eggs + 2 egg whites), vegetables, 2 slices whole-grain bread.',
+    sat_lu_kyr: '130g salmon fillet, 150g roasted potatoes, salad & 1 tsp olive oil.',
+    sat_lu_ster: '190g chicken or pork tenderloin, 200g roasted potatoes, salad & 1 tbsp olive oil.',
+    sat_sn_kyr: '2 whole-grain crispbreads + 100g cottage cheese.',
+    sat_sn_ster: '150g cottage cheese + 2 rice cakes with 2 slices turkey breast.',
+    sat_di_kyr: 'Salad with 100g tuna or chicken, 100g red kidney beans, 30g feta, 1 tsp olive oil.',
+    sat_di_ster: 'Salad with 160g grilled chicken, 100g red kidney beans, 2 whole-grain crispbreads, 1 tbsp olive oil.',
+
+    sun_bf_kyr: '2-egg omelette, vegetables, 30g feta, 1 slice whole-grain bread.',
+    sun_bf_ster: 'Omelette (3 eggs + 2 egg whites), vegetables, 2 slices whole-grain bread.',
+    sun_lu_kyr: '130g pork tenderloin or lean beef, 150g sweet potato, roasted veg, 1 tbsp olive oil.',
+    sun_lu_ster: '200g pork tenderloin or lean beef, 200g sweet potato, roasted veg, 1 tbsp olive oil.',
+    sun_sn_kyr: '150g Greek yogurt 2% or tvaroh + 1 fruit.',
+    sun_sn_ster: '1 scoop whey with water + 1 banana.',
+    sun_di_kyr: '110g pork tenderloin or lean beef, salad with 1 tsp olive oil, 1 slice whole-grain bread.',
+    sun_di_ster: '170g pork tenderloin or lean beef, salad with 1 tbsp olive oil, 2 whole-grain crispbreads.'
+  },
+  it: {
+    mon_bf_kyr: '200g yogurt greco 2%, 40g avena, 1 frutto, 15g noci.',
+    mon_bf_ster: '250g yogurt greco 2%, 1 misurino whey, 40g avena, frutti di bosco o 1/2 banana.',
+    mon_lu_kyr: '150g zuppa di lenticchie + 120g pollo, 40g feta, 1 fetta pane integrale, 1 cucchiaino olio EVO.',
+    mon_lu_ster: '200g zuppa di lenticchie + 180g pollo, insalata con 1 cucchiaio olio EVO.',
+    mon_sn_kyr: '1 mela + 1 cucchiaino di tahina o burro d\'arachidi.',
+    mon_sn_ster: '1 misurino whey con acqua + 1 mela.',
+    mon_di_kyr: 'Frittata 2 uova + 100g pollo, verdure, 1 fetta pane, 1 cucchiaino olio EVO.',
+    mon_di_ster: 'Frittata (3 uova + 2 albumi) + 140g pollo, 1 fetta Eidam 30%, 1 tortilla integrale, 1 cucchiaio olio EVO.',
+
+    tue_bf_kyr: '2 fette pane integrale, 100g fiocchi di latte o tvaroh, pomodorini, 1 uovo sodo.',
+    tue_bf_ster: 'Frittata (3 uova + 2 albumi), verdure, 2 fette pane integrale.',
+    tue_lu_kyr: '130g petto di pollo, 130g riso/quinoa, broccoli e 1 cucchiaio olio EVO.',
+    tue_lu_ster: '200g petto di pollo, 180g riso/quinoa, broccoli e 1 cucchiaio olio EVO.',
+    tue_sn_kyr: '150g yogurt greco 2%, 10–12 mandorle, 1 arancia.',
+    tue_sn_ster: '150g fiocchi di latte + 2 gallette di riso con 2 fette di fesa di tacchino.',
+    tue_di_kyr: '1 tortilla integrale con 100g pollo, 1 fetta Eidam 30%, verdure, 1 cucchiaino olio EVO.',
+    tue_di_ster: '1 tortilla integrale con 160g pollo, 1 fetta Eidam 30%, insalatona e 1 cucchiaio olio EVO.',
+
+    wed_bf_kyr: 'Frullato: 150g yogurt greco 2% + 50ml acqua, 1 banana, 30g avena, 1 cucchiaio semi di chia.',
+    wed_bf_ster: '250g yogurt greco 2%, 1 misurino whey, 40g avena, frutti di bosco.',
+    wed_lu_kyr: '130g pollo, 130g riso/quinoa, insalata con 1 cucchiaio olio EVO.',
+    wed_lu_ster: '200g pollo, 180g riso/quinoa, insalata con 1 cucchiaio olio EVO.',
+    wed_sn_kyr: '1 banana + una piccola manciata di noci.',
+    wed_sn_ster: '1 misurino whey con acqua + 1 banana.',
+    wed_di_kyr: 'Insalatona, 100g tonno, 30g feta o fiocchi di latte, 2 fette biscottate integrali, 1 cucchiaino olio EVO.',
+    wed_di_ster: 'Insalatona, 180g pollo alla griglia, 2 fette biscottate integrali, 1 cucchiaio olio EVO.',
+
+    thu_bf_kyr: '40g porridge d\'avena cotto con latte 1,5%, cannella, 1 mela, 1 cucchiaio semi di zucca.',
+    thu_bf_ster: 'Frittata (3 uova + 2 albumi), verdure, 1–2 fette pane integrale.',
+    thu_lu_kyr: '150g ceci con spinaci + 110g hamburger di manzo magro, 1 fetta pane, 1 cucchiaio olio EVO.',
+    thu_lu_ster: '150g ceci con spinaci + 180g hamburger di manzo magro, insalata e 1 cucchiaio olio EVO.',
+    thu_sn_kyr: '150g tvaroh o yogurt greco 2% + frutti di bosco o 1 pera.',
+    thu_sn_ster: '150g fiocchi di latte + 2 gallette di riso con 2 fette di tacchino.',
+    thu_di_kyr: '100g hamburger di manzo, 1 fetta Eidam 30% o 1/2 avocado, 1 fetta pane integrale, insalata e 1 cucchiaino olio.',
+    thu_di_ster: '170g hamburger di manzo, 1 fetta Eidam 30%, 1 tortilla integrale, insalatona e 1 cucchiaio olio.',
+
+    fri_bf_kyr: '2 fette pane integrale con 1/2 avocado, limone e 1 uovo sodo.',
+    fri_bf_ster: '250g yogurt greco 2%, 1 misurino whey, 40g avena, 1/2 banana.',
+    fri_lu_kyr: '130g filetto di salmone, 150g patate al forno, insalata e 1 cucchiaino olio EVO.',
+    fri_lu_ster: '190g pollo o filetto di maiale, 200g patate al forno, insalata e 1 cucchiaio olio EVO.',
+    fri_sn_kyr: '1 banana + 10 mandorle.',
+    fri_sn_ster: '1 misurino whey con acqua + 1 mela.',
+    fri_di_kyr: 'Insalata con 50g feta o 120g fiocchi di latte (o 100g tonno), 2 fette biscottate integrali, 1 cucchiaio olio EVO.',
+    fri_di_ster: 'Insalata con 150g pollo alla griglia + 50g fiocchi di latte, 1 tortilla integrale, 1 cucchiaio olio EVO.',
+
+    sat_bf_kyr: '200g yogurt greco 2%, 40g avena, 1 cucchiaino miele, cannella, 1 frutto.',
+    sat_bf_ster: 'Frittata (3 uova + 2 albumi), verdure, 2 fette pane integrale.',
+    sat_lu_kyr: '130g salmone, 150g patate al forno, insalata e 1 cucchiaino olio EVO.',
+    sat_lu_ster: '190g pollo o filetto di maiale, 200g patate al forno, insalata e 1 cucchiaio olio EVO.',
+    sat_sn_kyr: '2 fette biscottate integrali + 100g fiocchi di latte.',
+    sat_sn_ster: '150g fiocchi di latte + 2 gallette di riso con 2 fette di tacchino.',
+    sat_di_kyr: 'Insalata con 100g tonno o pollo, 100g fagioli rossi, 30g feta, 1 cucchiaino olio EVO.',
+    sat_di_ster: 'Insalata con 160g pollo alla griglia, 100g fagioli rossi, 2 fette biscottate integrali, 1 cucchiaio olio EVO.',
+
+    sun_bf_kyr: 'Frittata 2 uova, verdure, 30g feta, 1 fetta pane integrale.',
+    sun_bf_ster: 'Frittata (3 uova + 2 albumi), verdure, 2 fette pane integrale.',
+    sun_lu_kyr: '130g filetto di maiale o manzo magro, 150g patata dolce, verdure al forno, 1 cucchiaio olio EVO.',
+    sun_lu_ster: '200g filetto di maiale o manzo magro, 200g patata dolce, verdure al forno, 1 cucchiaio olio EVO.',
+    sun_sn_kyr: '150g yogurt greco 2% o tvaroh + 1 frutto.',
+    sun_sn_ster: '1 misurino whey con acqua + 1 banana.',
+    sun_di_kyr: '110g filetto di maiale o manzo magro, insalata con 1 cucchiaino olio EVO, 1 fetta pane integrale.',
+    sun_di_ster: '170g filetto di maiale o manzo magro, insalata con 1 cucchiaio olio EVO, 2 fette biscottate integrali.'
+  },
+  cs: {
+    mon_bf_kyr: '200 g řeckého jogurtu 2 %, 40 g ovesných vloček, 1 ovoce, 15 g vlašských ořechů.',
+    mon_bf_ster: '250 g řeckého jogurtu 2 %, 1 odměrka whey, 40 g vloček, lesní ovoce nebo 1/2 banánu.',
+    mon_lu_kyr: '150 g čočkové polévky + 120 g kuřecího, 40 g fety, 1 plátek celozrnného chleba, 1 lžička olivového oleje.',
+    mon_lu_ster: '200 g čočkové polévky + 180 g kuřecího, salát s 1 lžící olivového oleje.',
+    mon_sn_kyr: '1 jablko + 1 lžička tahini nebo arašídového másla.',
+    mon_sn_ster: '1 odměrka whey s vodou + 1 jablko.',
+    mon_di_kyr: 'Omeleta ze 2 vajec + 100 g kuřecího, zelenina, 1 plátek chleba, 1 lžička olivového oleje.',
+    mon_di_ster: 'Omeleta (3 vejce + 2 bílky) + 140 g kuřecího, 1 plátek Eidamu 30 %, 1 celozrnná tortilla, 1 lžíce oleje.',
+
+    tue_bf_kyr: '2 plátky celozrnného chleba, 100 g cottage/tvarohu, cherry rajčata, 1 vařené vejce.',
+    tue_bf_ster: 'Omeleta (3 vejce + 2 bílky), zelenina, 2 plátky celozrnného chleba.',
+    tue_lu_kyr: '130 g kuřecích prsou, 130 g rýže/quinoy, brokolice a 1 lžíce olivového oleje.',
+    tue_lu_ster: '200 g kuřecích prsou, 180 g rýže/quinoy, brokolice a 1 lžíce olivového oleje.',
+    tue_sn_kyr: '150 g řeckého jogurtu 2 %, 10–12 mandlí, 1 pomeranč.',
+    tue_sn_ster: '150 g cottage + 2 rýžové chlebíčky se 2 plátky krůtí šunky.',
+    tue_di_kyr: '1 celozrnná tortilla se 100 g kuřecího, 1 plátek Eidamu 30 %, zelenina, 1 lžička oleje.',
+    tue_di_ster: '1 celozrnná tortilla se 160 g kuřecího, 1 plátek Eidamu 30 %, velký salát a 1 lžíce oleje.',
+
+    wed_bf_kyr: 'Smoothie: 150 g řeckého jogurtu 2 % + 50 ml vody, 1 banán, 30 g vloček, 1 lžíce chia semínek.',
+    wed_bf_ster: '250 g řeckého jogurtu 2 %, 1 odměrka whey, 40 g vloček, lesní ovoce.',
+    wed_lu_kyr: '130 g kuřecího, 130 g rýže/quinoy, salát s 1 lžící olivového oleje.',
+    wed_lu_ster: '200 g kuřecího, 180 g rýže/quinoy, salát s 1 lžící olivového oleje.',
+    wed_sn_kyr: '1 banán + malá hrst vlašských ořechů.',
+    wed_sn_ster: '1 odměrka whey s vodou + 1 banán.',
+    wed_di_kyr: 'Velký salát, 100 g tuňáka, 30 g fety nebo cottage, 2 plátky knäckebrotu, 1 lžička oleje.',
+    wed_di_ster: 'Velký salát, 180 g grilovaného kuřecího, 2 plátky knäckebrotu, 1 lžíce oleje.',
+
+    thu_bf_kyr: '40 g ovesné kaše vařené v mléce 1,5 %, skořice, 1 jablko, 1 lžíce dýňových semínek.',
+    thu_bf_ster: 'Omeleta (3 vejce + 2 bílky), zelenina, 1–2 plátky celozrnného chleba.',
+    thu_lu_kyr: '150 g cizrny se špenátem + 110 g libového hovězího karbanátku, 1 plátek chleba, 1 lžíce oleje.',
+    thu_lu_ster: '150 g cizrny se špenátem + 180 g libových hovězích karbanátků, salát a 1 lžíce oleje.',
+    thu_sn_kyr: '150 g tvarohu nebo řeckého jogurtu 2 % + lesní ovoce nebo 1 hruška.',
+    thu_sn_ster: '150 g cottage + 2 rýžové chlebíčky se 2 plátky krůtí šunky.',
+    thu_di_kyr: '100 g hovězího karbanátku, 1 plátek Eidamu 30 % nebo 1/2 avokáda, 1 plátek chleba, salát a 1 lžička oleje.',
+    thu_di_ster: '170 g hovězích karbanátků, 1 plátek Eidamu 30 %, 1 celozrnná tortilla, velký salát a 1 lžíce oleje.',
+
+    fri_bf_kyr: '2 plátky celozrnného chleba s 1/2 avokáda, citronem a 1 vařeným vejcem.',
+    fri_bf_ster: '250 g řeckého jogurtu 2 %, 1 odměrka whey, 40 g vloček, 1/2 banánu.',
+    fri_lu_kyr: '130 g filetu z lososa, 150 g pečených brambor, salát a 1 lžička olivového oleje.',
+    fri_lu_ster: '190 g kuřecího nebo vepřové panenky, 200 g pečených brambor, salát a 1 lžíce oleje.',
+    fri_sn_kyr: '1 banán + 10 mandlí.',
+    fri_sn_ster: '1 odměrka whey s vodou + 1 jablko.',
+    fri_di_kyr: 'Salát s 50 g fety nebo 120 g cottage (nebo 100 g tuňáka), 2 knäckebroty, 1 lžíce oleje.',
+    fri_di_ster: 'Salát se 150 g grilovaného kuřecího + 50 g cottage, 1 celozrnná tortilla, 1 lžíce oleje.',
+
+    sat_bf_kyr: '200 g řeckého jogurtu 2 %, 40 g vloček, 1 lžička medu, skořice, 1 ovoce.',
+    sat_bf_ster: 'Omeleta (3 vejce + 2 bílky), zelenina, 2 plátky celozrnného chleba.',
+    sat_lu_kyr: '130 g lososa, 150 g pečených brambor, salát a 1 lžička olivového oleje.',
+    sat_lu_ster: '190 g kuřecího nebo vepřové panenky, 200 g pečených brambor, salát a 1 lžíce oleje.',
+    sat_sn_kyr: '2 plátky knäckebrotu + 100 g cottage.',
+    sat_sn_ster: '150 g cottage + 2 rýžové chlebíčky se 2 plátky krůtí šunky.',
+    sat_di_kyr: 'Salát se 100 g tuňáka nebo kuřecího, 100 g červených fazolí, 30 g fety, 1 lžička oleje.',
+    sat_di_ster: 'Salát se 160 g grilovaného kuřecího, 100 g fazolí, 2 knäckebroty, 1 lžíce oleje.',
+
+    sun_bf_kyr: 'Omeleta ze 2 vajec, zelenina, 30 g fety, 1 plátek celozrnného chleba.',
+    sun_bf_ster: 'Omeleta (3 vejce + 2 bílky), zelenina, 2 plátky celozrnného chleba.',
+    sun_lu_kyr: '130 g vepřové panenky nebo libového hovězího, 150 g batátů, pečená zelenina, 1 lžíce oleje.',
+    sun_lu_ster: '200 g vepřové panenky nebo libového hovězího, 200 g batátů, pečená zelenina, 1 lžíce oleje.',
+    sun_sn_kyr: '150 g řeckého jogurtu 2 % nebo tvarohu + 1 ovoce.',
+    sun_sn_ster: '1 odměrka whey s vodou + 1 banán.',
+    sun_di_kyr: '110 g panenky nebo hovězího, salát s 1 lžičkou oleje, 1 plátek celozrnného chleba.',
+    sun_di_ster: '170 g panenky nebo hovězího, salát s 1 lžící oleje, 2 plátky knäckebrotu.'
+  }
+};
+
+const RECIPES_I18N = {
+  en: {
+    mon: {
+      title: 'Lentil soup + Roasted chicken (enough for dinner too)',
+      time: '35 min',
+      when: 'Monday midday (or Sunday evening)',
+      steps: [
+        'Simmer 250g lentils with 1 chopped onion, 1 carrot, 1 garlic clove, bay leaf, and 200g chopped tomatoes (~30 min).',
+        'Meanwhile, roast or pan-sear ~700g raw chicken breast with oregano, lemon, salt & pepper — covers both lunch and the dinner omelette.',
+        'Drizzle raw olive oil on the plate when serving for accurate calorie tracking.'
+      ]
+    },
+    tue: {
+      title: 'Double batch: Chicken breast + Rice/Quinoa + Broccoli (Tue & Wed)',
+      time: '40 min (Batch Cooking)',
+      when: 'Tuesday midday — cook double portions for 2 days!',
+      steps: [
+        'Marinate ~1.3 kg raw chicken breast with lemon, mustard, oregano, paprika & garlic. Bake at 190°C for 22–25 min (covers Tue lunch/dinner + Wed lunch/dinner).',
+        'Cook ~260g dry basmati rice (or quinoa) to yield ~620g cooked (for Tue & Wed).',
+        'Steam 2 heads of broccoli for 6–7 min so it stays crisp.',
+        'Portion Wednesday’s meals into containers right away and refrigerate.'
+      ]
+    },
+    wed: {
+      title: 'No cooking — Ready from Tuesday',
+      time: '5 min (reheat)',
+      when: 'Wednesday — take a break from the kitchen!',
+      steps: [
+        'Lunch: Reheat Tuesday’s chicken & rice/quinoa portions and add a fresh salad.',
+        'Dinner: Ready-made salad with tuna (Kika) or pre-cooked grilled chicken (Stergios) + 2 whole-grain crispbreads.'
+      ]
+    },
+    thu: {
+      title: 'Chickpeas with spinach + Lean beef patties (lunch & dinner)',
+      time: '35 min',
+      when: 'Thursday midday',
+      steps: [
+        'Mix 650–700g lean ground beef (<10%) with 1 grated onion, oregano, mint, salt & pepper. Shape 6–7 patties and bake at 190°C for ~20 min (enough for lunch & dinner).',
+        'Sauté onion & garlic in 1 tsp olive oil, add 2 drained cans of chickpeas, 200g chopped tomatoes, lemon, and fresh spinach. Simmer 10–12 min.'
+      ]
+    },
+    fri: {
+      title: 'Double batch: Salmon & Chicken/Tenderloin + Roasted potatoes (Fri & Sat)',
+      time: '45 min (Batch Cooking)',
+      when: 'Friday midday — double batch for 2 days!',
+      steps: [
+        'Cut ~1 kg potatoes into wedges, toss with oregano, lemon, salt & 1 tbsp olive oil. Roast at 200°C for 40 min.',
+        'For the last 18–20 min, bake 320g salmon (2 portions for Kika) and ~500g chicken or pork tenderloin (2 portions for Stergios) + 180g extra chicken for dinner.',
+        'Store half the portions in containers for Saturday.'
+      ]
+    },
+    sat: {
+      title: 'No cooking — Ready from Friday',
+      time: '5 min (reheat)',
+      when: 'Saturday — cooking-free day!',
+      steps: [
+        'Lunch: Reheat salmon (Kika) / chicken or tenderloin (Stergios) and roasted potatoes from Friday.',
+        'Dinner: Big salad with rinsed canned red kidney beans and tuna or pre-cooked chicken.'
+      ]
+    },
+    sun: {
+      title: 'Pork tenderloin or lean beef + Sweet potato & roasted veg',
+      time: '40 min',
+      when: 'Sunday midday',
+      steps: [
+        'Dice 650g sweet potatoes and vegetables (zucchini, peppers, carrots). Roast at 200°C for 30–35 min with oregano & garlic.',
+        'Pan-sear or roast ~850g pork tenderloin (or lean beef) for 20–25 min — covers both lunch and dinner.'
+      ]
+    }
+  },
+  it: {
+    mon: {
+      title: 'Zuppa di lenticchie + Pollo arrosto (anche per cena)',
+      time: '35 min',
+      when: 'Lunedì a pranzo (o domenica sera)',
+      steps: [
+        'Cuoci 250g di lenticchie con 1 cipolla tritata, 1 carota, 1 spicchio d\'aglio, alloro e 200g di polpa di pomodoro (~30 min).',
+        'Nel frattempo cuoci ~700g di petto di pollo (crudo) in padella o al forno con origano, limone, sale e pepe — basta per pranzo e per la frittata di cena.',
+        'Aggiungi l\'olio EVO a crudo nel piatto per controllare con precisione le calorie.'
+      ]
+    },
+    tue: {
+      title: 'Doppia porzione: Petto di pollo + Riso/Quinoa + Broccoli (Mar & Mer)',
+      time: '40 min (Batch Cooking)',
+      when: 'Martedì a pranzo — prepara dose doppia per 2 giorni!',
+      steps: [
+        'Marina ~1,3 kg di petto di pollo crudo con limone, senape, origano, paprika e aglio. Cuoci in forno a 190°C per 22–25 min (basta per Mar pranzo/cena + Mer pranzo/cena).',
+        'Cuoci ~260g di riso basmati crudo (o quinoa) per ottenere ~620g cotti (per Mar e Mer).',
+        'Cuoci al vapore 2 broccoli per 6–7 min così restano croccanti.',
+        'Porziona subito i pasti di mercoledì nei contenitori per il frigo.'
+      ]
+    },
+    wed: {
+      title: 'Niente fornelli — Già pronto da martedì',
+      time: '5 min (riscaldare)',
+      when: 'Mercoledì — giorno libero dalla cucina!',
+      steps: [
+        'Pranzo: Riscalda le porzioni di pollo e riso/quinoa di martedì e aggiungi insalata fresca.',
+        'Cena: Insalatona con tonno (Kika) o pollo già cotto (Stergios) + 2 fette biscottate integrali.'
+      ]
+    },
+    thu: {
+      title: 'Ceci con spinaci + Hamburger di manzo magro (pranzo & cena)',
+      time: '35 min',
+      when: 'Giovedì a pranzo',
+      steps: [
+        'Impasta 650–700g di macinato di manzo magro (<10%) con 1 cipolla grattugiata, origano, menta, sale e pepe. Forma 6–7 burger e cuoci a 190°C per ~20 min (per pranzo e cena).',
+        'Soffriggi cipolla e aglio con 1 cucchiaino d\'olio, aggiungi 2 barattoli di ceci scolati, 200g di pomodoro a cubetti, limone e spinaci freschi. Cuoci 10–12 min.'
+      ]
+    },
+    fri: {
+      title: 'Doppia porzione: Salmone & Pollo/Filetto + Patate al forno (Ven & Sab)',
+      time: '45 min (Batch Cooking)',
+      when: 'Venerdì a pranzo — dose doppia per 2 giorni!',
+      steps: [
+        'Taglia ~1 kg di patate a spicchi con origano, limone, sale e 1 cucchiaio d\'olio EVO. Cuoci a 200°C per 40 min.',
+        'Negli ultimi 18–20 min inforna 320g di salmone (2 porzioni Kika) e ~500g di pollo o filetto di maiale (2 porzioni Stergios) + 180g di pollo extra per cena.',
+        'Metti metà delle porzioni nei contenitori per sabato.'
+      ]
+    },
+    sat: {
+      title: 'Niente fornelli — Già pronto da venerdì',
+      time: '5 min (riscaldare)',
+      when: 'Sabato — riposo dalla cucina!',
+      steps: [
+        'Pranzo: Riscalda salmone (Kika) / pollo-filetto (Stergios) e patate al forno di venerdì.',
+        'Cena: Insalatona con fagioli rossi in scatola (sciacquati) e tonno o pollo già pronto.'
+      ]
+    },
+    sun: {
+      title: 'Filetto di maiale o manzo magro + Patata dolce e verdure al forno',
+      time: '40 min',
+      when: 'Domenica a pranzo',
+      steps: [
+        'Taglia a cubetti 650g di patate dolci e verdure (zucchine, peperoni, carote). Cuoci a 200°C per 30–35 min con origano e aglio.',
+        'Cuoci ~850g di filetto di maiale (o manzo magro) in padella o al forno (20–25 min) — basta per pranzo e cena.'
+      ]
+    }
+  },
+  cs: {
+    mon: {
+      title: 'Čočková polévka + Pečené kuře (i na večeři)',
+      time: '35 min',
+      when: 'Pondělí v poledne (nebo v neděli večer)',
+      steps: [
+        'Uvař 250 g čočky s 1 nakrájenou cibulí, 1 mrkví, 1 stroužkem česneku, bobkovým listem a 200 g krájených rajčat (~30 min).',
+        'Současně upeč nebo orestuj ~700 g syrových kuřecích prsou s oreganem, citronem, solí a pepřem — vystačí na oběd i večerní omeletu.',
+        'Olivový olej přidej až za studena na talíř pro přesnou kontrolu kalorií.'
+      ]
+    },
+    tue: {
+      title: 'Dvojitá dávka: Kuřecí prsa + Rýže/Quinoa + Brokolice (Út & St)',
+      time: '40 min (Batch Cooking)',
+      when: 'Úterý v poledne — uvař dvojitou dávku na 2 dny!',
+      steps: [
+        'Nalož ~1,3 kg syrových kuřecích prsou s citronem, hořčicí, oreganem, paprikou a česnekem. Peč na 190 °C 22–25 min (vystačí na úterní i středeční oběd a večeři).',
+        'Uvař ~260 g suché basmati rýže (nebo quinoy), vyjde ~620 g vařené (na úterý i středu).',
+        'Uvař 2 hlávky brokolice v páře 6–7 min, aby zůstala křupavá.',
+        'Hned rozděl středeční porce do krabiček do lednice.'
+      ]
+    },
+    wed: {
+      title: 'Bez vaření — Hotovo z úterý',
+      time: '5 min (ohřátí)',
+      when: 'Středa — volno od kuchyně!',
+      steps: [
+        'Oběd: Ohřej hotové porce kuřecího a rýže/quinoy z úterý a přidej čerstvý salát.',
+        'Večeře: Hotový salát s tuňákem (Kika) nebo grilovaným kuřecím (Stergios) + 2 plátky knäckebrotu.'
+      ]
+    },
+    thu: {
+      title: 'Cizrna se špenátem + Libové hovězí karbanátky (oběd & večeře)',
+      time: '35 min',
+      when: 'Čtvrtek v poledne',
+      steps: [
+        'Smíchej 650–700 g libového mletého hovězího (<10 %) s 1 nastrouhanou cibulí, oreganem, mátou, solí a pepřem. Vytvoř 6–7 karbanátků a peč na 190 °C ~20 min (na oběd i večeři).',
+        'V hrnci orestuj cibuli s česnekem na 1 lžičce oleje, přidej 2 plechovky scezené cizrny, 200 g krájených rajčat, citron a čerstvý špenát. Povař 10–12 min.'
+      ]
+    },
+    fri: {
+      title: 'Dvojitá dávka: Losos & Kuře/Panenka + Pečené brambory (Pá & So)',
+      time: '45 min (Batch Cooking)',
+      when: 'Pátek v poledne — dvojitá dávka na 2 dny!',
+      steps: [
+        'Nakrájej ~1 kg brambor na měsíčky, přidej oregano, citron, sůl a 1 lžíci olivového oleje. Peč na 200 °C 40 min.',
+        'Na posledních 18–20 min přidej na zvláštní plech 320 g lososa (2 porce pro Kiku) a ~500 g kuřecího nebo panenky (2 porce pro Stergiose) + 180 g kuřecího navíc na večeři.',
+        'Polovinu porcí dej do krabiček na sobotu.'
+      ]
+    },
+    sat: {
+      title: 'Bez vaření — Hotovo z pátku',
+      time: '5 min (ohřátí)',
+      when: 'Sobota — den bez vaření!',
+      steps: [
+        'Oběd: Ohřej lososa (Kika) / kuře-panenku (Stergios) a pečené brambory z pátku.',
+        'Večeře: Velký salát s propláchnutými červenými fazolemi z plechovky a tuňákem nebo hotovým kuřecím.'
+      ]
+    },
+    sun: {
+      title: 'Vepřová panenka nebo libové hovězí + Batáty a pečená zelenina',
+      time: '40 min',
+      when: 'Neděle v poledne',
+      steps: [
+        'Nakrájej 650 g batátů a zeleninu (cuketa, papriky, mrkev) na kostky. Peč na 200 °C 30–35 min s oreganem a česnekem.',
+        'Upeč nebo orestuj ~850 g vepřové panenky (nebo libového hovězího) 20–25 min — vystačí na oběd i večeři.'
+      ]
+    }
+  }
+};
+
+const SHOP_ITEMS_I18N = {
+  en: {
+    m1:['Chicken breast','2.2–2.4 kg'], m2:['Lean ground beef (<10%)','650–700g'], m3:['Pork tenderloin or lean beef','850–900g'],
+    m4:['Salmon fillets (2 portions Kika)','300–350g'], m5:['Canned tuna (Kika)','2–3 cans'], m6:['Sliced turkey breast (>90%)','150–200g'],
+    d1:['Eggs','30 pcs (1 tray)'], d2:['Greek yogurt 2%','2.5–2.8 kg'], d3:['Semi-skimmed milk 1.5%','1 L'],
+    d4:['Cottage cheese','5 tubs'], d5:['Low-fat soft tvaroh','2× 250g'], d6:['Feta cheese','200–250g'], d7:['Light sliced cheese (Eidam 30%)','150–200g'],
+    p1:['Bananas','7–8 pcs'], p2:['Apples','6–7 pcs'], p3:['Oranges / mandarins','4–5 pcs'], p4:['Berries','300g'],
+    p5:['Avocados','2 pcs'], p6:['Lemons','3–4 pcs'], p7:['Ready-washed salad greens','650–750g'], p8:['Tomatoes','5–6 pcs (~750g)'],
+    p9:['Cherry tomatoes','2× 250g'], p10:['Cucumbers','3–4 pcs'], p11:['Bell peppers','4 pcs'], p12:['Zucchini','2–3 pcs'],
+    p13:['Broccoli','2 heads (~650g)'], p14:['Carrots','500g'], p15:['Potatoes','1.5 kg'], p16:['Sweet potatoes','2–3 med (~650g)'],
+    p17:['Onions (yellow/red)','4–5 pcs (~500g)'], p18:['Garlic','1 bulb'],
+    g1:['Fine rolled oats','1 pack (500g)'], g2:['Whole-grain bread','2× 500g'], g3:['Whole-wheat tortillas','1 pack (6 pcs)'],
+    g4:['Rice cakes','1 pack'], g5:['Whole-grain crispbread','1 pack'], g6:['Lentils','1 pack (500g)'],
+    g7:['Canned chickpeas','2× 400g'], g8:['Canned red kidney beans','1× 400g'], g9:['Basmati rice or white quinoa','1 pack (500g)'],
+    n1:['Walnuts','100g'], n2:['Unsalted almonds','100g'], n3:['Chia / flax / pumpkin seeds','1 bag each'],
+    n4:['Canned chopped tomatoes','1–2× 400g'], n5:['Olive oil, tahini/PB, honey, spices & whey','check pantry']
+  },
+  it: {
+    m1:['Petto di pollo','2,2–2,4 kg'], m2:['Macinato di manzo magro (<10%)','650–700g'], m3:['Filetto di maiale o manzo magro','850–900g'],
+    m4:['Filetti di salmone (2 porz. Kika)','300–350g'], m5:['Tonno in scatola (Kika)','2–3 scatolette'], m6:['Fesa di tacchino (>90%)','150–200g'],
+    d1:['Uova','30 pz'], d2:['Yogurt greco 2%','2,5–2,8 kg'], d3:['Latte parz. scremato 1,5%','1 litro'],
+    d4:['Fiocchi di latte (Cottage)','5 vasetti'], d5:['Tvaroh magro cremoso','2× 250g'], d6:['Feta greca','200–250g'], d7:['Formaggio light a fette (Eidam 30%)','150–200g'],
+    p1:['Banane','7–8 pz'], p2:['Mele','6–7 pz'], p3:['Arance / mandarini','4–5 pz'], p4:['Frutti di bosco','300g'],
+    p5:['Avocado','2 pz'], p6:['Limoni','3–4 pz'], p7:['Insalate pronte lavate','650–750g'], p8:['Pomodori','5–6 pz (~750g)'],
+    p9:['Pomodorini','2× 250g'], p10:['Cetrioli','3–4 pz'], p11:['Peperoni','4 pz'], p12:['Zucchine','2–3 pz'],
+    p13:['Broccoli','2 teste (~650g)'], p14:['Carote','500g'], p15:['Patate','1,5 kg'], p16:['Patate dolci','2–3 medie (~650g)'],
+    p17:['Cipolle (gialle/rosse)','4–5 pz (~500g)'], p18:['Aglio','1 testa'],
+    g1:['Fiocchi d\'avena fini','1 conf. (500g)'], g2:['Pane integrale','2× 500g'], g3:['Tortillas integrali','1 conf. (6 pz)'],
+    g4:['Gallette di riso','1 conf.'], g5:['Fette biscottate integrali','1 conf.'], g6:['Lenticchie','1 conf. (500g)'],
+    g7:['Ceci lessati','2× 400g'], g8:['Fagioli rossi in scatola','1× 400g'], g9:['Riso basmati o quinoa bianca','1 conf. (500g)'],
+    n1:['Noci','100g'], n2:['Mandorle al naturale','100g'], n3:['Semi di chia / lino / zucca','1 busta cad.'],
+    n4:['Polpa di pomodoro','1–2× 400g'], n5:['Olio EVO, tahina/PB, miele, spezie & whey','controlla dispensa']
+  },
+  cs: {
+    m1:['Kuřecí prsa','2,2–2,4 kg'], m2:['Libové mleté hovězí (<10 %)','650–700 g'], m3:['Vepřová panenka / libové hovězí','850–900 g'],
+    m4:['Filet z lososa (2 porce Kika)','300–350 g'], m5:['Tuňák v konzervě (Kika)','2–3 konzervy'], m6:['Krůtí šunka (>90 % masa)','150–200 g'],
+    d1:['Vejce','30 ks (1 plato)'], d2:['Řecký jogurt 2 %','2,5–2,8 kg'], d3:['Polotučné mléko 1,5 %','1 litr'],
+    d4:['Cottage cheese','5 kelímků'], d5:['Měkký tvaroh odtučněný','2× 250 g'], d6:['Feta / balkánský sýr','200–250 g'], d7:['Eidam 30 % plátky / Gouda light','150–200 g'],
+    p1:['Banány','7–8 ks'], p2:['Jablka','6–7 ks'], p3:['Pomeranče / mandarinky','4–5 ks'], p4:['Lesní ovoce','300 g'],
+    p5:['Avokádo','2 ks'], p6:['Citrony','3–4 ks'], p7:['Myté saláty (mix, špenát, rukola)','650–750 g'], p8:['Rajčata','5–6 ks (~750 g)'],
+    p9:['Cherry rajčata','2× 250 g'], p10:['Salátová okurka','3–4 ks'], p11:['Papriky','4 ks'], p12:['Cuketa','2–3 ks'],
+    p13:['Brokolice','2 ks (~650 g)'], p14:['Mrkev','500 g'], p15:['Brambory','1,5 kg'], p16:['Batáty','2–3 ks (~650 g)'],
+    p17:['Cibule (žlutá/červená)','4–5 ks (~500 g)'], p18:['Česnek','1 palice'],
+    g1:['Jemné ovesné vločky','1 bal. (500 g)'], g2:['Celozrnný chléb','2× 500 g'], g3:['Celozrnné tortilly','1 bal. (6 ks)'],
+    g4:['Rýžové chlebíčky','1 balení'], g5:['Knäckebrot celozrnný','1 balení'], g6:['Čočka','1 bal. (500 g)'],
+    g7:['Cizrna sterilovaná','2× 400 g'], g8:['Červené fazole v konzervě','1× 400 g'], g9:['Rýže basmati / bílá quinoa','1 bal. (500 g)'],
+    n1:['Vlašské ořechy','100 g'], n2:['Mandle natural','100 g'], n3:['Chia / lněná / dýňová semínka','po 1 sáčku'],
+    n4:['Krájená rajčata v konzervě','1–2× 400 g'], n5:['Olivový olej, tahini/PB, med, koření & whey','zkontrolovat zásoby']
+  }
+};
+
+const GUIDE_WELCOME_ITEMS_I18N = {
+  el: [
+    '<strong>Πάτα σε ό,τι θέλεις:</strong> Κάθε κουμπί, κάρτα ή εικονίδιο ανοίγει παράθυρο με αναλυτική επεξήγηση.',
+    '<strong>Περιηγήσου ελεύθερα:</strong> Ξεκινάς από τα <em>Γεύματα</em> και αλλάζεις καρτέλες (Ψώνια, Μαγείρεμα, Πρόοδος) από κάτω.',
+    '<strong>Ασφαλές περιβάλλον:</strong> Τίποτα από όσα πατάς στον οδηγό δεν επηρεάζει τα πραγματικά σου δεδομένα.'
+  ],
+  en: [
+    '<strong>Tap anything:</strong> Every button, card, or icon opens a clear explanation of what it does.',
+    '<strong>Explore freely:</strong> Start on <em>Meals</em> and switch tabs (Groceries, Cooking, Progress) from the bottom bar.',
+    '<strong>Safe sandbox:</strong> Nothing you tap in this tour affects your real data.'
+  ],
+  it: [
+    '<strong>Tocca ciò che vuoi:</strong> Ogni pulsante, scheda o icona apre una spiegazione chiara della sua funzione.',
+    '<strong>Esplora liberamente:</strong> Parti dai <em>Pasti</em> e cambia scheda (Spesa, Cucina, Progressi) dalla barra in basso.',
+    '<strong>Ambiente sicuro:</strong> Nessuna azione nella guida modifica i tuoi dati reali.'
+  ],
+  cs: [
+    '<strong>Klepni na cokoliv:</strong> Každé tlačítko, karta nebo ikona otevře srozumitelné vysvětlení.',
+    '<strong>Procházej volně:</strong> Začínáš na <em>Jídlech</em> a dole můžeš přepínat záložky (Nákupy, Vaření, Pokrok).',
+    '<strong>Bezpečná ukázka:</strong> Nic, na co v průvodci klepneš, nezmění tvoje skutečná data.'
+  ]
+};
+
+const MOCK_EXPLANATIONS_I18N = {
+  en: {
+    m_cal: { title:'📅 Calendar & Weeks', body:'Tap the calendar icon next to the date to open the 7-day week bar. <strong>Swipe left/right</strong> to switch weeks, or tap the date range for the full-year calendar.', tip:'💡 A green dot lights up under any day where all meals are completed.' },
+    m_time: { title:'🌙 Smart Time Alerts', body:'Shows context-aware reminders based on the time of day (e.g. if lunch is still unlogged in the afternoon, or if it’s late at night).', tip:'💡 Tap the banner to dismiss it; tap this icon anytime to bring it back.' },
+    m_cook: { title:'🍳 Cooking Status', body:'Shows at a glance whether today is a <strong>Cook day</strong> (🍳), <strong>Double batch</strong> (🍲), or <strong>Leftovers</strong> (♻️).', tip:'💡 Tap to reveal the full status banner, tap again to hide it.' },
+    m_note: { title:'📝 Shared Daily Note', body:'Leave shared notes for the day (e.g. “cooked extra rice” or “grabbed fresh fruit”). An amber dot indicates an active note.', tip:'💡 Syncs automatically to both phones via Cloud Sync.' },
+    m_scan: { title:'📷 AI Meal Scan', body:'<ul><li>Snap up to 4 photos of a meal, label, or restaurant menu — or just type what you ate.</li><li>Gemini AI estimates <strong>calories & protein</strong>.</li><li>Log it as an <strong>extra</strong>, <strong>replace</strong> a planned meal, or let AI <strong>rebalance</strong> the rest of your day!</li></ul>', tip:'🔒 Photos are wiped from memory right after analysis.' },
+    m_pivo: { title:'🍺 Pivo Trade (Prague Edition)', body:'Want a Czech beer without blowing your calorie target? Pick the beer & glass size (0.3L–0.5L) and choose what to <strong>trade off</strong> from today’s remaining meals (e.g. skip tortilla or half rice).', tip:'💡 Chosen trade-offs are deducted automatically from today’s meals!' },
+    m_gym: { title:'🏋️ Gym & Protein', body:'Logs your workout (adds a ✓ badge and calendar dot) plus your <strong>Nutrend ISO Whey</strong> serving (1, 1.5, or 2 scoops with water or 1.5% milk).', tip:'💡 AI remembers if you already had whey today so it won’t suggest protein powder again.' },
+    m_coach: { title:'✨ AI Coach — Day Plan', body:'Chat-based nutrition coach that knows everything you’ve eaten so far today and adapts the remaining meals on the fly (e.g. skipping afternoon snack or eating out).', tip:'💡 One tap on “Apply Changes” updates the rest of your day.' },
+    m_macros: { title:'📊 Calorie & Protein Cards', body:'Live overview of calories (kcal), protein (g), completed meals (e.g. 1/4), and remaining calories for the day.', tip:'💡 You can enable dynamic targets based on your Xiaomi Scale in the Progress tab.' },
+    m_meal_collapsed: { title:'🌅 Collapsible Meals', body:'Meals start collapsed to keep the home screen clean. The green <strong>UP NEXT</strong> badge highlights your next meal.', tip:'💡 Tap any meal header to expand portions and reveal the “Swap” button.' },
+    m_meal_check: { title:'✅ Checking Off Meals', body:'Inside an expanded meal you see exact portions (in <strong>cooked weight</strong>) for Kika and Stergios. Tap a person’s row to mark it eaten.', tip:'💡 Checking off meals automatically deducts ingredients from your Pantry Stock!' },
+    m_meal_swap: { title:'✨ AI Meal Swap', body:'Appears when a meal is expanded, with 2 modes:<ul><li><strong>AI Suggestion:</strong> Proposes a new meal with matching macros, prioritizing ingredients already in your fridge.</li><li><strong>Ate something else:</strong> Describe or snap what you ate to log realistic macros.</li></ul>', tip:'💡 Tell AI you dislike a food and it’s automatically saved to your Dislikes.' },
+    m_water: { title:'💧 Hydration Tracker', body:'Tracks water glasses (250ml each) for Kika and Stergios toward a daily 2.0 L (8-glass) goal.', tip:'💡 Tap +1 each time you finish a glass.' },
+    m_person_dock: { title:'👥 Person Filter', body:'Pinned at the bottom of the Meals tab so you can switch instantly between <strong>Both</strong>, <strong>Kika</strong>, or <strong>Stergios</strong>.', tip:'💡 Filters macro cards, meals, and hydration together.' },
+    s_shop: { title:'🛒 Shop Mode', body:'Distraction-free view built for the supermarket. Choose which stores you’re visiting (Tesco, Albert, Rohlík, Butcher), view the cheapest smart split, and check weekly deals.', tip:'💡 Tap “Exit Shop” at top-left to return to the Groceries hub.' },
+    s_stock: { title:'📦 Pantry & Stock', body:'Manage everything across 3 bottom tabs:<ul><li><strong>List:</strong> All weekly items.</li><li><strong>In Stock:</strong> What’s left in your fridge (Bought minus consumed meals).</li><li><strong>Bought:</strong> Purchased items (with confirmation before unchecking).</li></ul>', tip:'💡 Includes the collapsible AI Sync card to recalculate remaining quantities.' },
+    s_budget: { title:'💰 Budget & Spending Charts', body:'Full weekly and monthly spending breakdown in Kč, combining scanned receipts and checked items without double-counting.', tip:'💡 Set custom weekly/monthly limits and view Week, Month, or Year charts.' },
+    s_receipt: { title:'🧾 AI Receipt Scanner', body:'Snap or upload a grocery or butcher receipt. AI reads the store, date, and total, matches items to your list, updates prices, and checks them off as bought.', tip:'💡 Extra items from the receipt can be added to your list automatically.' },
+    s_ai_sync: { title:'✨ Smart List Adjustment (AI)', body:'Shows only the last-updated date & time when collapsed. Tap to expand the summary and hit <strong>Update</strong> to recalculate quantities based on meal swaps & pantry stock.', tip:'💡 Tap “↺ Default” anytime to restore original quantities.' },
+    s_cats: { title:'📂 Categories & Grouping', body:'Filter by category or switch to <strong>By Store</strong> view. When <strong>All</strong> is selected, tap any category header to collapse or expand it.', tip:'💡 Great for hiding aisles you’ve already finished.' },
+    s_store_pill: { title:'🏪 Change Store & Price', body:'Tap any item’s store chip (e.g. <em>Tesco: ~135 Kč ▾</em>) to pick where you actually bought it and optionally enter the exact price paid.', tip:'💡 Updates store totals and your Budget immediately!' },
+    s_low_stock: { title:'⚠️ Ran Out Early', body:'If an item runs out before the end of the week, tap <strong>⚠️</strong>. After confirmation, it moves back to your shopping list and shows an alert on the Groceries hub.', tip:'💡 Tap the red chip anytime to restore it.' },
+    s_bought: { title:'✔️ Bought-List Safeguard', body:'In the <strong>Bought</strong> view, tapping an item asks for confirmation before removing it from Bought & Budget.', tip:'💡 Prevents accidental taps from messing up your list.' },
+    c_progress: { title:'🔥 Weekly Cooking Progress', body:'Built around <strong>5 cook days</strong> per week (Tuesday & Friday are double batches for Wednesday & Saturday). Track how many days you’ve finished here.', tip:'💡 Use the week bar above to browse past or upcoming weeks.' },
+    c_chef: { title:'👨‍🍳 AI Chef — Weekly Recipes', body:'Chat with AI Chef to swap any weekly recipe or get fresh high-protein Mediterranean ideas.', tip:'💡 Applying a recipe updates Cooking, Meals, and Groceries all at once!' },
+    c_day_collapsed: { title:'📋 Collapsible Cook Days', body:'Each day starts collapsed showing the day, cooking badge/time, and status button. Open as many days as you want at once.', tip:'💡 Tap “⬜ Cook” when you’re done cooking for the day.' },
+    c_day_expanded: { title:'📖 Recipe Steps & Quick Swap', body:'Inside an open day you’ll see Lunch & Dinner, step-by-step prep instructions, and <strong>✨ Swap Lunch / Dinner</strong> buttons.', tip:'💡 Tuesday & Friday include batch-cooking tips for 2 days.' },
+    p_subtabs: { title:'🗂️ Progress Sub-Tabs', body:'Organized into 3 clean sections:<ul><li><strong>Overview:</strong> Weekly meals, calories, gym & spending charts.</li><li><strong>Body & Goals:</strong> Xiaomi Scale & AI Health Analysis.</li><li><strong>Preferences:</strong> Food Dislikes & guidelines.</li></ul>', tip:'💡 Tap any card below to learn more.' },
+    p_stats: { title:'📊 Weekly Summary & Spend', body:'Shows completed meals (e.g. 24/28), total calories/protein, gym sessions, and spending charts in Kč by week, month, or year.', tip:'💡 Stats always follow the currently selected week.' },
+    p_scale: { title:'⚖️ Xiaomi Scale / Zepp Life', body:'Tracks Weight, Body Fat %, Muscle Mass, Water %, Visceral Fat, BMI, BMR, and Body Score with interactive trend charts for Stergios & Kika.', tip:'💡 Tap “+ Log” and upload a Zepp Life screenshot — AI fills in every number automatically!' },
+    p_health_ai: { title:'🧠 AI Health Insights & Goals', body:'Combines your scale measurements with weekly nutrition to compute personalized calorie/protein targets and actionable advice.', tip:'💡 You can optionally sync scale-driven targets to your home macro bars.' },
+    p_dislikes: { title:'🚫 Food Dislikes', body:'Add any food Stergios, Kika, or both dislike (e.g. cottage cheese, lentils). AI always respects this list and will never suggest them.', tip:'💡 Also updates automatically when you mention a dislike to AI.' },
+    nav_drawer: { title:'🧭 NutriPlan Side Menu', body:'The bottom-left emblem opens the side menu with:<ul><li><strong>☁️ Sync:</strong> Live Firebase sync between 2 phones & share link.</li><li><strong>ℹ️ App Guide:</strong> This interactive tour.</li><li><strong>☀️/🌙 Theme:</strong> Dark & Light mode switch.</li><li><strong>🌐 Language:</strong> Greek, English, Italian, Czech.</li><li><strong>🗑️ Reset:</strong> Safe double-confirmed full data reset.</li></ul>', tip:'💡 You can also swipe left/right anywhere to switch tabs!' }
+  },
+  it: {
+    m_cal: { title:'📅 Calendario & Settimane', body:'Tocca l\'icona calendario accanto alla data per aprire la barra dei 7 giorni. Fai <strong>swipe a sinistra/destra</strong> per cambiare settimana o tocca la data per il calendario annuale.', tip:'💡 Un puntino verde segnala i giorni con tutti i pasti completati.' },
+    m_time: { title:'🌙 Avvisi Intelligenti', body:'Mostra promemoria in base all\'orario (es. pranzo non ancora segnato nel pomeriggio o tarda serata).', tip:'💡 Tocca il banner per chiuderlo; tocca questa icona per riaprirlo.' },
+    m_cook: { title:'🍳 Stato Cucina', body:'Indica subito se oggi <strong>si cucina</strong> (🍳), si fa <strong>doppia porzione</strong> (🍲) o si mangiano gli <strong>avanzi</strong> (♻️).', tip:'💡 Tocca per aprire il dettaglio e ritocca per chiuderlo.' },
+    m_note: { title:'📝 Nota Giornaliera Condivisa', body:'Lascia note condivise per la giornata (es. «ho bollito riso extra» o «comprata frutta»). Un puntino arancione indica una nota attiva.', tip:'💡 Si sincronizza automaticamente su entrambi i telefoni.' },
+    m_scan: { title:'📷 Scansione Pasto (AI)', body:'<ul><li>Scatta fino a 4 foto di un piatto, etichetta o menu — oppure scrivi cosa hai mangiato.</li><li>Gemini AI stima <strong>calorie e proteine</strong>.</li><li>Puoi aggiungerlo come <strong>extra</strong>, <strong>sostituire</strong> un pasto o far <strong>riequilibrare</strong> il resto della giornata!</li></ul>', tip:'🔒 Le foto vengono eliminate dalla memoria subito dopo l\'analisi.' },
+    m_pivo: { title:'🍺 Pivo Trade (Praga Edition)', body:'Vuoi goderti una birra senza sforare? Scegli marca e formato (0.3L–0.5L) e seleziona cosa <strong>scambiare</strong> dai pasti rimanenti di oggi (es. senza tortilla o metà riso).', tip:'💡 Gli scambi vengono scalati automaticamente dai pasti di oggi!' },
+    m_gym: { title:'🏋️ Palestra & Proteine', body:'Registra l\'allenamento (spunta ✓ e puntino sul calendario) e la dose di <strong>Nutrend ISO Whey</strong> (1, 1.5 o 2 misurini con acqua o latte 1,5%).', tip:'💡 L\'AI ricorda se hai già preso whey oggi per non riproporle.' },
+    m_coach: { title:'✨ AI Coach — Piano del Giorno', body:'Consulente nutrizionale in chat che conosce tutto ciò che hai mangiato oggi e adatta subito i pasti rimanenti (es. saltare lo spuntino o cenare fuori).', tip:'💡 Con un tocco su «Applica» aggiorni il resto della giornata.' },
+    m_macros: { title:'📊 Schede Calorie & Proteine', body:'Mostrano in tempo reale calorie (kcal), proteine (g), pasti completati (es. 1/4) e calorie rimanenti.', tip:'💡 Nella scheda Progressi puoi attivare obiettivi dinamici dalla bilancia Xiaomi.' },
+    m_meal_collapsed: { title:'🌅 Pasti Richiudibili', body:'I pasti partono chiusi per una schermata pulita. Il badge verde <strong>PROSSIMO</strong> indica il prossimo pasto.', tip:'💡 Tocca l\'intestazione del pasto per aprirlo e vedere le porzioni e il tasto «Cambia».' },
+    m_meal_check: { title:'✅ Spunta dei Pasti', body:'Aprendo un pasto vedi le grammature esatte (a <strong>peso cotto</strong>) per Kika e Stergios. Tocca la riga della persona per segnarlo consumato.', tip:'💡 Spuntando un pasto, gli ingredienti si scalano automaticamente dalla Dispensa!' },
+    m_meal_swap: { title:'✨ Cambia Pasto (AI)', body:'Visibile a pasto aperto, con 2 modalità:<ul><li><strong>Proposta AI:</strong> Suggerisce un\'alternativa con gli stessi macro usando prima gli ingredienti in frigo.</li><li><strong>Ho mangiato altro:</strong> Scrivi o fotografa cosa hai mangiato per registrare i macro reali.</li></ul>', tip:'💡 Se dici all\'AI che un cibo non ti piace, lo salva automaticamente nelle Preferenze.' },
+    m_water: { title:'💧 Idratazione', body:'Conta i bicchieri d\'acqua (250ml) per Kika e Stergios verso l\'obiettivo giornaliero di 2.0 L (8 bicchieri).', tip:'💡 Tocca +1 ogni volta che bevi un bicchiere.' },
+    m_person_dock: { title:'👥 Filtro Persona', body:'Fisso in basso nella scheda Pasti per filtrare subito tra <strong>Entrambi</strong>, <strong>Kika</strong> o <strong>Stergios</strong>.', tip:'💡 Filtra insieme schede macro, pasti e idratazione.' },
+    s_shop: { title:'🛒 Modalità Spesa', body:'Vista pulita pensata per il supermercato. Scegli i negozi (Tesco, Albert, Rohlík, Macelleria), guarda la divisione più conveniente e controlla le offerte settimanali.', tip:'💡 Tocca «Esci Spesa» in alto a sinistra per tornare al menu Spesa.' },
+    s_stock: { title:'📦 Dispensa & Stock', body:'Gestisce tutto in 3 schede in basso:<ul><li><strong>Lista:</strong> Tutti i prodotti della settimana.</li><li><strong>In casa:</strong> Ciò che resta in frigo (Acquistati meno pasti consumati).</li><li><strong>Acquistati:</strong> Prodotti già presi (con conferma prima di rimuoverli).</li></ul>', tip:'💡 Include la scheda AI richiudibile per ricalcolare le quantità rimanenti.' },
+    s_budget: { title:'💰 Budget & Grafici Spese', body:'Panoramica completa delle spese settimanali e mensili in Kč, unendo scontrini e prodotti spuntati senza doppi conteggi.', tip:'💡 Imposta i tuoi limiti e consulta i grafici per Settimana, Mese o Anno.' },
+    s_receipt: { title:'🧾 Scansione Scontrino (AI)', body:'Fotografa o carica uno scontrino. L\'AI legge negozio, data e totale, abbina i prodotti alla lista, aggiorna i prezzi e li spunta come acquistati.', tip:'💡 I prodotti extra sullo scontrino possono essere aggiunti automaticamente.' },
+    s_ai_sync: { title:'✨ Adattamento Lista (AI)', body:'Da chiusa mostra solo giorno e ora dell\'ultimo aggiornamento. Toccala per leggere il riepilogo e premere <strong>Aggiorna</strong> in base a pasti e dispensa.', tip:'💡 Premi «↺ Iniziale» per ripristinare le quantità originali.' },
+    s_cats: { title:'📂 Categorie & Raggruppamento', body:'Filtra per categoria o passa alla vista <strong>Per Negozio</strong>. Con <strong>Tutte</strong> selezionato, tocca qualsiasi categoria per aprirla o chiuderla.', tip:'💡 Comodo per nascondere i reparti già completati.' },
+    s_store_pill: { title:'🏪 Cambia Negozio & Prezzo', body:'Tocca l\'etichetta negozio di un prodotto (es. <em>Tesco: ~135 Kč ▾</em>) per scegliere dove l\'hai comprato e inserire il prezzo esatto pagato.', tip:'💡 Aggiorna subito i totali per negozio e il Budget!' },
+    s_low_stock: { title:'⚠️ Finito Prima del Previsto', body:'Se un ingrediente finisce prima di fine settimana, tocca <strong>⚠️</strong>. Dopo conferma, torna in lista da comprare con avviso in cima.', tip:'💡 Tocca il badge rosso per ripristinarlo in qualsiasi momento.' },
+    s_bought: { title:'✔️ Protezione Acquistati', body:'Nella vista <strong>Acquistati</strong>, toccare un prodotto chiede conferma prima di rimuoverlo da Acquistati e Budget.', tip:'💡 Evita tocchi accidentali.' },
+    c_progress: { title:'🔥 Progresso Cucina', body:'Pensato per <strong>5 giorni di cucina</strong> a settimana (Martedì e Venerdì doppia porzione per Mercoledì e Sabato). Qui vedi i giorni completati.', tip:'💡 Usa la barra settimana in alto per navigare tra le settimane.' },
+    c_chef: { title:'👨‍🍳 AI Chef — Ricette Settimanali', body:'Chatta con l\'AI Chef per cambiare qualsiasi ricetta della settimana o scoprire nuove idee mediterranee ad alto contenuto proteico.', tip:'💡 Applicando una ricetta si aggiornano insieme Cucina, Pasti e Spesa!' },
+    c_day_collapsed: { title:'📋 Giorni Richiudibili', body:'Ogni giorno parte chiuso mostrando data, badge/tempo e tasto stato. Apri tutti i giorni che vuoi contemporaneamente.', tip:'💡 Tocca «⬜ Cucina» quando hai finito di cucinare.' },
+    c_day_expanded: { title:'📖 Passaggi & Cambio Rapido', body:'Dentro un giorno aperto trovi Pranzo e Cena, i passaggi di preparazione e i tasti <strong>✨ Cambia Pranzo / Cena</strong>.', tip:'💡 Martedì e Venerdì includono istruzioni per il batch cooking.' },
+    p_subtabs: { title:'🗂️ Sotto-schede Progressi', body:'Divisa in 3 sezioni chiare:<ul><li><strong>Riepilogo:</strong> Pasti, calorie, palestra e grafici spese.</li><li><strong>Corpo & Obiettivi:</strong> Bilancia Xiaomi e Analisi AI.</li><li><strong>Preferenze:</strong> Cibi esclusi e linee guida.</li></ul>', tip:'💡 Tocca le schede qui sotto per approfondire.' },
+    p_stats: { title:'📊 Riepilogo & Spese', body:'Mostra i pasti completati (es. 24/28), calorie/proteine totali, allenamenti e grafici spese in Kč per settimana, mese e anno.', tip:'💡 I dati seguono sempre la settimana selezionata.' },
+    p_scale: { title:'⚖️ Bilancia Xiaomi / Zepp Life', body:'Registra Peso, Grasso %, Massa muscolare, Acqua %, Grasso viscerale, BMI, BMR e Score con grafici interattivi per Stergios e Kika.', tip:'💡 Tocca «+ Misura» e carica uno screenshot di Zepp Life: l\'AI compila tutto da solo!' },
+    p_health_ai: { title:'🧠 Analisi Salute & Obiettivi AI', body:'Combina i dati della bilancia con la dieta settimanale per calcolare obiettivi personalizzati di calorie/proteine e consigli mirati.', tip:'💡 Puoi applicare gli obiettivi della bilancia direttamente alle barre in home.' },
+    p_dislikes: { title:'🚫 Cibi che non ci piacciono', body:'Aggiungi i cibi che Stergios, Kika o entrambi evitano (es. fiocchi di latte, lenticchie). L\'AI li rispetta sempre e non li proporrà mai.', tip:'💡 Si aggiorna anche automaticamente quando lo dici all\'AI.' },
+    nav_drawer: { title:'🧭 Menu Laterale NutriPlan', body:'L\'icona in basso a sinistra apre il menu con:<ul><li><strong>☁️ Sync:</strong> Sincronizzazione live Firebase tra 2 telefoni.</li><li><strong>ℹ️ Guida App:</strong> Questa simulazione interattiva.</li><li><strong>☀️/🌙 Tema:</strong> Cambio tema Scuro / Chiaro.</li><li><strong>🌐 Lingua:</strong> Greco, Inglese, Italiano, Ceco.</li><li><strong>🗑️ Reset:</strong> Azzera tutti i dati con doppia conferma.</li></ul>', tip:'💡 Puoi anche scorrere a sinistra/destra ovunque per cambiare scheda!' }
+  },
+  cs: {
+    m_cal: { title:'📅 Kalendář a týdny', body:'Klepnutím na ikonu kalendáře vedle data otevřeš lištu se 7 dny v týdnu. <strong>Přejetím vlevo/vpravo</strong> přepneš týden, klepnutím na rozsah otevřeš roční kalendář.', tip:'💡 Zelená tečka pod dnem znamená, že jsou hotová všechna jídla.' },
+    m_time: { title:'🌙 Chytrá upozornění', body:'Zobrazuje připomínky podle denní doby (např. neodškrtnutý oběd odpoledne nebo pozdní večer).', tip:'💡 Klepnutím na lištu ji zavřeš; touto ikonou ji kdykoliv znovu zobrazíš.' },
+    m_cook: { title:'🍳 Stav vaření', body:'Na první pohled ukáže, jestli se dnes <strong>vaří</strong> (🍳), dělá <strong>dvojitá dávka</strong> (🍲), nebo jsou <strong>zbytky ze včera</strong> (♻️).', tip:'💡 Klepnutím otevřeš detailní lištu, dalším klepnutím ji schováš.' },
+    m_note: { title:'📝 Sdílená denní poznámka', body:'Místo pro společné poznámky ke dni (např. „uvařil jsem víc rýže“). Oranžová tečka značí uloženou poznámku.', tip:'💡 Automaticky se synchronizuje na oba telefony.' },
+    m_scan: { title:'📷 AI Sken jídla', body:'<ul><li>Vyfoť až 4 fotky jídla, etikety nebo menu — nebo prostě napiš, cos jedl.</li><li>Gemini AI odhadne <strong>kalorie a bílkoviny</strong>.</li><li>Přidej to jako <strong>extra</strong>, <strong>nahraď</strong> jídlo z plánu, nebo nech AI <strong>přepočítat</strong> zbytek dne!</li></ul>', tip:'🔒 Fotky se ihned po analýze vymažou z paměti.' },
+    m_pivo: { title:'🍺 Pivo Trade (Prague Edition)', body:'Chceš si dát pivo bez překročení kalorií? Vyber značku (Dva Kohouti, Matuška, Pilsner, Kozel aj.) a velikost (0,3–0,5 l) a zvol, co <strong>vyměníš</strong> ze zbývajících jídel dneška.', tip:'💡 Zvolené výměny se automaticky odečtou z dnešních jídel!' },
+    m_gym: { title:'🏋️ Fitko a protein', body:'Zaznamená trénink (zobrazí ✓ a tečku v kalendáři) i dávku <strong>Nutrend ISO Whey</strong> (1, 1,5 nebo 2 odměrky s vodou či mlékem 1,5 %).', tip:'💡 AI si pamatuje, jestli jsi už dnes whey měl, aby ti ho zbytečně znovu nenavrhovala.' },
+    m_coach: { title:'✨ AI Coach — Plán dne', body:'Chatovací poradce, který přesně ví, cos dnes už snědl, a okamžitě upraví zbytek dne (např. vynechání svačiny nebo večeře venku).', tip:'💡 Jedním klepnutím na „Použít změny“ aktualizuješ zbytek dne.' },
+    m_macros: { title:'📊 Karty kalorií a bílkovin', body:'Živý přehled kalorií (kcal), bílkovin (g), hotových jídel (např. 1/4) a zbývajících kalorií na den.', tip:'💡 V záložce Pokrok můžeš zapnout dynamické cíle podle váhy Xiaomi.' },
+    m_meal_collapsed: { title:'🌅 Sbalená jídla', body:'Jídla jsou na začátku sbalená pro čistou obrazovku. Zelený štítek <strong>DALŠÍ</strong> označuje nadcházející jídlo.', tip:'💡 Klepnutím na hlavičku jídla zobrazíš gramáže i tlačítko „Změnit“.' },
+    m_meal_check: { title:'✅ Odškrtávání jídel', body:'Po rozbalení vidíš přesné porce (v <strong>hotové hmotnosti</strong>) pro Kiku i Stergiose. Klepnutím na řádek jídlo odškrtneš.', tip:'💡 Odškrtnutím se suroviny automaticky odečtou z domácích Zásob!' },
+    m_meal_swap: { title:'✨ Změna jídla (AI)', body:'Zobrazí se po rozbalení jídla ve 2 režimech:<ul><li><strong>Návrh AI:</strong> Navrhne nové jídlo se stejnými makry a přednostně využije zásoby v lednici.</li><li><strong>Jedl jsem něco jiného:</strong> Napiš nebo vyfoť, cos jedl, pro reálná makra.</li></ul>', tip:'💡 Když AI řekneš, že něco nemáš rád, automaticky to uloží do Preferencí.' },
+    m_water: { title:'💧 Pitný režim', body:'Počítá sklenice vody (250 ml) pro Kiku i Stergiose k dennímu cíli 2,0 l (8 sklenic).', tip:'💡 Klepni +1 pokaždé, když dopiješ sklenici.' },
+    m_person_dock: { title:'👥 Filtr osoby', body:'Pevná lišta dole v Jídlech pro rychlé přepnutí mezi <strong>Oba</strong>, <strong>Kika</strong> nebo <strong>Stergios</strong>.', tip:'💡 Filtruje karty maker, jídla i pitný režim najednou.' },
+    s_shop: { title:'🛒 Nákupní režim', body:'Přehledné zobrazení do obchodu. Vyber obchody (Tesco, Albert, Rohlík, Řeznictví), zobraz nejlevnější rozdělení a ověř týdenní akce.', tip:'💡 Klepnutím na „Ukončit nákup“ vlevo nahoře se vrátíš do hlavního menu Nákupů.' },
+    s_stock: { title:'📦 Zásoby (Lednice a spíž)', body:'Správa ve 3 spodních záložkách:<ul><li><strong>Seznam:</strong> Všechny týdenní položky.</li><li><strong>Doma:</strong> Co zbývá v lednici (Koupeno mínus snědená jídla).</li><li><strong>Koupeno:</strong> Už nakoupené položky (s potvrzením před odebráním).</li></ul>', tip:'💡 Obsahuje sbalovací AI kartu pro přepočet zbývajících množství.' },
+    s_budget: { title:'💰 Rozpočet a grafy výdajů', body:'Týdenní a měsíční přehled výdajů v Kč z účtenek i odškrtnutých položek bez dvojího započítání.', tip:'💡 Nastav vlastní limity a sleduj grafy po týdnech, měsících i za rok.' },
+    s_receipt: { title:'🧾 AI Sken účtenky', body:'Vyfoť nebo nahraj účtenku z obchodu či řeznictví. AI přečte obchod, datum i částku, spáruje položky se seznamem, aktualizuje ceny a odškrtne je jako koupené.', tip:'💡 Položky navíc z účtenky se mohou přidat automaticky.' },
+    s_ai_sync: { title:'✨ Chytrá úprava seznamu (AI)', body:'Ve sbaleném stavu ukazuje jen datum a čas poslední aktualizace. Po klepnutí zobrazí vysvětlení a tlačítko <strong>Aktualizovat</strong>.', tip:'💡 Kdykoliv můžeš kliknout na „↺ Původní“ pro vrácení původních množství.' },
+    s_cats: { title:'📂 Kategorie a seskupení', body:'Filtruj podle kategorií nebo přepni <strong>Podle obchodu</strong>. Když je zvoleno <strong>Vše</strong>, můžeš každou kategorii sbalit nebo rozbalit.', tip:'💡 Ideální pro skrytí uliček, které už máš hotové.' },
+    s_store_pill: { title:'🏪 Změna obchodu a ceny', body:'Klepnutím na štítek obchodu u položky (např. <em>Tesco: ~135 Kč ▾</em>) vybereš, kde jsi ji skutečně koupil, a případně zadáš přesnou cenu.', tip:'💡 Okamžitě přepočítá součty obchodů i Rozpočet!' },
+    s_low_stock: { title:'⚠️ Došlo dříve', body:'Pokud něco dojde před koncem týdne, klepni na <strong>⚠️</strong>. Po potvrzení se vrátí do nákupního seznamu a nahoře se zobrazí upozornění.', tip:'💡 Klepnutím na červený štítek položku kdykoliv obnovíš.' },
+    s_bought: { title:'✔️ Ochrana koupených položek', body:'V záložce <strong>Koupeno</strong> si aplikace před odebráním položky vyžádá potvrzení.', tip:'💡 Chrání seznam i Rozpočet před nechtěným klepnutím.' },
+    c_progress: { title:'🔥 Týdenní pokrok vaření', body:'Plán je postaven na <strong>5 dnech vaření</strong> týdně (úterý a pátek jsou dvojité dávky na středu a sobotu). Tady vidíš hotové dny.', tip:'💡 Horní lištou můžeš přepínat týdny.' },
+    c_chef: { title:'👨‍🍳 AI Šéfkuchař — Recepty', body:'Chat s AI Šéfkuchařem pro změnu jakéhokoliv receptu nebo nové středomořské nápady s vysokým obsahem bílkovin.', tip:'💡 Použitím receptu se naráz upraví Vaření, Jídla i Nákupy!' },
+    c_day_collapsed: { title:'📋 Sbalovací dny vaření', body:'Každý den začíná sbalený s názvem, štítkem/časem a tlačítkem stavu. Můžeš mít otevřeno kolik dní chceš.', tip:'💡 Klepni na „⬜ Vařit“, jakmile máš dovařeno.' },
+    c_day_expanded: { title:'📖 Postup a rychlá změna', body:'Uvnitř dne vidíš Oběd i Večeři, postup krok za krokem a tlačítka <strong>✨ Změnit oběd / večeři</strong>.', tip:'💡 Úterý a pátek obsahují tipy pro batch cooking na 2 dny.' },
+    p_subtabs: { title:'🗂️ Podzáložky Pokroku', body:'Rozděleno do 3 přehledných částí:<ul><li><strong>Přehled:</strong> Týdenní jídla, kalorie, fitko a grafy výdajů.</li><li><strong>Tělo a cíle:</strong> Váha Xiaomi a AI analýza zdraví.</li><li><strong>Preference:</strong> Co nejíme a pravidla plánu.</li></ul>', tip:'💡 Klepni na karty níže pro detaily.' },
+    p_stats: { title:'📊 Týdenní souhrn a výdaje', body:'Ukazuje hotová jídla (např. 24/28), celkové kalorie/bílkoviny, dny ve fitku a grafy výdajů v Kč po týdnech, měsících a roce.', tip:'💡 Statistiky vždy odpovídají zvolenému týdnu.' },
+    p_scale: { title:'⚖️ Váha Xiaomi / Zepp Life', body:'Sleduje hmotnost, tuk %, svaly, vodu %, viscerální tuk, BMI, BMR i Body Score s grafy pro Stergiose a Kiku.', tip:'💡 Klepni na „+ Měření“ a nahraj screenshot ze Zepp Life — AI vše doplní samo!' },
+    p_health_ai: { title:'🧠 AI Analýza zdraví a cíle', body:'Propojuje data z váhy s jídelníčkem a vypočítá osobní cíle kalorií/bílkovin i konkrétní doporučení.', tip:'💡 Cíle z váhy můžeš zapnout přímo pro hlavní obrazovku.' },
+    p_dislikes: { title:'🚫 Co nejíme', body:'Přidej potraviny, které Stergios, Kika nebo oba nejedí (např. cottage, čočka). AI se jim při návrzích vždy vyhne.', tip:'💡 Ukládá se i automaticky, když to zmíníš v chatu s AI.' },
+    nav_drawer: { title:'🧭 Boční menu NutriPlanu', body:'Ikona vlevo dole otevře menu s funkcemi:<ul><li><strong>☁️ Sync:</strong> Živá Firebase synchronizace mezi 2 telefony.</li><li><strong>ℹ️ Průvodce:</strong> Tato interaktivní ukázka.</li><li><strong>☀️/🌙 Motiv:</strong> Přepnutí tmavého a světlého režimu.</li><li><strong>🌐 Jazyk:</strong> Řečtina, angličtina, italština, čeština.</li><li><strong>🗑️ Reset:</strong> Bezpečné smazání dat s dvojitým potvrzením.</li></ul>', tip:'💡 Záložky můžeš přepínat i přejetím prstem vlevo/vpravo!' }
+  }
+};
+
+const GUIDELINES_HTML_I18N = {
+  el: `• <strong>Μαγείρεμα 5 ημέρες/εβδομάδα:</strong> Την <strong>Τρίτη</strong> και την <strong>Παρασκευή</strong> ετοιμάζετε διπλή δόση για την Τετάρτη και το Σάββατο αντίστοιχα.<br><br>• <strong>Βάρος γευμάτων:</strong> Όλες οι ποσότητες κρέατος, ψαριού, ρυζιού και πατάτας στο πλάνο αφορούν <strong>μαγειρεμένο βάρος</strong> (στη λίστα αγορών είναι ωμό βάρος).<br><br>• <strong>Κεφίρ / Γιαούρτι:</strong> Αντί για κεφίρ χρησιμοποιείτε στραγγιστό γιαούρτι 2% (αραιωμένο με λίγο νερό για smoothie).`,
+  en: `• <strong>5 cook days/week:</strong> On <strong>Tuesday</strong> and <strong>Friday</strong>, cook a double batch to cover Wednesday and Saturday.<br><br>• <strong>Portion weights:</strong> All meat, fish, rice, and potato amounts in the meal plan are <strong>cooked weight</strong> (grocery list amounts are raw weight).<br><br>• <strong>Kefir / Yogurt:</strong> Use 2% Greek yogurt instead of kefir (thin with a splash of water for smoothies).`,
+  it: `• <strong>5 giorni di cucina/settimana:</strong> <strong>Martedì</strong> e <strong>Venerdì</strong> preparate una doppia porzione anche per Mercoledì e Sabato.<br><br>• <strong>Peso delle porzioni:</strong> Tutte le quantità di carne, pesce, riso e patate nel piano sono a <strong>peso cotto</strong> (nella lista spesa sono a peso crudo).<br><br>• <strong>Kefir / Yogurt:</strong> Usate yogurt greco 2% al posto del kefir (diluito con poca acqua per i frullati).`,
+  cs: `• <strong>Vaření 5 dní v týdnu:</strong> V <strong>úterý</strong> a v <strong>pátek</strong> vařte dvojitou dávku na středu a sobotu.<br><br>• <strong>Hmotnost porcí:</strong> Všechny gramáže masa, ryb, rýže a brambor v jídelníčku jsou v <strong>hotovém stavu</strong> (v nákupním seznamu v syrovém).<br><br>• <strong>Kefír / Jogurt:</strong> Místo kefíru používejte řecký jogurt 2 % (do smoothie zředěný trochou vody).`
+};
+
+function getLocalizedMealText(dateStr, mealKey, person, fallbackText, isCustom) {
+  const lang = getLang();
+  if (lang === 'el' || isCustom) return fallbackText;
+  const dayId = getDayIdFromDate(dateStr);
+  const pack = MEAL_TEXTS_I18N[lang];
+  return (pack && pack[`${dayId}_${mealKey}_${person}`]) || fallbackText;
+}
+
+function getLocalizedRecipe(dayId, customRec) {
+  if (customRec) return customRec;
+  const lang = getLang();
+  if (lang !== 'el' && RECIPES_I18N[lang] && RECIPES_I18N[lang][dayId]) {
+    return RECIPES_I18N[lang][dayId];
+  }
+  return DEFAULT_RECIPES[dayId] || { title: dayId, time: '30 min', steps: [] };
+}
+
+function getLocalizedShopItem(it) {
+  const lang = getLang();
+  if (lang === 'el' || it.custom) return { name: it.gr, qty: it.qty };
+  const pack = SHOP_ITEMS_I18N[lang];
+  if (pack && pack[it.id]) return { name: pack[it.id][0], qty: pack[it.id][1] };
+  return { name: it.gr, qty: it.qty };
+}
+
+function getLocalizedExplanation(key) {
+  const lang = getLang();
+  if (lang !== 'el' && MOCK_EXPLANATIONS_I18N[lang] && MOCK_EXPLANATIONS_I18N[lang][key]) {
+    return MOCK_EXPLANATIONS_I18N[lang][key];
+  }
+  return MOCK_EXPLANATIONS[key];
+}
+
 function applyLanguage() {
   const lang = getLang();
   document.documentElement.setAttribute('lang', lang);
@@ -11598,6 +12234,25 @@ function applyLanguage() {
   setTxt('#guideMockView [data-mtab="progress"] span:last-child', t('navProgress'));
   setTxt('#guideExplainModal .btn-primary', t('guideGotIt'));
 
+  // Guide welcome list items
+  const gwItems = document.querySelectorAll('#guideWelcomeView .guide-welcome-item span:last-child');
+  const gwPack = GUIDE_WELCOME_ITEMS_I18N[lang] || GUIDE_WELCOME_ITEMS_I18N.el;
+  gwItems.forEach((el, idx) => { if (gwPack[idx]) el.innerHTML = gwPack[idx]; });
+
+  // Progress > Preferences > Guidelines card
+  const guideBox = document.querySelector('#ptab-prefs .meal-card:nth-of-type(2) .info-box');
+  if (guideBox) guideBox.innerHTML = GUIDELINES_HTML_I18N[lang] || GUIDELINES_HTML_I18N.el;
+
+  // Water glasses unit
+  document.querySelectorAll('.water-tile-actions .small-muted').forEach(el => {
+    const sp = el.querySelector('span');
+    if (sp) {
+      const id = sp.id;
+      const val = sp.textContent;
+      el.innerHTML = `<span id="${id}">${val}</span>/8 ${t('glasses')}`;
+    }
+  });
+
   // Language modal
   setTxt('#langModalTitle', t('langTitle'));
   setTxt('#langModalSub', t('langSub'));
@@ -11679,4 +12334,4 @@ pullFromFirebase(false);
 </body>
 </html>
 
-<!-- build: 2026-12-19-premium-v23-fix1 -->
+<!-- build: 2026-12-19-premium-v24 -->
