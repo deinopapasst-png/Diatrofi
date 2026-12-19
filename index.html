@@ -2602,6 +2602,71 @@
     .day-strip {
       touch-action: pan-y;
     }
+
+    .cook-ico-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: transform 0.14s ease;
+    }
+    .cook-ico-btn:active { transform: scale(0.92); }
+    .cook-ico-btn.leftover {
+      border-color: var(--purple-border);
+      background: var(--purple-bg);
+      color: var(--purple);
+    }
+
+    .meal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .meal-collapse-btn {
+      width: 27px;
+      height: 27px;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-2);
+      color: var(--text-soft);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .meal-collapse-btn:active { transform: scale(0.92); }
+    .meal-collapse-btn svg {
+      transition: transform 0.18s ease;
+    }
+    .meal-card.collapsed .meal-collapse-btn svg {
+      transform: rotate(-90deg);
+    }
+    .meal-card.collapsed .meal-header {
+      margin-bottom: 0;
+    }
+    .meal-card.collapsed .meal-body {
+      display: none;
+    }
+    .meal-summary-mini {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body class="meals-tab-active">
@@ -2622,7 +2687,7 @@
           </button>
         </div>
         <div class="day-banner-right">
-          <span class="cook-badge" id="cookBadge">Μαγείρεμα</span>
+          <button type="button" class="cook-ico-btn" id="cookBadge" title="Μαγείρεμα" aria-label="Μαγείρεμα">🍳</button>
           <button class="note-ico-btn" id="openNoteBtn" title="Σημείωση ημέρας" aria-label="Σημείωση ημέρας">
             <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
             <span class="note-dot hidden" id="dayNoteDot"></span>
@@ -4475,8 +4540,13 @@ function renderMealsTab() {
   const shortDateLbl = isEn() ? `${dObj.getDate()} ${EN_MONTHS_SHORT[dObj.getMonth()]}` : formatGreekShortDate(selectedDate);
   document.getElementById('dayTitle').textContent = `${isEn() ? EN_DAYS_FULL[dayObj.id] : dayObj.name}, ${shortDateLbl}`;
   const badge = document.getElementById('cookBadge');
-  badge.textContent = isEn() ? (EN_COOK_BADGES[dayObj.cook] || dayObj.cook) : dayObj.cook;
-  badge.className = 'cook-badge' + (dayObj.leftover ? ' leftover' : '');
+  const fullCookTxt = isEn() ? (EN_COOK_BADGES[dayObj.cook] || dayObj.cook) : dayObj.cook;
+  const cookIcon = (dayObj.cook || '🍳').split(' ')[0];
+  badge.textContent = cookIcon;
+  badge.dataset.cookText = fullCookTxt;
+  badge.title = fullCookTxt;
+  badge.setAttribute('aria-label', fullCookTxt);
+  badge.className = 'cook-ico-btn' + (dayObj.leftover ? ' leftover' : '');
 
   // Macros
   const kStats = calcDatePersonStats(selectedDate, 'kyr');
@@ -4554,12 +4624,25 @@ function renderMealsTab() {
         </div>
       </div>`;
     }
-    return `<div class="meal-card ${isNext ? 'next-meal' : ''}">
-      <div class="meal-header">
-        <div class="meal-title">${isEn() ? (EN_MEAL_TITLES[m.key] || m.title) : m.title} ${isNext ? '<span class="next-pill">Επόμενο</span>' : ''} ${m.isCustom ? '<span style="font-size:11px;color:var(--purple);font-weight:700;">(AI)</span>' : ''}</div>
-        <button class="swap-pill-btn" onclick="openSwapMealModal('${selectedDate}', '${m.key}')"><svg class="svg-ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>Αλλαγή</button>
+    const isCollapsed = !!(state.collapsedMeals && state.collapsedMeals[`${selectedDate}_${m.key}`]);
+    const kDone = !!state.checked[`${selectedDate}_${m.key}_kyr`];
+    const sDone = !!state.checked[`${selectedDate}_${m.key}_ster`];
+    const doneTag = personFilter === 'both'
+      ? (kDone && sDone ? '✓' : (kDone || sDone ? '1/2' : ''))
+      : ((personFilter === 'kyr' ? kDone : sDone) ? '✓' : '');
+    return `<div class="meal-card ${isNext ? 'next-meal' : ''} ${isCollapsed ? 'collapsed' : ''}">
+      <div class="meal-header" onclick="toggleMealCollapse('${selectedDate}', '${m.key}')" style="cursor:pointer;">
+        <div class="meal-title">${isEn() ? (EN_MEAL_TITLES[m.key] || m.title) : m.title} ${isNext ? '<span class="next-pill">Επόμενο</span>' : ''} ${m.isCustom ? '<span style="font-size:11px;color:var(--purple);font-weight:700;">(AI)</span>' : ''} ${doneTag ? `<span class="meal-summary-mini">${doneTag}</span>` : ''}</div>
+        <div class="meal-header-actions" onclick="event.stopPropagation();">
+          <button class="swap-pill-btn" onclick="openSwapMealModal('${selectedDate}', '${m.key}')"><svg class="svg-ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>Αλλαγή</button>
+          <button type="button" class="meal-collapse-btn" onclick="toggleMealCollapse('${selectedDate}', '${m.key}')" title="${isCollapsed ? 'Άνοιγμα γεύματος' : 'Κλείσιμο γεύματος'}" aria-label="${isCollapsed ? 'Άνοιγμα γεύματος' : 'Κλείσιμο γεύματος'}">
+            <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
       </div>
-      ${rows}
+      <div class="meal-body">
+        ${rows}
+      </div>
     </div>`;
   }).join('');
 
@@ -4642,6 +4725,15 @@ function toggleMeal(key) {
   scheduleShopPlanSync();
 }
 
+function toggleMealCollapse(dateStr, mealKey) {
+  haptic(7);
+  if (!state.collapsedMeals || typeof state.collapsedMeals !== 'object') state.collapsedMeals = {};
+  const k = `${dateStr}_${mealKey}`;
+  state.collapsedMeals[k] = !state.collapsedMeals[k];
+  saveState(true);
+  renderMealsTab();
+}
+
 function changeWater(p, delta) {
   haptic(8);
   const k = `${selectedDate}_${p}`;
@@ -4657,6 +4749,12 @@ function deleteExtra(id) {
   renderMealsTab();
   showToast('Διαγράφηκε');
 }
+
+document.getElementById('cookBadge')?.addEventListener('click', () => {
+  haptic(8);
+  const txt = document.getElementById('cookBadge')?.dataset.cookText;
+  if (txt) showToast(txt);
+});
 
 document.getElementById('openNoteBtn').addEventListener('click', () => {
   haptic(8);
@@ -9601,4 +9699,4 @@ pullFromFirebase(false);
 </body>
 </html>
 
-<!-- build: 2026-12-19-premium-v15 -->
+<!-- build: 2026-12-19-premium-v17 -->
