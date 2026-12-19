@@ -2657,6 +2657,29 @@
     .meal-card.collapsed .meal-body {
       display: none;
     }
+    .meal-card.collapsed .swap-pill-btn {
+      display: none;
+    }
+    .cook-info-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber);
+      cursor: pointer;
+    }
+    .cook-info-banner.leftover {
+      border-color: var(--purple-border);
+      background: var(--purple-bg);
+      color: var(--purple);
+    }
     .meal-summary-mini {
       font-size: 11px;
       font-weight: 700;
@@ -2666,6 +2689,38 @@
       padding: 2px 7px;
       border-radius: 99px;
       white-space: nowrap;
+    }
+
+    .time-alert-ico-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, opacity 0.15s ease;
+    }
+    .time-alert-ico-btn:active { transform: scale(0.92); }
+    .time-alert-ico-btn.night {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .time-alert-ico-btn.good {
+      border-color: var(--kyr-border);
+      background: var(--kyr-bg);
+      color: var(--kyr);
+    }
+    .time-banner {
+      cursor: pointer;
+      justify-content: space-between;
     }
   </style>
 </head>
@@ -2687,6 +2742,7 @@
           </button>
         </div>
         <div class="day-banner-right">
+          <button type="button" class="time-alert-ico-btn hidden" id="timeAlertBtn" title="Ειδοποίηση ώρας" aria-label="Ειδοποίηση ώρας">🌙</button>
           <button type="button" class="cook-ico-btn" id="cookBadge" title="Μαγείρεμα" aria-label="Μαγείρεμα">🍳</button>
           <button class="note-ico-btn" id="openNoteBtn" title="Σημείωση ημέρας" aria-label="Σημείωση ημέρας">
             <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
@@ -2708,6 +2764,9 @@
         </div>
         <div class="day-strip" id="dayStrip"></div>
       </div>
+
+      <!-- Cook Status Banner (toggled by cookBadge icon; tap to dismiss) -->
+      <div id="cookInfoBanner" class="hidden"></div>
 
       <!-- Time-Aware Smart Alert Banner -->
       <div id="timeAlertBanner" class="hidden"></div>
@@ -4249,7 +4308,8 @@ function defaultState() {
     shopBoughtMeta: {},   // legacy
     shopByWeek: {},       // { "2026-12-14": { checked: {}, meta: {}, lowStock: {}, overrides: null } }
     cookDone: {},         // { "2026-12-15": true }
-    cookRecipes: {},      // { "2026-12-15": { title, time, steps: [...] } }
+    cookRecipes: {},      // { "2026-12-15": { title, time, steps: [...] } },
+    collapsedMeals: {},     // { "2026-12-19_bf": true/false }
     useScaleTargets: false,
     dislikes: { ster: [], kyr: [] }
   };
@@ -4342,6 +4402,7 @@ function normalizeState(parsed) {
   if (!merged.shopByWeek || typeof merged.shopByWeek !== 'object') merged.shopByWeek = {};
   if (!merged.cookDone || typeof merged.cookDone !== 'object') merged.cookDone = {};
   if (!merged.cookRecipes || typeof merged.cookRecipes !== 'object') merged.cookRecipes = {};
+  if (!merged.collapsedMeals || typeof merged.collapsedMeals !== 'object') merged.collapsedMeals = {};
   if (!merged.dislikes || typeof merged.dislikes !== 'object') merged.dislikes = { ster: [], kyr: [] };
   if (!Array.isArray(merged.dislikes.ster)) merged.dislikes.ster = [];
   if (!Array.isArray(merged.dislikes.kyr)) merged.dislikes.kyr = [];
@@ -4483,6 +4544,7 @@ function renderDayStrip() {
 
 function selectDate(ds) {
   selectedDate = ds;
+  _cookBannerOpen = false;
   renderMealsTab();
   if (!document.getElementById('tab-shop').classList.contains('hidden')) renderShopTab();
   if (document.getElementById('budgetOverviewModal')?.classList.contains('open')) { renderBudgetCard(); renderBudgetModalCharts(); }
@@ -4624,7 +4686,11 @@ function renderMealsTab() {
         </div>
       </div>`;
     }
-    const isCollapsed = !!(state.collapsedMeals && state.collapsedMeals[`${selectedDate}_${m.key}`]);
+    const collKey = `${selectedDate}_${m.key}`;
+    const explicitColl = state.collapsedMeals && Object.prototype.hasOwnProperty.call(state.collapsedMeals, collKey)
+      ? state.collapsedMeals[collKey]
+      : true;
+    const isCollapsed = !!explicitColl;
     const kDone = !!state.checked[`${selectedDate}_${m.key}_kyr`];
     const sDone = !!state.checked[`${selectedDate}_${m.key}_ster`];
     const doneTag = personFilter === 'both'
@@ -4692,6 +4758,7 @@ function renderMealsTab() {
   if (dockLbl) dockLbl.textContent = hasGymOrWhey ? 'Gym ✓' : 'Gym';
 
   // Time-aware alert banner
+  renderCookInfoBanner();
   renderTimeBanner();
 
   // Water grid single-column when filtered
@@ -4729,7 +4796,10 @@ function toggleMealCollapse(dateStr, mealKey) {
   haptic(7);
   if (!state.collapsedMeals || typeof state.collapsedMeals !== 'object') state.collapsedMeals = {};
   const k = `${dateStr}_${mealKey}`;
-  state.collapsedMeals[k] = !state.collapsedMeals[k];
+  const curCollapsed = Object.prototype.hasOwnProperty.call(state.collapsedMeals, k)
+    ? !!state.collapsedMeals[k]
+    : true;
+  state.collapsedMeals[k] = !curCollapsed;
   saveState(true);
   renderMealsTab();
 }
@@ -4750,10 +4820,29 @@ function deleteExtra(id) {
   showToast('Διαγράφηκε');
 }
 
+let _cookBannerOpen = false;
+function renderCookInfoBanner() {
+  const banner = document.getElementById('cookInfoBanner');
+  if (!banner) return;
+  const dayObj = getDayTemplate(selectedDate);
+  const txt = isEn() ? (EN_COOK_BADGES[dayObj.cook] || dayObj.cook) : dayObj.cook;
+  if (!_cookBannerOpen || !txt) {
+    banner.className = 'hidden';
+    banner.innerHTML = '';
+    return;
+  }
+  banner.className = 'cook-info-banner' + (dayObj.leftover ? ' leftover' : '');
+  banner.innerHTML = `<span>${txt}</span><span style="opacity:0.75; font-size:11px;">✕</span>`;
+}
 document.getElementById('cookBadge')?.addEventListener('click', () => {
   haptic(8);
-  const txt = document.getElementById('cookBadge')?.dataset.cookText;
-  if (txt) showToast(txt);
+  _cookBannerOpen = !_cookBannerOpen;
+  renderCookInfoBanner();
+});
+document.getElementById('cookInfoBanner')?.addEventListener('click', () => {
+  haptic(6);
+  _cookBannerOpen = false;
+  renderCookInfoBanner();
 });
 
 document.getElementById('openNoteBtn').addEventListener('click', () => {
@@ -5810,11 +5899,15 @@ ${mealsDesc}
 });
 
 // ================= TIME-AWARE SMART ALERTS =================
+let _timeAlertOpen = true;
+
 function renderTimeBanner() {
   const banner = document.getElementById('timeAlertBanner');
+  const btn = document.getElementById('timeAlertBtn');
   if (!banner) return;
   if (selectedDate !== getTodayDateStr()) {
     banner.className = 'hidden';
+    if (btn) btn.className = 'time-alert-ico-btn hidden';
     return;
   }
   const now = new Date();
@@ -5871,12 +5964,34 @@ function renderTimeBanner() {
   }
 
   if (text) {
-    banner.className = 'time-banner' + (cls ? ' ' + cls : '');
-    banner.innerHTML = `<span style="font-size:18px; flex-shrink:0;">${icon}</span><span>${text}</span>`;
+    if (btn) {
+      btn.textContent = icon;
+      btn.title = text;
+      btn.setAttribute('aria-label', text);
+      btn.className = 'time-alert-ico-btn' + (cls ? ' ' + cls : '');
+    }
+    if (_timeAlertOpen) {
+      banner.className = 'time-banner' + (cls ? ' ' + cls : '');
+      banner.innerHTML = `<span style="display:flex; align-items:center; gap:10px;"><span style="font-size:18px; flex-shrink:0;">${icon}</span><span>${text}</span></span><span style="opacity:0.7; font-size:11px; flex-shrink:0;">✕</span>`;
+    } else {
+      banner.className = 'hidden';
+    }
   } else {
     banner.className = 'hidden';
+    if (btn) btn.className = 'time-alert-ico-btn hidden';
   }
 }
+
+document.getElementById('timeAlertBtn')?.addEventListener('click', () => {
+  haptic(8);
+  _timeAlertOpen = !_timeAlertOpen;
+  renderTimeBanner();
+});
+document.getElementById('timeAlertBanner')?.addEventListener('click', () => {
+  haptic(6);
+  _timeAlertOpen = false;
+  renderTimeBanner();
+});
 
 // Refresh time banner every 60 seconds
 setInterval(() => {
@@ -9699,4 +9814,4 @@ pullFromFirebase(false);
 </body>
 </html>
 
-<!-- build: 2026-12-19-premium-v17 -->
+<!-- build: 2026-12-19-premium-v19 -->
