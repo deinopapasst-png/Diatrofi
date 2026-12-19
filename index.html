@@ -2560,6 +2560,48 @@
       background: #f8fafc;
       color: #0f172a;
     }
+
+    /* ================= COLLAPSIBLE WEEK DRAWER (MEALS TAB) ================= */
+    .day-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .cal-toggle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text-soft);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .cal-toggle-btn:active { transform: scale(0.92); }
+    .cal-toggle-btn.active {
+      background: var(--kyr-bg);
+      border-color: var(--kyr);
+      color: var(--kyr);
+    }
+    [data-theme="light"] .cal-toggle-btn {
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .meals-week-drawer {
+      margin-bottom: 10px;
+      animation: fadeSlideDown 0.18s ease-out;
+    }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .day-strip {
+      touch-action: pan-y;
+    }
   </style>
 </head>
 <body class="meals-tab-active">
@@ -2572,21 +2614,13 @@
   <main class="container">
     <!-- TAB 1: MEALS -->
     <section id="tab-meals">
-      <!-- Full-Year Week Navigator -->
-      <div class="week-nav-bar">
-        <button class="week-nav-btn" id="prevWeekBtn" title="Προηγούμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button class="week-nav-center" id="openCalBtn">
-          <svg class="svg-ico sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-          <span id="weekRangeLabel">Εβδομάδα</span>
-        </button>
-        <button class="week-nav-btn hidden" id="jumpTodayBtn" style="font-size:11px; color:var(--kyr); border-color:var(--kyr-border);">Σήμερα</button>
-        <button class="week-nav-btn" id="nextWeekBtn" title="Επόμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      </div>
-
-      <div class="day-strip" id="dayStrip"></div>
-
       <div class="day-banner">
-        <div class="day-name" id="dayTitle">Δευτέρα</div>
+        <div class="day-title-group">
+          <div class="day-name" id="dayTitle">Δευτέρα</div>
+          <button type="button" class="cal-toggle-btn" id="toggleWeekStripBtn" title="Εμφάνιση εβδομάδας & ημερών" aria-label="Εμφάνιση εβδομάδας & ημερών">
+            <svg class="svg-ico sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+          </button>
+        </div>
         <div class="day-banner-right">
           <span class="cook-badge" id="cookBadge">Μαγείρεμα</span>
           <button class="note-ico-btn" id="openNoteBtn" title="Σημείωση ημέρας" aria-label="Σημείωση ημέρας">
@@ -2596,12 +2630,23 @@
         </div>
       </div>
 
+      <!-- Collapsible Week & Days Drawer (swipe left/right on days to change weeks) -->
+      <div class="meals-week-drawer hidden" id="mealsWeekDrawer">
+        <div class="week-nav-bar">
+          <button class="week-nav-btn" id="prevWeekBtn" title="Προηγούμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button class="week-nav-center" id="openCalBtn">
+            <svg class="svg-ico sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            <span id="weekRangeLabel">Εβδομάδα</span>
+          </button>
+          <button class="week-nav-btn hidden" id="jumpTodayBtn" style="font-size:11px; color:var(--kyr); border-color:var(--kyr-border);">Σήμερα</button>
+          <button class="week-nav-btn" id="nextWeekBtn" title="Επόμενη εβδομάδα"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <div class="day-strip" id="dayStrip"></div>
+      </div>
+
       <!-- Time-Aware Smart Alert Banner -->
       <div id="timeAlertBanner" class="hidden"></div>
 
-
-      <!-- Daily Macros Summary -->
-      <div class="macro-grid" id="macroGrid"></div>
 
       <!-- Compact 4-Button Action Dock -->
       <div class="action-dock">
@@ -2631,6 +2676,9 @@
           <span class="dock-lbl">AI Coach</span>
         </button>
       </div>
+
+      <!-- Daily Macros Summary -->
+      <div class="macro-grid" id="macroGrid"></div>
 
       <!-- Meals Container -->
       <div id="mealsList"></div>
@@ -4377,6 +4425,39 @@ function selectDate(ds) {
   if (!document.getElementById('tab-progress').classList.contains('hidden')) renderProgressTab();
 }
 
+document.getElementById('toggleWeekStripBtn')?.addEventListener('click', () => {
+  haptic(8);
+  const dr = document.getElementById('mealsWeekDrawer');
+  const btn = document.getElementById('toggleWeekStripBtn');
+  if (!dr) return;
+  const isOpen = dr.classList.toggle('hidden') === false;
+  if (btn) btn.classList.toggle('active', isOpen);
+});
+
+// Swipe left/right on the 7-day strip (or week drawer) to navigate weeks forward/backward
+(function() {
+  const drawer = document.getElementById('mealsWeekDrawer');
+  if (!drawer) return;
+  let sx = 0, sy = 0, st = 0;
+  drawer.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    st = Date.now();
+  }, { passive: true });
+  drawer.addEventListener('touchend', (e) => {
+    if (!e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    const dt = Date.now() - st;
+    if (dt < 650 && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      haptic(10);
+      if (dx < 0) selectDate(shiftDateByDays(selectedDate, 7));
+      else selectDate(shiftDateByDays(selectedDate, -7));
+    }
+  }, { passive: true });
+})();
+
 document.getElementById('prevWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, -7)));
 document.getElementById('nextWeekBtn').addEventListener('click', () => selectDate(shiftDateByDays(selectedDate, 7)));
 document.getElementById('jumpTodayBtn').addEventListener('click', () => selectDate(getTodayDateStr()));
@@ -5651,7 +5732,7 @@ function renderTimeBanner() {
   let icon = '⏰';
   let text = '';
 
-  if (h >= 22 || h < 5) {
+  if (h >= 22) {
     const missDi = missing('di');
     cls = 'night';
     icon = '🌙';
@@ -5660,6 +5741,10 @@ function renderTimeBanner() {
     } else {
       text = `Είναι αργά (${timeStr}) — η κουζίνα έκλεισε! Καλύτερα μόνο νερό ή χαμομήλι.`;
     }
+  } else if (h < 5) {
+    cls = 'night';
+    icon = '🌙';
+    text = `Είναι αργά (${timeStr}) — η κουζίνα έκλεισε! Καλύτερα μόνο νερό ή χαμομήλι.`;
   } else if (h >= 20 && h < 22) {
     const missDi = missing('di');
     if (missDi.length > 0) {
@@ -6903,7 +6988,7 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 
 (function() {
   let startX = 0, startY = 0, startTime = 0, blocked = false;
-  const ignoreSel = '.shop-cat-bar, .chip-row, .beer-tabs, .metric-tabs, input, textarea, select';
+  const ignoreSel = '#mealsWeekDrawer, .day-strip, .shop-cat-bar, .chip-row, .beer-tabs, .metric-tabs, input, textarea, select';
   document.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1) { blocked = true; return; }
     if (document.querySelector('.modal-backdrop.open, .confirm-backdrop.open, .side-drawer-backdrop.open')) {
@@ -9516,4 +9601,4 @@ pullFromFirebase(false);
 </body>
 </html>
 
-<!-- build: 2026-12-19-premium-v12 -->
+<!-- build: 2026-12-19-premium-v15 -->
