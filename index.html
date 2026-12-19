@@ -2882,67 +2882,211 @@
       margin-top: 8px;
     }
 
-    .guide-topic {
-      border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: 14px;
-      margin-bottom: 8px;
+    /* ================= INTERACTIVE MOCK GUIDE OVERLAY ================= */
+    .guide-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
       overflow: hidden;
     }
-    .guide-topic-head {
+    .guide-overlay.open { display: flex; }
+
+    /* Welcome Screen */
+    .guide-welcome {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px calc(env(safe-area-inset-bottom, 16px) + 24px);
+      text-align: center;
+      overflow-y: auto;
+      background: radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.14), transparent 58%), var(--bg);
+    }
+    .guide-welcome-card {
       width: 100%;
-      border: none;
-      background: transparent;
-      padding: 12px 13px;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 26px 20px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      animation: popIn 0.2s ease-out;
+    }
+    [data-theme="light"] .guide-welcome-card {
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.12);
+    }
+    .guide-welcome-logo {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #0f172a, #17253f);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.22);
+      padding: 9px;
+    }
+    .guide-welcome-list {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 18px 0 22px;
+    }
+    .guide-welcome-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+    .guide-welcome-item span.gw-ico {
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    /* Interactive Mock View */
+    .guide-mock-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .guide-topbar {
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--kyr-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      text-align: left;
-    }
-    .guide-topic-title {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text);
-      display: block;
-    }
-    .guide-topic-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      display: block;
-      margin-top: 2px;
-    }
-    .guide-topic-chev {
-      color: var(--text-muted);
-      transition: transform 0.18s ease;
+      gap: 8px;
       flex-shrink: 0;
     }
-    .guide-topic.open .guide-topic-chev {
-      transform: rotate(180deg);
+    .guide-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
       color: var(--kyr);
+      background: var(--kyr-bg);
+      border: 1px solid var(--kyr-border);
+      padding: 4px 10px;
+      border-radius: 99px;
     }
-    .guide-topic.open {
-      border-color: var(--kyr-border);
+    .guide-hint-strip {
+      background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(56,189,248,0.12));
+      border-bottom: 1px solid var(--border);
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-soft);
+      text-align: center;
+      flex-shrink: 0;
     }
-    .guide-topic-body {
+    .guide-mock-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 96px;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .guide-mock-nav {
+      position: relative;
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border-strong);
+      padding: 6px 12px calc(env(safe-area-inset-bottom, 8px) + 6px);
+    }
+    .guide-mock-nav .nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 50px repeat(4, 1fr);
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Tappable Hotspot Highlight */
+    .mock-spot {
+      position: relative;
+      cursor: pointer;
+      outline: 1.5px dashed rgba(56, 189, 248, 0.42);
+      outline-offset: 2px;
+      transition: transform 0.12s ease, outline-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .mock-spot:active {
+      transform: scale(0.97);
+    }
+    .mock-spot.active-spot {
+      outline: 2px solid var(--kyr);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+    }
+
+    /* Explanation Popover */
+    .guide-explain-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(4, 7, 14, 0.68);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       display: none;
-      padding: 0 13px 12px;
-      font-size: 12.8px;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .guide-explain-backdrop.open { display: flex; }
+    .guide-explain-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--kyr-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.16s ease-out;
+    }
+    [data-theme="light"] .guide-explain-card {
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    }
+    .guide-explain-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .guide-explain-body {
+      font-size: 13.3px;
       color: var(--text-soft);
       line-height: 1.55;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
+      margin-bottom: 12px;
     }
-    .guide-topic.open .guide-topic-body {
-      display: block;
-    }
-    .guide-topic-body ul {
+    .guide-explain-body ul {
       margin: 6px 0 0;
       padding-left: 18px;
     }
-    .guide-topic-body li {
-      margin-bottom: 5px;
+    .guide-explain-body li { margin-bottom: 5px; }
+    .guide-explain-tip {
+      font-size: 12px;
+      color: var(--kyr);
+      background: var(--kyr-bg);
+      border: 1px solid var(--kyr-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      line-height: 1.45;
     }
 
     .store-pick-row {
@@ -3453,17 +3597,25 @@
           <span id="drawerSyncStatus" style="font-size:11.5px; opacity:0.85;">Ρυθμίσεις</span>
         </button>
 
+        <button type="button" class="drawer-action-btn" id="openGuideBtn" title="Πληροφορίες & Οδηγός" aria-label="Πληροφορίες & Οδηγός">
+          <span class="drawer-action-left">
+            <svg class="svg-ico" style="color:var(--ster);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span id="drawerGuideLbl">Πληροφορίες</span>
+          </span>
+          <span class="small-muted" id="drawerGuideSub">Οδηγός</span>
+        </button>
+
         <button type="button" class="drawer-action-btn" id="themeBtn" title="Αλλαγή θέματος" aria-label="Αλλαγή θέματος">
           <span class="drawer-action-left" id="themeBtnInner"></span>
           <span class="small-muted" id="themeBtnState"></span>
         </button>
 
-        <button type="button" class="drawer-action-btn" id="openGuideBtn" title="Πληροφορίες & Οδηγός" aria-label="Πληροφορίες & Οδηγός">
+        <button type="button" class="drawer-action-btn" id="openLangBtn" title="Αλλαγή γλώσσας" aria-label="Αλλαγή γλώσσας">
           <span class="drawer-action-left">
-            <svg class="svg-ico" style="color:var(--ster);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            <span>Πληροφορίες</span>
+            <svg class="svg-ico" style="color:var(--purple);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span id="drawerLangLbl">Γλώσσα</span>
           </span>
-          <span class="small-muted">Οδηγός</span>
+          <span class="small-muted" id="drawerLangState">Ελληνικά</span>
         </button>
       </div>
 
@@ -4168,20 +4320,115 @@
     </div>
   </div>
 
-  <!-- MODAL 16: INTERACTIVE APP GUIDE (INFO) -->
-  <div class="modal-backdrop" id="guideModal">
-    <div class="modal-sheet tall-sheet">
-      <div class="modal-head">
-        <div class="modal-title">ℹ️ Οδηγός NutriPlan</div>
-        <button type="button" class="focus-toggle-btn active" onclick="closeModal('guideModal')">
-          <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-          <span>Κλείσιμο</span>
+  <!-- INTERACTIVE APP GUIDE (WELCOME + FULL APP MOCK) -->
+  <div class="guide-overlay" id="guideOverlay" role="dialog" aria-label="Διαδραστικός Οδηγός NutriPlan">
+    <!-- STEP 1: WELCOME SCREEN -->
+    <div class="guide-welcome" id="guideWelcomeView">
+      <div class="guide-welcome-card">
+        <div class="guide-welcome-logo">
+          <svg viewBox="0 0 36 36" style="width:100%;height:100%;display:block;">
+            <path d="M18 4 A14 14 0 1 0 32 18" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M32 18 A14 14 0 0 0 18 4" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+            <polygon points="18,10 23,18 18,26 13,18" fill="#f8fafc"/>
+            <polygon points="18,14 20.5,18 18,22 15.5,18" fill="#10b981"/>
+          </svg>
+        </div>
+        <div style="font-size:21px; font-weight:800; letter-spacing:-0.02em; margin-bottom:6px;">Καλώς ήρθες στο NutriPlan!</div>
+        <div class="small-muted" style="font-size:13px; line-height:1.5;">
+          Γνώρισε όλες τις λειτουργίες της εφαρμογής μέσα από ένα <strong>διαδραστικό mock</strong> — σαν να τη χρησιμοποιείς κανονικά.
+        </div>
+
+        <div class="guide-welcome-list">
+          <div class="guide-welcome-item">
+            <span class="gw-ico">👆</span>
+            <span><strong>Πάτα σε ό,τι θέλεις:</strong> Κάθε κουμπί, κάρτα ή εικονίδιο ανοίγει παράθυρο με αναλυτική επεξήγηση.</span>
+          </div>
+          <div class="guide-welcome-item">
+            <span class="gw-ico">🧭</span>
+            <span><strong>Περιηγήσου ελεύθερα:</strong> Ξεκινάς από τα <em>Γεύματα</em> και αλλάζεις καρτέλες (Ψώνια, Μαγείρεμα, Πρόοδος) από κάτω.</span>
+          </div>
+          <div class="guide-welcome-item">
+            <span class="gw-ico">🛡️</span>
+            <span><strong>Ασφαλές περιβάλλον:</strong> Τίποτα από όσα πατάς στον οδηγό δεν επηρεάζει τα πραγματικά σου δεδομένα.</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="guideStartBtn" style="margin-bottom:10px; padding:13px;">
+          Συνέχεια →
+        </button>
+        <button type="button" class="btn-secondary" onclick="closeGuideOverlay()" style="padding:10px;">
+          Κλείσιμο
         </button>
       </div>
-      <div class="small-muted" style="margin-bottom:12px;">
-        Πάτα σε οποιαδήποτε ενότητα παρακάτω για να δεις αναλυτικά πώς λειτουργεί:
+    </div>
+
+    <!-- STEP 2: INTERACTIVE APP MOCK -->
+    <div class="guide-mock-wrap hidden" id="guideMockView">
+      <div class="guide-topbar">
+        <span class="guide-pill-badge">🧭 Διαδραστικός Οδηγός</span>
+        <button type="button" class="focus-toggle-btn active" onclick="closeGuideOverlay()">
+          <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span>Έξοδος</span>
+        </button>
       </div>
-      <div id="guideTopicsContainer" style="flex:1; overflow-y:auto;"></div>
+      <div class="guide-hint-strip">
+        👆 Πάτα σε οποιοδήποτε στοιχείο με διακεκομμένο πλαίσιο για επεξήγηση
+      </div>
+
+      <div class="guide-mock-scroll" id="guideMockContent"></div>
+
+      <!-- Mock Bottom Navigation -->
+      <div class="guide-mock-nav">
+        <div class="nav-inner">
+          <button type="button" class="nav-brand-btn mock-spot" onclick="explainSpot('nav_drawer', this)" title="Μενού NutriPlan">
+            <svg viewBox="0 0 36 36" style="width:100%;height:100%;display:block;">
+              <path d="M18 4 A14 14 0 1 0 32 18" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M32 18 A14 14 0 0 0 18 4" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+              <polygon points="18,10 23,18 18,26 13,18" fill="#f8fafc"/>
+              <polygon points="18,14 20.5,18 18,22 15.5,18" fill="#10b981"/>
+            </svg>
+          </button>
+          <button type="button" class="nav-btn active" data-mtab="meals" onclick="switchMockTab('meals')">
+            <span class="nav-ico"><svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>
+            <span>Γεύματα</span>
+          </button>
+          <button type="button" class="nav-btn" data-mtab="shop" onclick="switchMockTab('shop')">
+            <span class="nav-ico"><svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+            <span>Ψώνια</span>
+          </button>
+          <button type="button" class="nav-btn" data-mtab="cook" onclick="switchMockTab('cook')">
+            <span class="nav-ico"><svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
+            <span>Μαγείρεμα</span>
+          </button>
+          <button type="button" class="nav-btn" data-mtab="progress" onclick="switchMockTab('progress')">
+            <span class="nav-ico"><svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+            <span>Πρόοδος</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUIDE EXPLANATION POPUP -->
+  <div class="guide-explain-backdrop" id="guideExplainModal">
+    <div class="guide-explain-card">
+      <div class="guide-explain-title" id="guideExplainTitle">Επεξήγηση</div>
+      <div class="guide-explain-body" id="guideExplainBody"></div>
+      <div class="guide-explain-tip hidden" id="guideExplainTip"></div>
+      <button type="button" class="btn-primary" onclick="closeGuideExplain()">Κατάλαβα</button>
+    </div>
+  </div>
+
+
+  <!-- MODAL 17: LANGUAGE SELECTOR -->
+  <div class="modal-backdrop" id="langModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="langModalTitle">🌐 Γλώσσα / Language</div>
+        <button class="close-btn" onclick="closeModal('langModal')"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="small-muted" id="langModalSub" style="margin-bottom:12px;">Επίλεξε τη γλώσσα της εφαρμογής:</div>
+      <div id="langOptionsList"></div>
     </div>
   </div>
 
@@ -4561,14 +4808,14 @@ function formatWeekRange(dateStr) {
   const wk = getWeekDates(dateStr);
   const first = wk[0], last = wk[6];
   if (first.month === last.month) {
-    return `${first.dayNum}–${last.dayNum} ${GREEK_MONTHS_SHORT[first.month]} ${first.year}`;
+    return `${first.dayNum}–${last.dayNum} ${getLocalizedMonthShort(first.month)} ${first.year}`;
   }
-  return `${first.dayNum} ${GREEK_MONTHS_SHORT[first.month]} – ${last.dayNum} ${GREEK_MONTHS_SHORT[last.month]} ${last.year}`;
+  return `${first.dayNum} ${getLocalizedMonthShort(first.month)} – ${last.dayNum} ${getLocalizedMonthShort(last.month)} ${last.year}`;
 }
 
 function formatGreekShortDate(dateStr) {
   const d = parseDateStr(dateStr);
-  return `${d.getDate()} ${GREEK_MONTHS_SHORT[d.getMonth()]}`;
+  return `${d.getDate()} ${getLocalizedMonthShort(d.getMonth())}`;
 }
 
 function shiftDateByDays(dateStr, delta) {
@@ -4763,10 +5010,10 @@ function applyTheme() {
   const stEl = document.getElementById('themeBtnState');
   if (inner) {
     inner.innerHTML = isLight
-      ? `${SVG_MOON}<span>Σκούρο Θέμα</span>`
-      : `${SVG_SUN}<span>Φωτεινό Θέμα</span>`;
+      ? `${SVG_MOON}<span>${t('themeToDark')}</span>`
+      : `${SVG_SUN}<span>${t('themeToLight')}</span>`;
   }
-  if (stEl) stEl.textContent = isLight ? 'Φωτεινό' : 'Σκούρο';
+  if (stEl) stEl.textContent = isLight ? t('themeLight') : t('themeDark');
   document.getElementById('theme-color-meta').setAttribute('content', isLight ? '#eef2f6' : '#090d16');
 }
 
@@ -4840,7 +5087,7 @@ function renderDayStrip() {
     const s = calcDatePersonStats(w.dateStr, 'ster');
     const isDone = (k.doneMeals + s.doneMeals) === 8;
     return `<button class="day-pill ${w.dateStr === selectedDate ? 'active' : ''} ${w.dateStr === todayStr ? 'today' : ''} ${isDone ? 'done' : ''}" onclick="selectDate('${w.dateStr}')">
-      <span class="d-short">${isEn() ? EN_DAYS_SHORT[w.dayId] : w.short}</span>
+      <span class="d-short">${getLocalizedDayShort(w.dayId)}</span>
       <span class="d-num">${w.dayNum}/${w.month + 1}</span>
       <span class="d-dot"></span>
     </button>`;
@@ -4903,11 +5150,10 @@ document.getElementById('cookJumpTodayBtn').addEventListener('click', () => sele
 function renderMealsTab() {
   renderDayStrip();
   const dayObj = getDayTemplate(selectedDate);
-  const dObj = parseDateStr(selectedDate);
-  const shortDateLbl = isEn() ? `${dObj.getDate()} ${EN_MONTHS_SHORT[dObj.getMonth()]}` : formatGreekShortDate(selectedDate);
-  document.getElementById('dayTitle').textContent = `${isEn() ? EN_DAYS_FULL[dayObj.id] : dayObj.name}, ${shortDateLbl}`;
+  const shortDateLbl = formatGreekShortDate(selectedDate);
+  document.getElementById('dayTitle').textContent = `${getLocalizedDayFull(dayObj.id)}, ${shortDateLbl}`;
   const badge = document.getElementById('cookBadge');
-  const fullCookTxt = isEn() ? (EN_COOK_BADGES[dayObj.cook] || dayObj.cook) : dayObj.cook;
+  const fullCookTxt = getLocalizedCookBadge(dayObj.cook);
   const cookIcon = (dayObj.cook || '🍳').split(' ')[0];
   badge.textContent = cookIcon;
   badge.dataset.cookText = fullCookTxt;
@@ -4923,25 +5169,25 @@ function renderMealsTab() {
 
   const remBadge = (st) => {
     const rem = st.targetKcal - st.eatenKcal;
-    if (rem < 0) return `<div class="macro-rem over">+${Math.abs(rem)} kcal</div>`;
-    if (rem <= 150) return `<div class="macro-rem close">Μένουν ${rem} kcal</div>`;
-    return `<div class="macro-rem">Μένουν ${rem} kcal</div>`;
+    if (rem < 0) return `<div class="macro-rem over">${t('kcalOver', { n: Math.abs(rem) })}</div>`;
+    if (rem <= 150) return `<div class="macro-rem close">${t('kcalLeft', { n: rem })}</div>`;
+    return `<div class="macro-rem">${t('kcalLeft', { n: rem })}</div>`;
   };
   let macroHtml = '';
   if (personFilter === 'both' || personFilter === 'kyr') {
     macroHtml += `<div class="macro-card kyr">
-      <div class="macro-head"><span class="macro-name">Κίκα</span><span class="macro-meals">${kStats.doneMeals}/${kStats.totalMeals}</span></div>
+      <div class="macro-head"><span class="macro-name">${t('kyr')}</span><span class="macro-meals">${kStats.doneMeals}/${kStats.totalMeals}</span></div>
       <div class="macro-kcal">${kStats.eatenKcal} <span>/ ${kStats.targetKcal} kcal</span></div>
-      <div class="macro-prot">${kStats.eatenProt}g / ${kStats.targetProt}g πρωτεΐνη</div>
+      <div class="macro-prot">${kStats.eatenProt}g / ${kStats.targetProt}g ${t('protein')}</div>
       <div class="prog-bar"><div class="prog-fill" style="width:${kPct}%"></div></div>
       ${remBadge(kStats)}
     </div>`;
   }
   if (personFilter === 'both' || personFilter === 'ster') {
     macroHtml += `<div class="macro-card ster">
-      <div class="macro-head"><span class="macro-name">Στέργιος</span><span class="macro-meals">${sStats.doneMeals}/${sStats.totalMeals}</span></div>
+      <div class="macro-head"><span class="macro-name">${t('ster')}</span><span class="macro-meals">${sStats.doneMeals}/${sStats.totalMeals}</span></div>
       <div class="macro-kcal">${sStats.eatenKcal} <span>/ ${sStats.targetKcal} kcal</span></div>
-      <div class="macro-prot">${sStats.eatenProt}g / ${sStats.targetProt}g πρωτεΐνη</div>
+      <div class="macro-prot">${sStats.eatenProt}g / ${sStats.targetProt}g ${t('protein')}</div>
       <div class="prog-bar"><div class="prog-fill" style="width:${sPct}%"></div></div>
       ${remBadge(sStats)}
     </div>`;
@@ -4970,7 +5216,7 @@ function renderMealsTab() {
         <div class="check-circle">✓</div>
         <div class="person-content">
           <div class="person-meta">
-            <span class="person-tag kyr">Κίκα</span>
+            <span class="person-tag kyr">${t('kyr')}</span>
             <span class="macro-pill">${m.kyr.kcal} kcal • ${m.kyr.prot}g P</span>
           </div>
           <div class="meal-desc">${m.kyr.text}</div>
@@ -4984,7 +5230,7 @@ function renderMealsTab() {
         <div class="check-circle">✓</div>
         <div class="person-content">
           <div class="person-meta">
-            <span class="person-tag ster">Στέργιος</span>
+            <span class="person-tag ster">${t('ster')}</span>
             <span class="macro-pill">${m.ster.kcal} kcal • ${m.ster.prot}g P</span>
           </div>
           <div class="meal-desc">${m.ster.text}</div>
@@ -5003,9 +5249,9 @@ function renderMealsTab() {
       : ((personFilter === 'kyr' ? kDone : sDone) ? '✓' : '');
     return `<div class="meal-card ${isNext ? 'next-meal' : ''} ${isCollapsed ? 'collapsed' : ''}">
       <div class="meal-header" onclick="toggleMealCollapse('${selectedDate}', '${m.key}')" style="cursor:pointer;">
-        <div class="meal-title">${isEn() ? (EN_MEAL_TITLES[m.key] || m.title) : m.title} ${isNext ? '<span class="next-pill">Επόμενο</span>' : ''} ${m.isCustom ? '<span style="font-size:11px;color:var(--purple);font-weight:700;">(AI)</span>' : ''} ${doneTag ? `<span class="meal-summary-mini">${doneTag}</span>` : ''}</div>
+        <div class="meal-title">${getLocalizedMealTitle(m.key, m.title)} ${isNext ? `<span class="next-pill">${t('upNext')}</span>` : ''} ${m.isCustom ? '<span style="font-size:11px;color:var(--purple);font-weight:700;">(AI)</span>' : ''} ${doneTag ? `<span class="meal-summary-mini">${doneTag}</span>` : ''}</div>
         <div class="meal-header-actions" onclick="event.stopPropagation();">
-          <button class="swap-pill-btn" onclick="openSwapMealModal('${selectedDate}', '${m.key}')"><svg class="svg-ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>Αλλαγή</button>
+          <button class="swap-pill-btn" onclick="openSwapMealModal('${selectedDate}', '${m.key}')"><svg class="svg-ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>${t('swap')}</button>
           <button type="button" class="meal-collapse-btn" onclick="toggleMealCollapse('${selectedDate}', '${m.key}')" title="${isCollapsed ? 'Άνοιγμα γεύματος' : 'Κλείσιμο γεύματος'}" aria-label="${isCollapsed ? 'Άνοιγμα γεύματος' : 'Κλείσιμο γεύματος'}">
             <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
           </button>
@@ -5022,7 +5268,7 @@ function renderMealsTab() {
   const exBox = document.getElementById('dayExtrasContainer');
   if (extras.length > 0) {
     exBox.innerHTML = `<div class="extras-box">
-      <div class="meal-title" style="margin-bottom:4px;">Εκτός Πλάνου</div>
+      <div class="meal-title" style="margin-bottom:4px;">${t('offPlan')}</div>
       ${extras.map(x => {
         const who = x.person === 'kyr' ? '<span style="color:var(--kyr);font-weight:800;">Κίκα</span>' : '<span style="color:var(--ster);font-weight:800;">Στέργιος</span>';
         const sign = x.kcal >= 0 ? '+' : '';
@@ -5060,7 +5306,7 @@ function renderMealsTab() {
   const dockDot = document.getElementById('gymDockDot');
   const dockLbl = document.getElementById('gymDockLbl');
   if (dockDot) dockDot.classList.toggle('hidden', !hasGymOrWhey);
-  if (dockLbl) dockLbl.textContent = hasGymOrWhey ? 'Gym ✓' : 'Gym';
+  if (dockLbl) dockLbl.textContent = hasGymOrWhey ? (t('gym') + ' ✓') : t('gym');
 
   // Time-aware alert banner
   renderCookInfoBanner();
@@ -5130,7 +5376,7 @@ function renderCookInfoBanner() {
   const banner = document.getElementById('cookInfoBanner');
   if (!banner) return;
   const dayObj = getDayTemplate(selectedDate);
-  const txt = isEn() ? (EN_COOK_BADGES[dayObj.cook] || dayObj.cook) : dayObj.cook;
+  const txt = getLocalizedCookBadge(dayObj.cook);
   if (!_cookBannerOpen || !txt) {
     banner.className = 'hidden';
     banner.innerHTML = '';
@@ -6222,7 +6468,7 @@ function renderTimeBanner() {
   const people = personFilter === 'both' ? ['kyr', 'ster'] : [personFilter];
 
   const missing = (mealKey) => people.filter(p => !state.checked[`${selectedDate}_${mealKey}_${p}`]);
-  const fmtNames = (arr) => arr.map(p => p === 'kyr' ? 'Κίκα' : 'Στέργιος').join(' & ');
+  const fmtNames = (arr) => arr.map(p => p === 'kyr' ? t('kyr') : t('ster')).join(' & ');
 
   let cls = '';
   let icon = '⏰';
@@ -6233,38 +6479,38 @@ function renderTimeBanner() {
     cls = 'night';
     icon = '🌙';
     if (missDi.length > 0) {
-      text = `Είναι πολύ αργά (${timeStr}) και δεν έχει τσεκαριστεί Βραδινό (${fmtNames(missDi)}). Αν φας τώρα, προτίμησε κάτι πολύ ελαφρύ!`;
+      text = t('timeLateNoDinner', { t: timeStr, who: fmtNames(missDi) });
     } else {
-      text = `Είναι αργά (${timeStr}) — η κουζίνα έκλεισε! Καλύτερα μόνο νερό ή χαμομήλι.`;
+      text = t('timeKitchenClosed', { t: timeStr });
     }
   } else if (h < 5) {
     cls = 'night';
     icon = '🌙';
-    text = `Είναι αργά (${timeStr}) — η κουζίνα έκλεισε! Καλύτερα μόνο νερό ή χαμομήλι.`;
+    text = t('timeKitchenClosed', { t: timeStr });
   } else if (h >= 20 && h < 22) {
     const missDi = missing('di');
     if (missDi.length > 0) {
       cls = '';
       icon = '🍽️';
-      text = `Ώρα ${timeStr} — δεν έχει τσεκαριστεί ακόμα το Βραδινό (${fmtNames(missDi)})!`;
+      text = t('timeDinnerPending', { t: timeStr, who: fmtNames(missDi) });
     } else {
       cls = 'good';
       icon = '✅';
-      text = `Ώρα ${timeStr} — το Βραδινό ολοκληρώθηκε! Μπράβο σας!`;
+      text = t('timeDinnerDone', { t: timeStr });
     }
   } else if (h >= 15 && h < 18) {
     const missLu = missing('lu');
     if (missLu.length > 0) {
       cls = '';
       icon = '⏰';
-      text = `Πέρασε το μεσημέρι (${timeStr}) — δεν έχει τσεκαριστεί ακόμα το Μεσημεριανό (${fmtNames(missLu)}).`;
+      text = t('timeLunchPending', { t: timeStr, who: fmtNames(missLu) });
     }
   } else if (h >= 11 && h < 13) {
     const missBf = missing('bf');
     if (missBf.length > 0) {
       cls = '';
       icon = '🌅';
-      text = `Ώρα ${timeStr} — δεν έχει τσεκαριστεί ακόμα το Πρωινό (${fmtNames(missBf)}).`;
+      text = t('timeBfPending', { t: timeStr, who: fmtNames(missBf) });
     }
   }
 
@@ -6736,109 +6982,530 @@ document.getElementById('itemStoreAutoBtn').addEventListener('click', () => {
   showToast('↺ Επαναφορά στο φθηνότερο κατάστημα');
 });
 
-// ================= INTERACTIVE APP GUIDE =================
-const APP_GUIDE_TOPICS = [
-  {
-    id: 'meals',
-    title: '🍽️ Γεύματα, Θερμίδες & Φίλτρα',
-    sub: 'Πώς λειτουργεί η αρχική οθόνη και το τικάρισμα γευμάτων',
-    body: `<ul>
-      <li><strong>Collapsed γεύματα:</strong> Όλα τα γεύματα ξεκινούν κλειστά για καθαρή οθόνη. Πάτα σε ένα γεύμα για να ανοίξει και να δεις τις ποσότητες (σε μαγειρεμένο βάρος) για Κίκα και Στέργιο.</li>
-      <li><strong>Τικάρισμα:</strong> Πατώντας πάνω στη γραμμή του κάθε ατόμου σημειώνεται ότι φαγώθηκε και ενημερώνονται αυτόματα οι θερμίδες, η πρωτεΐνη και το υπόλοιπο ημέρας.</li>
-      <li><strong>Αλλαγή με AI:</strong> Όταν ανοίξεις ένα γεύμα εμφανίζεται το κουμπί <strong>✨ Αλλαγή</strong> — μπορείς να ζητήσεις εναλλακτική με ίδια macros ή να γράψεις/φωτογραφίσεις κάτι άλλο που έφαγες.</li>
-      <li><strong>Ημερολόγιο & Εβδομάδες:</strong> Πάτα το εικονίδιο ημερολογίου δίπλα στην ημερομηνία για να ανοίξεις τη μπάρα της εβδομάδας (κάνε swipe αριστερά/δεξιά για αλλαγή εβδομάδας).</li>
-      <li><strong>Πάνω δεξιά εικονίδια:</strong> Ειδοποίηση ώρας (🌙/⏰), κατάσταση μαγειρέματος (🍳/♻️) και κοινή σημείωση ημέρας (📝).</li>
-    </ul>`
+// ================= INTERACTIVE APP MOCK GUIDE =================
+const MOCK_EXPLANATIONS = {
+  // ---- MEALS TAB ----
+  m_cal: {
+    title: '📅 Ημερολόγιο & Εβδομάδες',
+    body: 'Πατώντας το εικονίδιο ημερολογίου δίπλα στην ημερομηνία, ανοίγει η μπάρα με τις 7 ημέρες της εβδομάδας. Μπορείς να κάνεις <strong>swipe αριστερά/δεξιά</strong> για να αλλάξεις εβδομάδα ή να πατήσεις την ημερομηνία για το πλήρες ημερολόγιο έτους.',
+    tip: '💡 Όταν ολοκληρωθούν όλα τα γεύματα μιας ημέρας, ανάβει πράσινη κουκκίδα κάτω από την ημέρα.'
   },
-  {
-    id: 'actions',
-    title: '⚡ Σάρωση AI, Pivo Trade, Gym & AI Coach',
-    sub: 'Τα 4 γρήγορα εργαλεία της αρχικής οθόνης',
-    body: `<ul>
-      <li><strong>📷 Σάρωση:</strong> Βγάλε φωτογραφία ένα πιάτο ή μενού (έως 4 φώτο) ή γράψε τι έφαγες. Το AI υπολογίζει θερμίδες/πρωτεΐνη και μπορεί να το περάσει ως έξτρα, να αντικαταστήσει γεύμα ή να αναπροσαρμόσει αυτόματα το υπόλοιπο της ημέρας.</li>
-      <li><strong>🍺 Pivo Trade:</strong> Επίλεξε τσέχικη μπύρα & μέγεθος (0.3L–0.5L) και διάλεξε τι θα «ανταλλάξεις» από τα υπόλοιπα γεύματα της ημέρας ώστε να μείνεις εντός στόχου.</li>
-      <li><strong>🏋️ Gym & Πρωτεΐνη:</strong> Καταγραφή προπόνησης και δόσης Nutrend ISO Whey (με νερό ή γάλα).</li>
-      <li><strong>✨ AI Coach:</strong> Συνομιλία με το AI που ξέρει ακριβώς τι έχεις φάει μέχρι τώρα και αναπροσαρμόζει τα υπόλοιπα γεύματα της ημέρας (π.χ. αν παραλείψεις απογευματινό ή φας έξω).</li>
-    </ul>`
+  m_time: {
+    title: '🌙 Ειδοποίηση Ώρας',
+    body: 'Αυτό το εικονίδιο εμφανίζει έξυπνες υπενθυμίσεις ανάλογα με την ώρα της ημέρας (π.χ. αν πέρασε το μεσημέρι χωρίς μεσημεριανό ή αν είναι αργά το βράδυ).',
+    tip: '💡 Όταν ανοίγει η εφαρμογή εμφανίζεται το μήνυμα. Μόλις το πατήσεις εξαφανίζεται και ξανανοίγει μόνο αν πατήσεις αυτό το εικονίδιο.'
   },
-  {
-    id: 'shop',
-    title: '🛒 Ψώνια: Αγορές, Έλεγχος Στοκ & Καταστήματα',
-    sub: 'Πώς οργανώνεις τη λίστα, τα καταστήματα και το ψυγείο σου',
-    body: `<ul>
-      <li><strong>Αγορές:</strong> Καθαρή λειτουργία για μέσα στο σούπερ μάρκετ. Μπορείς να επιλέξεις από ποια καταστήματα θα ψωνίσεις (Tesco, Albert, Rohlík, Κρεοπωλείο) και να δεις έξυπνο διαχωρισμό ή προσφορές εβδομάδας.</li>
-      <li><strong>Αλλαγή καταστήματος ανά προϊόν:</strong> Πάτα πάνω στο καρτελάκι καταστήματος/τιμής ενός προϊόντος (π.χ. <em>Tesco: ~24 Kč ▾</em>) για να αλλάξεις από πού το αγόρασες και την τιμή — το Budget ενημερώνεται αμέσως.</li>
-      <li><strong>Έλεγχος Στοκ:</strong> Δες τι έχεις στη <em>Λίστα</em>, τι <em>Στοκ</em> απομένει στο ψυγείο (Αγορασμένα μείον όσα φαγώθηκαν) και τα <em>Αγορασμένα</em> (με επιβεβαίωση πριν αφαιρεθεί κάτι κατά λάθος).</li>
-      <li><strong>⚠️ Τελείωσε νωρίτερα:</strong> Πάτα το εικονίδιο προσοχής σε ένα προϊόν αν τελείωσε πριν το τέλος της εβδομάδας ώστε να μπει ξανά προς αγορά.</li>
-    </ul>`
+  m_cook: {
+    title: '🍳 Κατάσταση Μαγειρέματος',
+    body: 'Σου δείχνει με μια ματιά αν η ημέρα έχει <strong>Μαγείρεμα</strong> (🍳), <strong>Διπλή δόση</strong> (🍲) ή αν τρώτε <strong>από την προηγούμενη μέρα</strong> (♻️).',
+    tip: '💡 Πάτησέ το για να ανοίξει το banner με τη λεπτομέρεια και ξαναπάτησέ το για να κλείσει.'
   },
-  {
-    id: 'budget',
-    title: '💰 Budget & Σάρωση Αποδείξεων AI',
-    sub: 'Παρακολούθηση εξόδων ανά εβδομάδα, μήνα και έτος',
-    body: `<ul>
-      <li><strong>Απόδειξη AI:</strong> Φωτογράφισε ή ανέβασε μια απόδειξη σούπερ μάρκετ/κρεοπωλείου. Το AI διαβάζει το σύνολο, αντιστοιχίζει τα προϊόντα στη λίστα, ενημερώνει τις τιμές και τα τικάρει ως αγορασμένα.</li>
-      <li><strong>Budget:</strong> Δες αναλυτικά πόσα ξοδεύτηκαν την εβδομάδα και τον μήνα (από αποδείξεις και τικαρισμένα προϊόντα χωρίς διπλομέτρηση), όρισε τα δικά σου όρια σε Kč και δες γραφήματα ανά εβδομάδα/μήνα/έτος.</li>
-    </ul>`
+  m_note: {
+    title: '📝 Κοινή Σημείωση Ημέρας',
+    body: 'Χώρος για να αφήνετε κοινές σημειώσεις ημέρας (π.χ. «έβρασα διπλή δόση ρύζι» ή «πήραμε φρούτα»). Όταν υπάρχει σημείωση, ανάβει πορτοκαλί κουκκίδα στο εικονίδιο.',
+    tip: '💡 Συγχρονίζεται αυτόματα και στα δύο κινητά μέσω Cloud Sync.'
   },
-  {
-    id: 'cook',
-    title: '🔥 Μαγείρεμα & AI Chef',
-    sub: 'Πλάνο 5 ημερών, διπλές δόσεις & συνταγές',
-    body: `<ul>
-      <li><strong>5 ημέρες μαγείρεμα:</strong> Τρίτη και Παρασκευή φτιάχνετε διπλή δόση για Τετάρτη και Σάββατο αντίστοιχα.</li>
-      <li><strong>Αναδιπλούμενες ημέρες:</strong> Πάτα σε όποια ημέρα θέλεις για να δεις το μενού, τα βήματα προετοιμασίας και να την τικάρεις μόλις τελειώσεις.</li>
-      <li><strong>AI Chef:</strong> Μπορείς να αλλάξεις οποιαδήποτε συνταγή της εβδομάδας — η αλλαγή ενημερώνει αυτόματα το Μαγείρεμα, τα Γεύματα και τη Λίστα Αγορών.</li>
-    </ul>`
+  m_scan: {
+    title: '📷 Σάρωση Γεύματος (AI)',
+    body: '<ul><li>Βγάλε φωτογραφία ένα πιάτο, συσκευασία ή μενού (έως 4 φώτο) ή απλά γράψε τι έφαγες.</li><li>Το Gemini AI υπολογίζει <strong>θερμίδες & πρωτεΐνη</strong>.</li><li>Μπορείς να το περάσεις ως <strong>έξτρα</strong>, να <strong>αντικαταστήσεις</strong> κάποιο γεύμα ή να ζητήσεις <strong>αυτόματη αναπροσαρμογή</strong> των υπολοίπων γευμάτων της ημέρας!</li></ul>',
+    tip: '🔒 Οι φωτογραφίες διαγράφονται αυτόματα από τη μνήμη αμέσως μετά την ανάλυση.'
   },
-  {
-    id: 'progress',
-    title: '📈 Πρόοδος, Ζυγαριά Xiaomi & Προτιμήσεις',
-    sub: 'Στατιστικά σώματος, στόχοι υγείας & τρόφιμα που αποφεύγετε',
-    body: `<ul>
-      <li><strong>Ζυγαριά Xiaomi / Zepp Life:</strong> Πάτα <strong>+ Μέτρηση</strong> και ανέβασε screenshot από το Zepp Life (ή γράψε χειροκίνητα) για αυτόματη καταγραφή Βάρους, Λίπους, Μυών, Νερού, Σπλαχνικού και BMI με γραφήματα πορείας.</li>
-      <li><strong>Ανάλυση Υγείας AI:</strong> Παίρνει τα δεδομένα ζυγαριάς + διατροφής και δίνει εξατομικευμένες συμβουλές και δυναμικούς στόχους.</li>
-      <li><strong>Προτιμήσεις (Dislikes):</strong> Όποιο τρόφιμο προσθέσεις εδώ (ή πεις στο AI ότι δεν σ' αρέσει) δεν θα ξαναπροταθεί ποτέ.</li>
-    </ul>`
+  m_pivo: {
+    title: '🍺 Pivo Trade (Πράγα Edition)',
+    body: 'Θέλεις να πιεις μια μπύρα χωρίς να ξεφύγεις από τις θερμίδες; Διάλεξε μάρκα (Dva Kohouti, Matuška, Pilsner, Kozel κ.ά.), μέγεθος ποτηριού (0.3L–0.5L) και επίλεξε τι θα <strong>ανταλλάξεις</strong> από τα υπόλοιπα γεύματα σήμερα (π.χ. χωρίς τορτίγια ή μισό ρύζι).',
+    tip: '💡 Οι ανταλλαγές αφαιρούνται αυτόματα από τα γεύματα της ημέρας!'
   },
-  {
-    id: 'sync',
-    title: '☁️ Συγχρονισμός (Sync) & Πλοήγηση',
-    sub: 'Live συγχρονισμός σε 2 κινητά & γρήγορες κινήσεις',
-    body: `<ul>
-      <li><strong>Live Auto-Sync:</strong> Σύνδεσε το Firebase URL μία φορά και στείλε το link στο άλλο κινητό — κάθε αλλαγή σε γεύματα, ψώνια και στοκ συγχρονίζει αυτόματα.</li>
-      <li><strong>Χειρονομίες (Gestures):</strong> Κάνε swipe αριστερά/δεξιά στην οθόνη για γρήγορη αλλαγή καρτέλας (Γεύματα ↔ Ψώνια ↔ Μαγείρεμα ↔ Πρόοδος), ή σύρε προς τα κάτω σε οποιοδήποτε παράθυρο για να κλείσει.</li>
-      <li><strong>Ιδιωτικότητα:</strong> Το Gemini API Key αποθηκεύεται μόνο τοπικά στο κινητό σου και οι φωτογραφίες διαγράφονται από τη μνήμη αμέσως μετά την ανάλυση.</li>
-    </ul>`
-  }
-];
+  m_gym: {
+    title: '🏋️ Γυμναστήριο & Πρωτεΐνη',
+    body: 'Καταγράφει την προπόνησή σου (εμφανίζεται ✓ στο κουμπί και στο ημερολόγιο) καθώς και τη δόση <strong>Nutrend ISO Whey</strong> (1, 1.5 ή 2 scoops με νερό ή γάλα 1,5%), προσθέτοντας αυτόματα θερμίδες & πρωτεΐνη.',
+    tip: '💡 Το AI θυμάται αν έχεις ήδη πιει whey σήμερα, ώστε να μην σου ξαναπροτείνει σκόνη πρωτεΐνης.'
+  },
+  m_coach: {
+    title: '✨ AI Coach — Πλάνο Ημέρας',
+    body: 'Προσωπικός σύμβουλος διατροφής σε μορφή chat. Γνωρίζει ακριβώς τι έχετε φάει μέχρι εκείνη την ώρα και τι απομένει, και προσαρμόζει άμεσα το υπόλοιπο της ημέρας (π.χ. skip απογευματινό → μεγαλύτερο βραδινό, ή συμβουλές για φαγητό έξω).',
+    tip: '💡 Με ένα πάτημα στο «Εφαρμογή Αλλαγών» ενημερώνεται όλο το υπόλοιπο πρόγραμμα της ημέρας.'
+  },
+  m_macros: {
+    title: '📊 Κάρτες Θερμίδων & Πρωτεΐνης',
+    body: 'Δείχνουν σε πραγματικό χρόνο πόσες <strong>θερμίδες (kcal)</strong> και πόση <strong>πρωτεΐνη (g)</strong> έχει φάει ο καθένας σήμερα, πόσα γεύματα ολοκληρώθηκαν (π.χ. 1/4) και πόσες θερμίδες απομένουν.',
+    tip: '💡 Μπορείς να ενεργοποιήσεις δυναμικούς στόχους βάσει ζυγαριάς Xiaomi από την καρτέλα Πρόοδος.'
+  },
+  m_meal_collapsed: {
+    title: '🌅 Αναδιπλούμενα Γεύματα (Collapsed)',
+    body: 'Όλα τα γεύματα ξεκινούν κλειστά για καθαρή και ξεκούραστη οθόνη. Το πράσινο πλαίσιο <strong>ΕΠΟΜΕΝΟ</strong> επισημαίνει ποιο γεύμα έχει σειρά.',
+    tip: '💡 Πάτα πάνω στην κεφαλίδα του γεύματος για να ανοίξει και να εμφανιστούν οι ποσότητες και το κουμπί «Αλλαγή».'
+  },
+  m_meal_check: {
+    title: '✅ Τικάρισμα Γεύματος',
+    body: 'Όταν ανοίξεις ένα γεύμα, βλέπεις τις ακριβείς ποσότητες (σε <strong>μαγειρεμένο βάρος</strong>) για Κίκα και Στέργιο. Πατώντας πάνω στη γραμμή του ατόμου, τικάρεται ως ολοκληρωμένο.',
+    tip: '💡 Με το τικάρισμα αφαιρούνται αυτόματα τα υλικά από το Στοκ του ψυγείου σου!'
+  },
+  m_meal_swap: {
+    title: '✨ Αλλαγή Γεύματος (AI)',
+    body: 'Εμφανίζεται μόνο όταν ανοίξεις το γεύμα. Έχει 2 λειτουργίες:<ul><li><strong>Πρόταση AI:</strong> Προτείνει νέο γεύμα με ίδιες θερμίδες & πρωτεΐνη, αξιοποιώντας πρώτα τα υλικά που έχεις ήδη στο ψυγείο!</li><li><strong>Έφαγα κάτι άλλο:</strong> Γράφεις (ή βγάζεις φώτο) τι έφαγες και το αντικαθιστά με ρεαλιστικά macros.</li></ul>',
+    tip: '💡 Αν πεις στο AI ότι δεν σ' αρέσει κάποιο τρόφιμο, το αποθηκεύει αυτόματα στα Dislikes.'
+  },
+  m_water: {
+    title: '💧 Παρακολούθηση Νερού',
+    body: 'Καταγράφει τα ποτήρια νερού (250ml το καθένα) για Κίκα και Στέργιο με στόχο τα 2.0 L (8 ποτήρια) την ημέρα.',
+    tip: '💡 Πάτα +1 κάθε φορά που πίνεις ένα ποτήρι.'
+  },
+  m_person_dock: {
+    title: '👥 Φίλτρο Ατόμου',
+    body: 'Βρίσκεται σταθερά στο κάτω μέρος της καρτέλας Γεύματα για να φιλτράρεις άμεσα την οθόνη σε <strong>Και οι δύο</strong>, μόνο <strong>Κίκα</strong> ή μόνο <strong>Στέργιος</strong>.',
+    tip: '💡 Επηρεάζει τις κάρτες macros, τα γεύματα και την ενυδάτωση.'
+  },
 
-function renderGuideModal() {
-  const box = document.getElementById('guideTopicsContainer');
-  if (!box) return;
-  box.innerHTML = APP_GUIDE_TOPICS.map(t => `
-    <div class="guide-topic" id="gtopic_${t.id}">
-      <button type="button" class="guide-topic-head" onclick="toggleGuideTopic('${t.id}')">
-        <span>
-          <span class="guide-topic-title">${t.title}</span>
-          <span class="guide-topic-sub">${t.sub}</span>
-        </span>
-        <svg class="svg-ico sm guide-topic-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <div class="guide-topic-body">${t.body}</div>
-    </div>
-  `).join('');
+  // ---- SHOPPING TAB ----
+  s_shop: {
+    title: '🛒 Λειτουργία Αγορών',
+    body: 'Καθαρή προβολή σχεδιασμένη για μέσα στο σούπερ μάρκετ. Εμφανίζει τα καταστήματα που έχεις επιλέξει (Tesco, Albert, Rohlík, Κρεοπωλείο), έξυπνο διαχωρισμό φθηνότερου καλαθιού και κουμπί ελέγχου προσφορών εβδομάδας.',
+    tip: '💡 Πάτα «Έξοδος Αγορών» πάνω αριστερά για να επιστρέψεις στο κεντρικό μενού Ψωνιών.'
+  },
+  s_stock: {
+    title: '📦 Έλεγχος Στοκ (Ψυγείο & Ντουλάπι)',
+    body: 'Διαχειρίζεται όλη τη λίστα σε 3 υπο-καρτέλες κάτω:<ul><li><strong>Λίστα:</strong> Όλα τα προϊόντα της εβδομάδας.</li><li><strong>Στοκ:</strong> Τι απομένει στο ψυγείο (Αγορασμένα μείον όσα καταναλώθηκαν στα τικαρισμένα γεύματα).</li><li><strong>Αγορασμένα:</strong> Όσα έχετε ήδη αγοράσει (με επιβεβαίωση πριν αφαιρεθεί κάτι κατά λάθος).</li></ul>',
+    tip: '💡 Μέσα στο Στοκ υπάρχει και η κάρτα AI για αυτόματο υπολογισμό υπολοίπων εβδομάδας.'
+  },
+  s_budget: {
+    title: '💰 Budget & Γραφήματα Εξόδων',
+    body: 'Ανοίγει την πλήρη εικόνα εξόδων για την εβδομάδα και τον μήνα σε Kč, υπολογίζοντας τόσο τις σαρωμένες αποδείξεις όσο και τα τικαρισμένα προϊόντα (χωρίς διπλομέτρηση).',
+    tip: '💡 Από εκεί ορίζεις τα δικά σου όρια Budget και βλέπεις γραφήματα ανά εβδομάδα, μήνα ή έτος.'
+  },
+  s_receipt: {
+    title: '🧾 Σάρωση Απόδειξης (AI)',
+    body: 'Φωτογράφισε ή ανέβασε μια απόδειξη από σούπερ μάρκετ ή κρεοπωλείο. Το AI διαβάζει το κατάστημα, την ημερομηνία και το σύνολο, αντιστοιχίζει τα προϊόντα στη λίστα σου, ενημερώνει τις τιμές και τα τικάρει ως αγορασμένα.',
+    tip: '💡 Όσα έξτρα προϊόντα υπήρχαν στην απόδειξη μπορούν να προστεθούν αυτόματα στη λίστα.'
+  },
+  s_ai_sync: {
+    title: '✨ Έξυπνη Προσαρμογή Λίστας (AI)',
+    body: 'Όταν είναι κλειστή δείχνει μόνο την ημέρα & ώρα τελευταίας ενημέρωσης. Πατώντας πάνω της ανοίγει η επεξήγηση και το κουμπί <strong>Ενημέρωση</strong>, που υπολογίζει εκ νέου τις ποσότητες βάσει των αλλαγών γευμάτων και του στοκ.',
+    tip: '💡 Μπορείς ανά πάσα στιγμή να πατήσεις «↺ Αρχική» για επαναφορά των αρχικών ποσοτήτων.'
+  },
+  s_cats: {
+    title: '📂 Κατηγορίες & Ομαδοποίηση',
+    body: 'Φιλτράρεις γρήγορα ανά κατηγορία (Κρέας, Γαλακτοκομικά, Φρούτα κ.λπ.) ή αλλάζεις προβολή σε <strong>Καταστήματα</strong>. Όταν έχεις επιλεγμένο το <strong>Όλες</strong>, μπορείς να κλείνεις/ανοίγεις (collapse) κάθε κατηγορία ξεχωριστά.',
+    tip: '💡 Ιδανικό για να κρύβεις κατηγορίες από τις οποίες έχεις ήδη τελειώσει.'
+  },
+  s_store_pill: {
+    title: '🏪 Αλλαγή Καταστήματος & Τιμής',
+    body: 'Πατώντας πάνω στο καρτελάκι καταστήματος ενός προϊόντος (π.χ. <em>Tesco: ~135 Kč ▾</em>), διαλέγεις από ποιο κατάστημα το αγόρασες και προαιρετικά την ακριβή τιμή που πλήρωσες.',
+    tip: '💡 Ενημερώνει αμέσως τις τιμές, τα σύνολα καταστημάτων και το Budget!'
+  },
+  s_low_stock: {
+    title: '⚠️ Τελείωσε Νωρίτερα',
+    body: 'Αν κάποιο υλικό τελείωσε πριν το τέλος της εβδομάδας, πάτα το εικονίδιο <strong>⚠️</strong>. Μετά από επιβεβαίωση, μπαίνει ξανά στα προς αγορά και εμφανίζεται ειδοποίηση στην κορυφή των Ψωνιών.',
+    tip: '💡 Πατώντας πάνω στο κόκκινο badge μπορείς να το επαναφέρεις όποτε θέλεις.'
+  },
+  s_bought: {
+    title: '✔️ Προστασία Αγορασμένων',
+    body: 'Στην προβολή <strong>Αγορασμένα</strong>, αν πατήσεις κατά λάθος ένα προϊόν, η εφαρμογή σε ρωτάει πρώτα για επιβεβαίωση πριν το αφαιρέσει από τα αγορασμένα και το Budget.',
+    tip: '💡 Έτσι δεν χάνεις ποτέ καταχωρήσεις από τυχαίο άγγιγμα.'
+  },
+
+  // ---- COOKING TAB ----
+  c_progress: {
+    title: '🔥 Πρόοδος Μαγειρέματος Εβδομάδας',
+    body: 'Το πρόγραμμα είναι φτιαγμένο για <strong>5 ημέρες μαγείρεμα</strong> την εβδομάδα (Τρίτη & Παρασκευή γίνονται διπλές δόσεις για Τετάρτη & Σάββατο). Εδώ βλέπεις πόσες ημέρες έχεις ολοκληρώσει.',
+    tip: '💡 Μπορείς να αλλάξεις εβδομάδα από την πάνω μπάρα για να δεις προηγούμενες ή επόμενες εβδομάδες.'
+  },
+  c_chef: {
+    title: '👨‍🍳 AI Chef — Συνταγές Εβδομάδας',
+    body: 'Συνομιλία με τον AI Chef για να αλλάξεις οποιαδήποτε συνταγή της εβδομάδας ή να ζητήσεις νέες μεσογειακές ιδέες υψηλής πρωτεΐνης.',
+    tip: '💡 Όταν εφαρμόζεις μια νέα συνταγή, ενημερώνονται αυτόματα και οι 3 καρτέλες: Μαγείρεμα, Γεύματα & Λίστα Ψωνιών!'
+  },
+  c_day_collapsed: {
+    title: '📋 Αναδιπλούμενες Ημέρες Μαγειρέματος',
+    body: 'Κάθε ημέρα ξεκινάει κλειστή (collapsed) δείχνοντας ημέρα, badge μαγειρέματος/χρόνο και το κουμπί κατάστασης. Πάτα σε όσες ημέρες θέλεις για να τις ανοίξεις ταυτόχρονα.',
+    tip: '💡 Πάτα «⬜ Μαγείρεμα» για να σημειώσεις ότι τελείωσες το μαγείρεμα της ημέρας.'
+  },
+  c_day_expanded: {
+    title: '📖 Βήματα Συνταγής & Γρήγορη Αλλαγή',
+    body: 'Μέσα σε κάθε ανοιχτή ημέρα βλέπεις το Μεσημεριανό & Βραδινό, αναλυτικά βήματα προετοιμασίας και κουμπιά <strong>✨ Αλλαγή Μεσημ. / Βραδ.</strong> για άμεση τροποποίηση με AI.',
+    tip: '💡 Την Τρίτη και την Παρασκευή τα βήματα περιλαμβάνουν οδηγίες για batch cooking (διπλή δόση).'
+  },
+
+  // ---- PROGRESS TAB ----
+  p_subtabs: {
+    title: '🗂️ Υπο-καρτέλες Προόδου',
+    body: 'Η καρτέλα Πρόοδος χωρίζεται σε 3 καθαρές ενότητες:<ul><li><strong>Σύνοψη:</strong> Εβδομαδιαία γεύματα, θερμίδες, gym και γραφήματα εξόδων.</li><li><strong>Σώμα & Στόχοι:</strong> Ζυγαριά Xiaomi & εξατομικευμένη ανάλυση υγείας AI.</li><li><strong>Προτιμήσεις:</strong> Τρόφιμα που δεν σας αρέσουν (Dislikes).</li></ul>',
+    tip: '💡 Πάτα στις κάρτες παρακάτω για να δεις λεπτομέρειες για κάθε εργαλείο.'
+  },
+  p_stats: {
+    title: '📊 Εβδομαδιαία Σύνοψη & Έξοδα',
+    body: 'Συγκεντρώνει πόσα γεύματα ολοκληρώθηκαν (π.χ. 24/28), σύνολο θερμίδων/πρωτεΐνης, ημέρες γυμναστηρίου και γραφήματα εξόδων σε Kč ανά εβδομάδα, μήνα και έτος.',
+    tip: '💡 Τα στατιστικά ακολουθούν την εβδομάδα που έχεις επιλέξει.'
+  },
+  p_scale: {
+    title: '⚖️ Ζυγαριά Xiaomi / Zepp Life',
+    body: 'Καταγράφει Βάρος, Λίπος %, Μυϊκή μάζα, Νερό %, Σπλαχνικό λίπος, BMI, BMR και Body Score με διαδραστικά γραφήματα πορείας για Στέργιο & Κίκα.',
+    tip: '💡 Με το κουμπί «+ Μέτρηση» μπορείς να ανεβάσεις απευθείας screenshot από το Zepp Life και το AI συμπληρώνει όλα τα νούμερα μόνο του!'
+  },
+  p_health_ai: {
+    title: '🧠 Ανάλυση Υγείας & Στόχοι AI',
+    body: 'Συνδυάζει τις μετρήσεις της ζυγαριάς με τη διατροφή της εβδομάδας για να υπολογίσει προσαρμοσμένους στόχους θερμίδων/πρωτεΐνης και να σου δώσει εξατομικευμένες συμβουλές.',
+    tip: '💡 Μπορείς να επιλέξεις αν θέλεις οι στόχοι της ζυγαριάς να ενημερώνουν αυτόματα τις μπάρες στην αρχική οθόνη.'
+  },
+  p_dislikes: {
+    title: '🚫 Τρόφιμα που δεν μας αρέσουν',
+    body: 'Πρόσθεσε όποιο τρόφιμο δεν τρώει ο Στέργιος, η Κίκα ή και οι δύο (π.χ. cottage, φακές). Το AI ελέγχει πάντα αυτή τη λίστα και δεν θα το ξαναπροτείνει ποτέ.',
+    tip: '💡 Ενημερώνεται και αυτόματα όταν το αναφέρεις στο AI κατά την αλλαγή γεύματος.'
+  },
+
+  // ---- BOTTOM NAV / DRAWER ----
+  nav_drawer: {
+    title: '🧭 Πλαϊνό Μενού NutriPlan',
+    body: 'Το εικονίδιο κάτω αριστερά ανοίγει το πλαϊνό μενού όπου βρίσκεις:<ul><li><strong>☁️ Sync:</strong> Live αυτόματος συγχρονισμός σε 2 κινητά μέσω Firebase & αποστολή link.</li><li><strong>☀️/🌙 Θέμα:</strong> Εναλλαγή Σκούρου & Φωτεινού θέματος.</li><li><strong>ℹ️ Πληροφορίες:</strong> Αυτός ο διαδραστικός οδηγός.</li><li><strong>🗑️ Reset:</strong> Ασφαλής επαναφορά όλων των δεδομένων (με διπλή επιβεβαίωση).</li></ul>',
+    tip: '💡 Μπορείς επίσης να κάνεις swipe αριστερά/δεξιά οπουδήποτε στην εφαρμογή για να αλλάζεις καρτέλες!'
+  }
+};
+
+let _mockActiveTab = 'meals';
+let _activeSpotEl = null;
+
+function openGuideOverlay() {
+  document.getElementById('guideWelcomeView').classList.remove('hidden');
+  document.getElementById('guideMockView').classList.add('hidden');
+  document.getElementById('guideOverlay').classList.add('open');
 }
 
-function toggleGuideTopic(id) {
-  haptic(6);
-  document.getElementById('gtopic_' + id)?.classList.toggle('open');
+function closeGuideOverlay() {
+  closeGuideExplain();
+  document.getElementById('guideOverlay').classList.remove('open');
+}
+
+function startGuideMock() {
+  haptic(10);
+  document.getElementById('guideWelcomeView').classList.add('hidden');
+  document.getElementById('guideMockView').classList.remove('hidden');
+  switchMockTab('meals');
+}
+
+function explainSpot(key, el) {
+  haptic(8);
+  const info = MOCK_EXPLANATIONS[key];
+  if (!info) return;
+  if (_activeSpotEl) _activeSpotEl.classList.remove('active-spot');
+  _activeSpotEl = el || null;
+  if (_activeSpotEl) _activeSpotEl.classList.add('active-spot');
+
+  document.getElementById('guideExplainTitle').textContent = info.title;
+  document.getElementById('guideExplainBody').innerHTML = info.body;
+  const tipEl = document.getElementById('guideExplainTip');
+  if (info.tip) {
+    tipEl.textContent = info.tip;
+    tipEl.classList.remove('hidden');
+  } else {
+    tipEl.classList.add('hidden');
+  }
+  document.getElementById('guideExplainModal').classList.add('open');
+}
+
+function closeGuideExplain() {
+  document.getElementById('guideExplainModal').classList.remove('open');
+  if (_activeSpotEl) {
+    _activeSpotEl.classList.remove('active-spot');
+    _activeSpotEl = null;
+  }
+}
+
+document.getElementById('guideExplainModal')?.addEventListener('click', (e) => {
+  if (e.target.id === 'guideExplainModal') closeGuideExplain();
+});
+
+document.getElementById('guideStartBtn')?.addEventListener('click', startGuideMock);
+
+function switchMockTab(tab) {
+  haptic(7);
+  _mockActiveTab = tab;
+  document.querySelectorAll('#guideMockView .nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mtab === tab);
+  });
+  const box = document.getElementById('guideMockContent');
+  if (!box) return;
+
+  if (tab === 'meals') {
+    box.innerHTML = `
+      <div class="day-banner">
+        <div class="day-title-group">
+          <div class="day-name">Σάββατο, 19 Δεκ</div>
+          <button type="button" class="cal-toggle-btn mock-spot" onclick="explainSpot('m_cal', this)">
+            <svg class="svg-ico sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+          </button>
+        </div>
+        <div class="day-banner-right">
+          <button type="button" class="time-alert-ico-btn night mock-spot" onclick="explainSpot('m_time', this)">🌙</button>
+          <button type="button" class="cook-ico-btn leftover mock-spot" onclick="explainSpot('m_cook', this)">♻️</button>
+          <button type="button" class="note-ico-btn has-note mock-spot" onclick="explainSpot('m_note', this)">
+            <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+            <span class="note-dot"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="action-dock">
+        <button type="button" class="dock-btn scan mock-spot" onclick="explainSpot('m_scan', this)">
+          <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
+          <span class="dock-lbl">Σάρωση</span>
+        </button>
+        <button type="button" class="dock-btn pivo mock-spot" onclick="explainSpot('m_pivo', this)">
+          <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M17 11h1a3 3 0 0 1 0 6h-1"/><path d="M9 12v6"/><path d="M13 12v6"/><path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z"/><path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/></svg></span>
+          <span class="dock-lbl">Pivo</span>
+        </button>
+        <button type="button" class="dock-btn gym mock-spot" onclick="explainSpot('m_gym', this)">
+          <span class="dock-dot"></span>
+          <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg></span>
+          <span class="dock-lbl">Gym ✓</span>
+        </button>
+        <button type="button" class="dock-btn coach mock-spot" onclick="explainSpot('m_coach', this)">
+          <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg></span>
+          <span class="dock-lbl">AI Coach</span>
+        </button>
+      </div>
+
+      <div class="macro-grid mock-spot" style="border-radius:18px;" onclick="explainSpot('m_macros', this)">
+        <div class="macro-card kyr">
+          <div class="macro-head"><span class="macro-name">Κίκα</span><span class="macro-meals">1/4</span></div>
+          <div class="macro-kcal">380 <span>/ 1490 kcal</span></div>
+          <div class="macro-prot">22g / 107g πρωτεΐνη</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:26%"></div></div>
+          <div class="macro-rem">Μένουν 1110 kcal</div>
+        </div>
+        <div class="macro-card ster">
+          <div class="macro-head"><span class="macro-name">Στέργιος</span><span class="macro-meals">1/4</span></div>
+          <div class="macro-kcal">460 <span>/ 1990 kcal</span></div>
+          <div class="macro-prot">34g / 184g πρωτεΐνη</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:23%"></div></div>
+          <div class="macro-rem">Μένουν 1530 kcal</div>
+        </div>
+      </div>
+
+      <div class="meal-card next-meal collapsed mock-spot" onclick="explainSpot('m_meal_collapsed', this)">
+        <div class="meal-header">
+          <div class="meal-title">🌅 Πρωινό <span class="next-pill">Επόμενο</span></div>
+          <div class="meal-header-actions">
+            <span class="meal-collapse-btn"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-header">
+          <div class="meal-title">☀️ Μεσημεριανό <span class="meal-summary-mini">1/2</span></div>
+          <div class="meal-header-actions">
+            <button type="button" class="swap-pill-btn mock-spot" onclick="explainSpot('m_meal_swap', this)">✨ Αλλαγή</button>
+            <span class="meal-collapse-btn"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+          </div>
+        </div>
+        <div class="meal-body">
+          <div class="person-row kyr checked mock-spot" onclick="explainSpot('m_meal_check', this)">
+            <div class="check-circle">✓</div>
+            <div class="person-content">
+              <div class="person-meta"><span class="person-tag kyr">Κίκα</span><span class="macro-pill">490 kcal • 32g P</span></div>
+              <div class="meal-desc">130 γρ. σολομός, 150 γρ. πατάτες φούρνου, σαλάτα & 1 κ.γ. λάδι.</div>
+            </div>
+          </div>
+          <div class="person-row ster mock-spot" onclick="explainSpot('m_meal_check', this)">
+            <div class="check-circle">✓</div>
+            <div class="person-content">
+              <div class="person-meta"><span class="person-tag ster">Στέργιος</span><span class="macro-pill">630 kcal • 60g P</span></div>
+              <div class="meal-desc">190 γρ. κοτόπουλο ή ψαρονέφρι, 200 γρ. πατάτες φούρνου, σαλάτα.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="water-widget mock-spot" onclick="explainSpot('m_water', this)">
+        <div class="meal-header" style="margin-bottom:0;">
+          <div class="meal-title" style="font-size:14px;">💧 Ενυδάτωση</div>
+          <span class="small-muted" style="font-size:11.5px;">Στόχος 2.0 L</span>
+        </div>
+        <div class="water-grid">
+          <div class="water-tile">
+            <div class="water-tile-head"><strong style="color:var(--kyr)">Κίκα</strong><strong>1.00 L</strong></div>
+            <div class="water-prog"><div class="water-prog-fill kyr" style="width:50%"></div></div>
+          </div>
+          <div class="water-tile">
+            <div class="water-tile-head"><strong style="color:var(--ster)">Στέργιος</strong><strong>1.25 L</strong></div>
+            <div class="water-prog"><div class="water-prog-fill ster" style="width:62%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="segmented mock-spot" onclick="explainSpot('m_person_dock', this)" style="margin-top:6px;">
+        <button type="button" class="seg-btn active">Και οι δύο</button>
+        <button type="button" class="seg-btn">Κίκα</button>
+        <button type="button" class="seg-btn">Στέργιος</button>
+      </div>
+    `;
+  } else if (tab === 'shop') {
+    box.innerHTML = `
+      <div class="shop-hub-grid grid-2x2">
+        <button type="button" class="dock-btn shop-go mock-spot" onclick="explainSpot('s_shop', this)">
+          <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
+          <span class="dock-lbl">Αγορές</span>
+          <span class="dock-sub-pill">36 / 45</span>
+        </button>
+        <button type="button" class="dock-btn stock-go mock-spot" onclick="explainSpot('s_stock', this)">
+          <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span>
+          <span class="dock-lbl">Έλεγχος Στοκ</span>
+          <span class="dock-sub-pill">Ψυγείο & Ντουλάπι</span>
+        </button>
+        <button type="button" class="dock-btn budget-go mock-spot" onclick="explainSpot('s_budget', this)">
+          <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>
+          <span class="dock-lbl">Budget</span>
+          <span class="dock-sub-pill">2.450 Kč</span>
+        </button>
+        <button type="button" class="dock-btn receipt mock-spot" onclick="explainSpot('s_receipt', this)">
+          <span class="dock-ico-wrap"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg></span>
+          <span class="dock-lbl">Απόδειξη</span>
+          <span class="dock-sub-pill">Σάρωση AI</span>
+        </button>
+      </div>
+
+      <div class="stock-sync-card collapsed mock-spot" onclick="explainSpot('s_ai_sync', this)">
+        <div class="stock-sync-head">
+          <span style="display:flex; align-items:center; gap:9px;">
+            <span class="dock-ico-wrap" style="width:32px;height:32px;background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border);">✨</span>
+            <span>
+              <span class="action-title">Υπόλοιπα Εβδ.</span>
+              <span class="action-sub" style="color:var(--purple);">✨ Προσαρμοσμένη • 19 Δεκ, 14:07</span>
+            </span>
+          </span>
+          <svg class="svg-ico sm stock-sync-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+
+      <div class="shop-cat-bar mock-spot" style="border-radius:12px; padding:6px;" onclick="explainSpot('s_cats', this)">
+        <span class="shop-cat-pill group-pill">📂 Κατηγορίες</span>
+        <span class="shop-cat-pill active">Όλες</span>
+        <span class="shop-cat-pill">🥩 Κρέας & Ψάρι</span>
+        <span class="shop-cat-pill">🥛 Γαλακτοκομικά</span>
+      </div>
+
+      <div class="cat-card">
+        <div class="cat-title mock-spot" style="border-radius:8px; padding:2px 4px;" onclick="explainSpot('s_cats', this)">
+          <span>🥛 Γαλακτοκομικά & Αυγά</span>
+          <span class="small-muted">5 ▾</span>
+        </div>
+        <div class="shop-item bought mock-spot" onclick="explainSpot('s_bought', this)">
+          <div class="shop-box">✓</div>
+          <div style="flex:1;">
+            <span class="shop-gr">Τυρί cottage</span>
+            <span class="shop-cz">Cottage cheese • ✨ 3 κεσεδάκια</span>
+            <div class="shop-meta-row">
+              <button type="button" class="price-chip clickable tesco mock-spot" onclick="event.stopPropagation(); explainSpot('s_store_pill', this)">Tesco: ~135 Kč ▾</button>
+              <button type="button" class="mini-act-btn mock-spot" onclick="event.stopPropagation(); explainSpot('s_low_stock', this)">⚠️</button>
+              <span class="mini-act-btn">✏️ Kč</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'cook') {
+    box.innerHTML = `
+      <div class="day-banner mock-spot" style="border-radius:12px; padding:4px 6px;" onclick="explainSpot('c_progress', this)">
+        <div class="day-name">Μαγείρεμα & Συνταγές</div>
+        <span class="cook-badge">2 / 5 ημέρες</span>
+      </div>
+
+      <button type="button" class="chef-banner mock-spot" onclick="explainSpot('c_chef', this)">
+        <span style="display:flex; align-items:center; gap:10px;">
+          <span class="dock-ico-wrap" style="background:var(--purple-bg); color:var(--purple); border:1px solid var(--purple-border);">✨</span>
+          <span>
+            <span class="action-title">AI Chef — Συνταγές Εβδομάδας</span>
+            <span class="action-sub">Αλλαγή συνταγών → ενημερώνει Γεύματα & Ψώνια</span>
+          </span>
+        </span>
+        <span class="macro-pill" style="color:var(--purple); border-color:var(--purple-border);">Άνοιγμα</span>
+      </button>
+
+      <div class="cook-day-card collapsed mock-spot" onclick="explainSpot('c_day_collapsed', this)">
+        <div class="cook-day-head">
+          <div>
+            <div style="font-size:15px; font-weight:800;">Δευτέρα, 14 Δεκ</div>
+            <div class="small-muted" style="margin-top:2px;"><span class="cook-badge" style="font-size:10.5px; padding:2px 8px;">🍳 Μαγείρεμα</span> ⏱️ 35 λεπτά</div>
+          </div>
+          <div class="cook-day-head-actions">
+            <span class="icon-btn accent" style="height:28px; font-size:11px; padding:0 9px;">✅ Έγινε</span>
+            <span class="cook-collapse-btn"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cook-day-card mock-spot" onclick="explainSpot('c_day_expanded', this)">
+        <div class="cook-day-head">
+          <div>
+            <div style="font-size:15px; font-weight:800;">Τρίτη, 15 Δεκ</div>
+            <div class="small-muted" style="margin-top:2px;"><span class="cook-badge" style="font-size:10.5px; padding:2px 8px;">🍲 Διπλή δόση</span> ⏱️ 40 λεπτά</div>
+          </div>
+          <div class="cook-day-head-actions">
+            <span class="icon-btn" style="height:28px; font-size:11px; padding:0 9px;">⬜ Μαγείρεμα</span>
+          </div>
+        </div>
+        <div class="cook-day-body">
+          <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Διπλή δόση: Κοτόπουλο στήθος + Ρύζι/Κινόα + Μπρόκολο</div>
+          <div class="info-box" style="padding:8px 10px; font-size:12px; margin-bottom:8px;">
+            <strong>☀️ Μεσημεριανό:</strong> 200 γρ. κοτόπουλο, 180 γρ. ρύζι/κινόα, μπρόκολο.
+          </div>
+          <div class="small-muted" style="font-weight:700; color:var(--ster);">📖 Βήματα Προετοιμασίας & Συνταγή</div>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'progress') {
+    box.innerHTML = `
+      <div class="day-banner">
+        <div class="day-name">Πρόοδος & Προφίλ</div>
+      </div>
+
+      <div class="sub-tabs mock-spot" onclick="explainSpot('p_subtabs', this)">
+        <button type="button" class="sub-tab-btn active">Σύνοψη</button>
+        <button type="button" class="sub-tab-btn">Σώμα & Στόχοι</button>
+        <button type="button" class="sub-tab-btn">Προτιμήσεις</button>
+      </div>
+
+      <div class="stat-grid mock-spot" style="border-radius:14px;" onclick="explainSpot('p_stats', this)">
+        <div class="stat-card" style="border-top:3px solid var(--kyr);">
+          <div class="stat-lbl" style="color:var(--kyr);">${t('kyr')} — ${t('mealsWord')}</div>
+          <div class="stat-val">24 / 28</div>
+          <div class="small-muted">9.820 kcal • 695g P</div>
+        </div>
+        <div class="stat-card" style="border-top:3px solid var(--ster);">
+          <div class="stat-lbl" style="color:var(--ster);">${t('ster')} — ${t('mealsWord')}</div>
+          <div class="stat-val">26 / 28</div>
+          <div class="small-muted">13.400 kcal • 🏋️ 3 gym</div>
+        </div>
+      </div>
+
+      <div class="meal-card mock-spot" onclick="explainSpot('p_scale', this)">
+        <div class="meal-header" style="margin-bottom:6px;">
+          <div class="meal-title">⚖️ Ζυγαριά Xiaomi</div>
+          <span class="icon-btn accent" style="height:28px; font-size:11.5px;">+ Μέτρηση</span>
+        </div>
+        <div class="metric-grid" style="margin:6px 0 0;">
+          <div class="metric-pill"><span class="m-lbl">Βάρος</span><span class="m-val" style="color:var(--ster);">84.2 kg</span></div>
+          <div class="metric-pill"><span class="m-lbl">Λίπος</span><span class="m-val">24.5%</span></div>
+          <div class="metric-pill"><span class="m-lbl">Μύες</span><span class="m-val">60.3 kg</span></div>
+        </div>
+      </div>
+
+      <div class="meal-card mock-spot" style="border-top:3px solid var(--purple);" onclick="explainSpot('p_health_ai', this)">
+        <div class="meal-title" style="margin-bottom:4px;">🧠 Ανάλυση Υγείας & Στόχοι (AI)</div>
+        <div class="small-muted">Εξατομικευμένες συμβουλές βάσει ζυγαριάς, θερμίδων & στόχων.</div>
+      </div>
+
+      <div class="meal-card mock-spot" onclick="explainSpot('p_dislikes', this)">
+        <div class="meal-title" style="margin-bottom:4px;">🚫 Τρόφιμα που δεν μας αρέσουν</div>
+        <div class="small-muted">Ό,τι προσθέσεις εδώ δεν θα ξαναπροταθεί ποτέ από το AI.</div>
+      </div>
+    `;
+  }
+  box.scrollTop = 0;
 }
 
 document.getElementById('openGuideBtn')?.addEventListener('click', () => {
   closeSideDrawer();
-  renderGuideModal();
-  openModal('guideModal');
+  openGuideOverlay();
 });
 
 // ================= DOUBLE-CONFIRM RESET ALL DATA =================
@@ -6970,7 +7637,7 @@ function renderShopTab() {
   document.querySelectorAll('#shopModeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.smode === curMode));
   const syncBtnLbl = document.getElementById('stockSyncTitle');
   if (syncBtnLbl) {
-    syncBtnLbl.textContent = curMode === 'next' ? 'Έξυπνη Λίστα' : 'Υπόλοιπα Εβδ.';
+    syncBtnLbl.textContent = curMode === 'next' ? t('aiListTitleNext') : t('aiListTitleCur');
   }
 
   renderBudgetCard();
@@ -7035,24 +7702,22 @@ function renderShopTab() {
     const dispPrice = isSel ? splitTotals[st] : singleStoreTotals[st];
     return `<button class="store-card ${st} ${isSel ? 'active' : ''}" onclick="toggleStoreSelection('${st}')">
       <span class="st-chk">${isSel ? '✓' : '+'}</span>
-      <span class="st-name">${st === 'butcher' ? '🥩 ' : ''}${STORE_META[st].name}</span>
+      <span class="st-name">${st === 'butcher' ? '🥩 ' : ''}${getLocalizedStoreName(st, false)}</span>
       <span class="st-price">~${dispPrice.toLocaleString('el-GR')} Kč</span>
       <span class="st-tag">${subTag}</span>
     </button>`;
   }).join('');
 
-  const selNames = selectedStores.map(s => STORE_META[s].name).join(' + ');
+  const selNames = selectedStores.map(s => getLocalizedStoreName(s, false)).join(' + ');
   document.getElementById('mixTitle').textContent = state.groupByStore
-    ? `🏪 ${isEn() ? 'Grouped by Store' : 'Ομαδοποίηση ανά Κατάστημα'} (${selNames})`
-    : `💡 ${isEn() ? 'Smart Split' : 'Έξυπνος Διαχωρισμός'} (${selNames})`;
-  document.getElementById('mixSub').textContent = state.groupByStore
-    ? (isEn() ? 'Tap to switch back to Category view' : 'Πάτα για προβολή ανά κατηγορία')
-    : (isEn() ? 'Tap to group items by store (what to buy where)' : 'Πάτα για να δεις ξεχωριστή λίστα ανά κατάστημα');
+    ? `🏪 ${t('groupedByStore')} (${selNames})`
+    : `💡 ${t('smartSplit')} (${selNames})`;
+  document.getElementById('mixSub').textContent = state.groupByStore ? t('tapForCat') : t('tapForStore');
   document.getElementById('mixTotalVal').textContent = `~${totalSplitSum.toLocaleString('el-GR')} Kč`;
 
   const maxSelSingle = Math.max(...selectedStores.filter(s => s !== 'butcher').map(s => singleStoreTotals[s] || 0), 0);
   const saveDiff = Math.max(0, maxSelSingle - totalSplitSum);
-  document.getElementById('mixSaveVal').textContent = saveDiff > 20 ? `${isEn() ? 'Save' : 'Κέρδος'} ~${saveDiff} Kč` : '';
+  document.getElementById('mixSaveVal').textContent = saveDiff > 20 ? `${t('saveApprox')} ~${saveDiff} Kč` : '';
 
   renderDealsBanner();
   renderShopSyncBanner();
@@ -7074,11 +7739,11 @@ function renderShopTab() {
     const validCatIds = new Set(allCats.map(c => c.id));
     if (shopCatFilter !== 'all' && !validCatIds.has(shopCatFilter)) shopCatFilter = 'all';
     const groupPill = !isPantryView
-      ? `<button type="button" class="shop-cat-pill group-pill" onclick="toggleGroupByStore()">${state.groupByStore ? '🏪 Καταστήματα' : '📂 Κατηγορίες'}</button>`
+      ? `<button type="button" class="shop-cat-pill group-pill" onclick="toggleGroupByStore()">${state.groupByStore ? t('byStores') : t('byCategories')}</button>`
       : '';
     const pills = [
-      `<button type="button" class="shop-cat-pill ${shopCatFilter === 'all' ? 'active' : ''}" onclick="setShopCatFilter('all')">Όλες</button>`,
-      ...allCats.map(c => `<button type="button" class="shop-cat-pill ${shopCatFilter === c.id ? 'active' : ''}" onclick="setShopCatFilter('${c.id}')">${catShortLabels[c.id] || c.title}</button>`)
+      `<button type="button" class="shop-cat-pill ${shopCatFilter === 'all' ? 'active' : ''}" onclick="setShopCatFilter('all')">${t('allCats')}</button>`,
+      ...allCats.map(c => `<button type="button" class="shop-cat-pill ${shopCatFilter === c.id ? 'active' : ''}" onclick="setShopCatFilter('${c.id}')">${getLocalizedCatShort(c.id, catShortLabels[c.id] || c.title)}</button>`)
     ];
     catBar.innerHTML = groupPill + pills.join('');
   }
@@ -7111,7 +7776,7 @@ function renderShopTab() {
       const pTxt = showPrice > 0 ? `: ${isDeal || asg.manual ? '' : '~'}${showPrice} Kč` : '';
       const dealNote = (isDeal && !asg.manual && asg.deal.note) ? ' (' + asg.deal.note + ')' : '';
       priceBadge = `<button type="button" class="price-chip clickable ${isDeal && !asg.manual ? 'deal' : showStore}" onclick="event.stopPropagation(); openItemStoreModal('${it.id}')" title="Αλλαγή καταστήματος">
-        ${isDeal && !asg.manual ? '🔥 ' : ''}${STORE_META[showStore].name}${pTxt}${dealNote} ▾
+        ${isDeal && !asg.manual ? '🔥 ' : ''}${getLocalizedStoreName(showStore, false)}${pTxt}${dealNote} ▾
       </button>`;
     }
 
@@ -7184,7 +7849,7 @@ function renderShopTab() {
       const isCatColl = canColl && !!(state.collapsedShopCats && state.collapsedShopCats[collKey]);
       return `<div class="cat-card ${canColl ? 'collapsible' : ''} ${isCatColl ? 'collapsed' : ''}" style="border-top:3px solid ${STORE_META[st].color};">
         <div class="cat-title" style="color:${STORE_META[st].color};" ${canColl ? `onclick="toggleShopCatCollapse('${collKey}')"` : ''}>
-          <span>🏪 ${STORE_META[st].full} (${list.length})</span>
+          <span>🏪 ${getLocalizedStoreName(st, true)} (${list.length})</span>
           <span style="display:inline-flex; align-items:center; gap:6px;">
             <span>~${subSum.toLocaleString('el-GR')} Kč</span>
             ${canColl ? '<span class="cat-chev"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>' : ''}
@@ -7206,7 +7871,7 @@ function renderShopTab() {
       const isCatColl = canColl && !!(state.collapsedShopCats && state.collapsedShopCats[collKey]);
       return `<div class="cat-card ${canColl ? 'collapsible' : ''} ${isCatColl ? 'collapsed' : ''}">
         <div class="cat-title" ${canColl ? `onclick="toggleShopCatCollapse('${collKey}')"` : ''}>
-          <span>${cat.title}</span>
+          <span>${getLocalizedCatTitle(cat.id, cat.title)}</span>
           <span style="display:inline-flex; align-items:center; gap:6px;">
             <span class="small-muted">${filtered.length}</span>
             ${canColl ? '<span class="cat-chev"><svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>' : ''}
@@ -7443,7 +8108,7 @@ function renderProgressTab() {
 
   const bStats = calcBudgetStats(selectedDate);
   document.getElementById('weeklyStats').innerHTML = `
-    <div class="small-muted" style="margin-bottom:8px; font-weight:700;">Εβδομάδα: ${formatWeekRange(selectedDate)}</div>
+    <div class="small-muted" style="margin-bottom:8px; font-weight:700;">${t('weekWord')}: ${formatWeekRange(selectedDate)}</div>
     <div class="stat-grid">
       <div class="stat-card" style="border-top:3px solid var(--kyr);">
         <div class="stat-lbl" style="color:var(--kyr);">Κίκα — Γεύματα</div>
@@ -7458,14 +8123,14 @@ function renderProgressTab() {
     </div>
     <div class="stat-grid">
       <div class="stat-card" style="border-top:3px solid var(--amber);">
-        <div class="stat-lbl" style="color:var(--amber);">💰 Έξοδα Εβδομάδας</div>
+        <div class="stat-lbl" style="color:var(--amber);">${t('weekSpend')}</div>
         <div class="stat-val" style="font-size:18px;">${bStats.weekSpent.toLocaleString('el-GR')} Kč</div>
-        <div class="small-muted">Όριο: ${bStats.weeklyLimit.toLocaleString('el-GR')} Kč</div>
+        <div class="small-muted">${t('limitWord')}: ${bStats.weeklyLimit.toLocaleString('el-GR')} Kč</div>
       </div>
       <div class="stat-card" style="border-top:3px solid var(--purple);">
-        <div class="stat-lbl" style="color:var(--purple);">📅 Έξοδα Μήνα</div>
+        <div class="stat-lbl" style="color:var(--purple);">${t('monthSpend')}</div>
         <div class="stat-val" style="font-size:18px;">${bStats.monthSpent.toLocaleString('el-GR')} Kč</div>
-        <div class="small-muted">Όριο: ${bStats.monthlyLimit.toLocaleString('el-GR')} Kč</div>
+        <div class="small-muted">${t('limitWord')}: ${bStats.monthlyLimit.toLocaleString('el-GR')} Kč</div>
       </div>
     </div>
   `;
@@ -7514,7 +8179,7 @@ function updateFbUI() {
     badge.style.color = 'var(--text-muted)';
     form.classList.remove('hidden');
     bar.classList.add('hidden');
-    if (dStatus) dStatus.textContent = 'Ρυθμίσεις';
+    if (dStatus) dStatus.textContent = t('drawerSettings');
     if (navDot) navDot.classList.add('hidden');
   }
 }
@@ -8822,7 +9487,7 @@ function syncShopModeUI() {
   const isShopTab = !document.getElementById('tab-shop').classList.contains('hidden');
 
   const exitLbl = document.getElementById('shopExitLbl');
-  if (exitLbl) exitLbl.textContent = stockOn ? 'Έξοδος Στοκ' : 'Έξοδος Αγορών';
+  if (exitLbl) exitLbl.textContent = stockOn ? t('exitStock') : t('exitShop');
 
   document.getElementById('shopFilterDock')?.classList.toggle('hidden', !(stockOn && isShopTab));
 }
@@ -9591,7 +10256,7 @@ function renderShopSyncBanner() {
 
   const ov = getWeekShop(selectedDate).overrides;
   if (!ov || !ov.summary) {
-    subEl.textContent = 'Αυτόματος υπολογισμός βάσει γευμάτων & στοκ';
+    subEl.textContent = t('aiListSubDefault');
     subEl.style.color = '';
     sumEl.textContent = 'Αυτόματος υπολογισμός λίστας βάσει των γευμάτων που απομένουν και του τρέχοντος στοκ.';
     if (clrBtn) clrBtn.classList.add('hidden');
@@ -9601,11 +10266,11 @@ function renderShopSyncBanner() {
   let dtStr = '';
   if (ov.updatedAt) {
     const d = new Date(ov.updatedAt);
-    const dayPart = `${d.getDate()} ${GREEK_MONTHS_SHORT[d.getMonth()]}`;
+    const dayPart = `${d.getDate()} ${getLocalizedMonthShort(d.getMonth())}`;
     const timePart = d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
     dtStr = `${dayPart}, ${timePart}`;
   }
-  subEl.textContent = dtStr ? `✨ Προσαρμοσμένη • ${dtStr}` : '✨ Προσαρμοσμένη στο πλάνο';
+  subEl.textContent = dtStr ? `${t('aiListAdjusted')} • ${dtStr}` : t('aiListAdjusted');
   subEl.style.color = 'var(--purple)';
   sumEl.textContent = ov.summary;
   if (clrBtn) clrBtn.classList.remove('hidden');
@@ -9863,7 +10528,7 @@ function renderCookTab() {
     }
   });
   const progBadge = document.getElementById('cookWeekProgressBadge');
-  if (progBadge) progBadge.textContent = `${cookDaysDone} / ${cookDaysTotal} ημέρες`;
+  if (progBadge) progBadge.textContent = `${cookDaysDone} / ${cookDaysTotal} ${t('cookDaysLbl')}`;
 
   const container = document.getElementById('cookScheduleList');
   if (!container) return;
@@ -9892,15 +10557,15 @@ function renderCookTab() {
       <div class="cook-day-head" onclick="toggleCookDayCollapse('${w.dateStr}')">
         <div style="min-width:0;">
           <div style="font-size:15.5px; font-weight:800;">
-            ${tpl.name}, ${formatGreekShortDate(w.dateStr)} ${isToday ? '<span style="font-size:11px; color:var(--kyr);">(Σήμερα)</span>' : ''}
+            ${getLocalizedDayFull(tpl.id)}, ${formatGreekShortDate(w.dateStr)} ${isToday ? `<span style="font-size:11px; color:var(--kyr);">(${t('today')})</span>` : ''}
           </div>
           <div class="small-muted" style="margin-top:2px;">
-            <span class="cook-badge ${tpl.leftover ? 'leftover' : ''}" style="font-size:10.5px; padding:2px 8px;">${tpl.cook}</span>
+            <span class="cook-badge ${tpl.leftover ? 'leftover' : ''}" style="font-size:10.5px; padding:2px 8px;">${getLocalizedCookBadge(tpl.cook)}</span>
             ${rec.time ? `<span style="margin-left:6px;">⏱️ ${rec.time}</span>` : ''}
           </div>
         </div>
         <div class="cook-day-head-actions" onclick="event.stopPropagation();">
-          ${!tpl.leftover ? `<button class="icon-btn ${isDone ? 'accent' : ''}" style="height:30px; font-size:11.5px; padding:0 10px;" onclick="toggleCookDone('${w.dateStr}')">${isDone ? '✅ Έγινε' : '⬜ Μαγείρεμα'}</button>` : ''}
+          ${!tpl.leftover ? `<button class="icon-btn ${isDone ? 'accent' : ''}" style="height:30px; font-size:11.5px; padding:0 10px;" onclick="toggleCookDone('${w.dateStr}')">${isDone ? t('cookDoneBtn') : t('cookTodoBtn')}</button>` : ''}
           <button type="button" class="cook-collapse-btn" onclick="toggleCookDayCollapse('${w.dateStr}')" title="${isCookCollapsed ? 'Άνοιγμα ημέρας' : 'Κλείσιμο ημέρας'}" aria-label="${isCookCollapsed ? 'Άνοιγμα ημέρας' : 'Κλείσιμο ημέρας'}">
             <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
           </button>
@@ -9918,14 +10583,14 @@ function renderCookTab() {
         </div>
 
         <details ${isToday ? 'open' : ''}>
-          <summary class="small-muted" style="cursor:pointer; font-weight:700; color:var(--ster);">📖 Βήματα Προετοιμασίας & Συνταγή</summary>
+          <summary class="small-muted" style="cursor:pointer; font-weight:700; color:var(--ster);">${t('cookSteps')}</summary>
           ${rec.when ? `<div class="small-muted" style="margin-top:6px;">🕒 <strong>Πότε:</strong> ${rec.when}</div>` : ''}
           ${stepsHtml}
         </details>
 
         <div class="shop-meta-row" style="margin-top:10px;">
-          <button class="mini-act-btn" style="color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${w.dateStr}', 'lu')">✨ Αλλαγή Μεσημ.</button>
-          <button class="mini-act-btn" style="color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${w.dateStr}', 'di')">✨ Αλλαγή Βραδ.</button>
+          <button class="mini-act-btn" style="color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${w.dateStr}', 'lu')">${t('cookSwapLu')}</button>
+          <button class="mini-act-btn" style="color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${w.dateStr}', 'di')">${t('cookSwapDi')}</button>
         </div>
       </div>
     </div>`;
@@ -10425,7 +11090,561 @@ ${buildAiProfileContext('both')}
   }
 });
 
-function isEn() { return false; }
+
+// ================= IDIOMATIC 4-LANGUAGE ENGINE (EL / EN / IT / CS) =================
+const LANG_META = [
+  { code: 'el', flag: '🇬🇷', native: 'Ελληνικά', sub: 'Αρχική γλώσσα' },
+  { code: 'en', flag: '🇬🇧', native: 'English',  sub: 'Natural English' },
+  { code: 'it', flag: '🇮🇹', native: 'Italiano', sub: 'Italiano naturale' },
+  { code: 'cs', flag: '🇨🇿', native: 'Čeština',  sub: 'Přirozená čeština' }
+];
+
+const I18N = {
+  el: {
+    daysShort: { mon:'Δευ', tue:'Τρι', wed:'Τετ', thu:'Πεμ', fri:'Παρ', sat:'Σαβ', sun:'Κυρ' },
+    daysFull:  { mon:'Δευτέρα', tue:'Τρίτη', wed:'Τετάρτη', thu:'Πέμπτη', fri:'Παρασκευή', sat:'Σάββατο', sun:'Κυριακή' },
+    monthsShort: ['Ιαν','Φεβ','Μαρ','Απρ','Μαΐ','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'],
+    monthsFull:  ['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'],
+    meals: { bf:'🌅 Πρωινό', lu:'☀️ Μεσημεριανό', sn:'🍎 Απογευματινό', di:'🌙 Βραδινό' },
+    cookBadges: {
+      '🍳 Μαγείρεμα': '🍳 Μαγείρεμα',
+      '🍲 Διπλή δόση (και για Τετ.)': '🍲 Διπλή δόση (και για Τετ.)',
+      '♻️ Από Τρίτη': '♻️ Από Τρίτη',
+      '🍲 Διπλή δόση (και για Σάβ.)': '🍲 Διπλή δόση (και για Σάβ.)',
+      '♻️ Από Παρ/κή': '♻️ Από Παρ/κή'
+    },
+    cats: {
+      custom: '➕ Επιπλέον Προϊόντα',
+      meat: '🥩 Κρέας, Ψάρι & Αλλαντικά',
+      dairy: '🥛 Γαλακτοκομικά & Αυγά',
+      produce: '🥦 Φρούτα & Λαχανικά',
+      grains: '🌾 Όσπρια, Δημητριακά & Αρτοσκευάσματα',
+      nuts: '🥜 Ξηροί Καρποί, Σπόροι & Βασικά'
+    },
+    catsShort: {
+      custom: '➕ Επιπλέον',
+      meat: '🥩 Κρέας & Ψάρι',
+      dairy: '🥛 Γαλακτοκομικά',
+      produce: '🥦 Φρούτα & Λαχανικά',
+      grains: '🌾 Όσπρια & Δημ.',
+      nuts: '🥜 Καρποί & Βασικά'
+    },
+    stores: { rohlik:'Rohlík', tesco:'Tesco', albert:'Albert', butcher:'Κρεοπωλείο', other:'Άλλο' },
+    storesFull: { rohlik:'Rohlík.cz', tesco:'Tesco (Clubcard)', albert:'Albert', butcher:'Τοπικό Κρεοπωλείο', other:'Άλλο κατάστημα' },
+    navMeals:'Γεύματα', navShop:'Ψώνια', navCook:'Μαγείρεμα', navProgress:'Πρόοδος',
+    both:'Και οι δύο', kyr:'Κίκα', ster:'Στέργιος',
+    scan:'Σάρωση', pivo:'Pivo', gym:'Gym', coach:'AI Coach',
+    today:'Σήμερα', protein:'πρωτεΐνη', kcalLeft:'Μένουν {n} kcal', kcalOver:'+{n} kcal',
+    upNext:'Επόμενο', swap:'Αλλαγή', offPlan:'Εκτός Πλάνου',
+    hydration:'Ενυδάτωση', goal2L:'Στόχος 2.0 L', glasses:'ποτ.',
+    drawerGuide:'Πληροφορίες', drawerGuideSub:'Οδηγός',
+    drawerLang:'Γλώσσα', drawerReset:'Επαναφορά Όλων (Reset)',
+    drawerSettings:'Ρυθμίσεις', drawerFooter:'Σύρε αριστερά / δεξιά για εναλλαγή καρτελών',
+    themeToLight:'Φωτεινό Θέμα', themeToDark:'Σκούρο Θέμα', themeDark:'Σκούρο', themeLight:'Φωτεινό',
+    langTitle:'🌐 Γλώσσα', langSub:'Επίλεξε τη γλώσσα της εφαρμογής:', langChanged:'Η γλώσσα άλλαξε σε Ελληνικά',
+    shopHubBuy:'Αγορές', shopHubStock:'Έλεγχος Στοκ', shopHubStockSub:'Ψυγείο & Ντουλάπι',
+    shopHubBudget:'Budget', shopHubReceipt:'Απόδειξη', shopHubReceiptSub:'Σάρωση AI',
+    exitShop:'Έξοδος Αγορών', exitStock:'Έξοδος Στοκ', exit:'Έξοδος', close:'Κλείσιμο',
+    shopListTab:'Λίστα', shopStockTab:'Στοκ', shopBoughtTab:'Αγορασμένα',
+    storesPlan:'Καταστήματα & Πλάνο', nextWeek:'Επόμενη Εβδ.', curWeek:'Τρέχουσα Εβδ.',
+    chooseStores:'Επίλεξε από πού θα ψωνίσεις:',
+    smartSplit:'Έξυπνος Διαχωρισμός', groupedByStore:'Ομαδοποίηση ανά Κατάστημα',
+    tapForCat:'Πάτα για προβολή ανά κατηγορία', tapForStore:'Πάτα για να δεις ξεχωριστή λίστα ανά κατάστημα',
+    saveApprox:'Κέρδος', itemsWord:'είδη',
+    dealsTitle:'Προσφορές Εβδομάδας', dealsSub:'Έλεγχος Tesco Clubcard, Albert, Rohlík', dealsBtn:'Έλεγχος',
+    aiListTitleNext:'Έξυπνη Λίστα', aiListTitleCur:'Υπόλοιπα Εβδ.',
+    aiListSubDefault:'Αυτόματος υπολογισμός βάσει γευμάτων & στοκ',
+    aiListAdjusted:'✨ Προσαρμοσμένη', aiListUpdate:'✨ Ενημέρωση', aiListReset:'↺ Αρχική',
+    searchPlaceholder:'Αναζήτηση (π.χ. κοτόπουλο, tvaroh)...', addItemBtn:'+ Προϊόν',
+    customPlaceholder:'Όνομα επιπλέον προϊόντος...', addBtn:'Προσθήκη',
+    allCats:'Όλες', byCategories:'📂 Κατηγορίες', byStores:'🏪 Καταστήματα',
+    resetWeekList:'↺ Επαναφορά λίστας εβδομάδας',
+    cookTitle:'Μαγείρεμα & Συνταγές', cookDaysLbl:'ημέρες',
+    chefTitle:'AI Chef — Συνταγές Εβδομάδας', chefSub:'Αλλαγή συνταγών → ενημερώνει Γεύματα & Ψώνια', openBtn:'Άνοιγμα',
+    cookAll:'Όλη η Εβδομάδα (7)', cookOnly:'Μόνο Μαγείρεμα (5)',
+    cookDoneBtn:'✅ Έγινε', cookTodoBtn:'⬜ Μαγείρεμα',
+    cookSteps:'📖 Βήματα Προετοιμασίας & Συνταγή', cookSwapLu:'✨ Αλλαγή Μεσημ.', cookSwapDi:'✨ Αλλαγή Βραδ.',
+    progTitle:'Πρόοδος & Προφίλ', progOverview:'Σύνοψη', progBody:'Σώμα & Στόχοι', progPrefs:'Προτιμήσεις',
+    spendCharts:'Γραφήματα Εξόδων (Kč)', weeks:'Εβδομάδες', months:'Μήνες', year:'Έτος',
+    scaleTitle:'Ζυγαριά Xiaomi', addMeasure:'+ Μέτρηση',
+    healthTitle:'Ανάλυση Υγείας & Στόχοι', healthAiBtn:'✨ Εξατομικευμένη Ανάλυση AI (Ζυγαριά + Διατροφή)',
+    dislikesTitle:'Τρόφιμα που δεν μας αρέσουν', guideSectionTitle:'Οδηγίες Εφαρμογής',
+    weekWord:'Εβδομάδα', mealsWord:'Γεύματα', weekSpend:'💰 Έξοδα Εβδομάδας', monthSpend:'📅 Έξοδα Μήνα', limitWord:'Όριο',
+    budgetLimits:'Όρια Budget',
+    timeLateNoDinner:'Είναι πολύ αργά ({t}) και δεν έχει τσεκαριστεί Βραδινό ({who}). Αν φας τώρα, προτίμησε κάτι πολύ ελαφρύ!',
+    timeKitchenClosed:'Είναι αργά ({t}) — η κουζίνα έκλεισε! Καλύτερα μόνο νερό ή χαμομήλι.',
+    timeDinnerPending:'Ώρα {t} — δεν έχει τσεκαριστεί ακόμα το Βραδινό ({who})!',
+    timeDinnerDone:'Ώρα {t} — το Βραδινό ολοκληρώθηκε! Μπράβο σας!',
+    timeLunchPending:'Πέρασε το μεσημέρι ({t}) — δεν έχει τσεκαριστεί ακόμα το Μεσημεριανό ({who}).',
+    timeBfPending:'Ώρα {t} — δεν έχει τσεκαριστεί ακόμα το Πρωινό ({who}).',
+    guideWelcomeTitle:'Καλώς ήρθες στο NutriPlan!',
+    guideWelcomeSub:'Γνώρισε όλες τις λειτουργίες της εφαρμογής μέσα από ένα <strong>διαδραστικό mock</strong> — σαν να τη χρησιμοποιείς κανονικά.',
+    guideContinue:'Συνέχεια →', guideBadge:'🧭 Διαδραστικός Οδηγός',
+    guideHint:'👆 Πάτα σε οποιοδήποτε στοιχείο με διακεκομμένο πλαίσιο για επεξήγηση',
+    guideGotIt:'Κατάλαβα'
+  },
+  en: {
+    daysShort: { mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat', sun:'Sun' },
+    daysFull:  { mon:'Monday', tue:'Tuesday', wed:'Wednesday', thu:'Thursday', fri:'Friday', sat:'Saturday', sun:'Sunday' },
+    monthsShort: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    monthsFull:  ['January','February','March','April','May','June','July','August','September','October','November','December'],
+    meals: { bf:'🌅 Breakfast', lu:'☀️ Lunch', sn:'🍎 Snack', di:'🌙 Dinner' },
+    cookBadges: {
+      '🍳 Μαγείρεμα': '🍳 Cook today',
+      '🍲 Διπλή δόση (και για Τετ.)': '🍲 Double batch (for Wed too)',
+      '♻️ Από Τρίτη': '♻️ Leftovers from Tue',
+      '🍲 Διπλή δόση (και για Σάβ.)': '🍲 Double batch (for Sat too)',
+      '♻️ Από Παρ/κή': '♻️ Leftovers from Fri'
+    },
+    cats: {
+      custom: '➕ Extra Items',
+      meat: '🥩 Meat, Fish & Deli',
+      dairy: '🥛 Dairy & Eggs',
+      produce: '🥦 Fruit & Veg',
+      grains: '🌾 Grains, Bread & Legumes',
+      nuts: '🥜 Nuts, Seeds & Pantry'
+    },
+    catsShort: {
+      custom: '➕ Extras',
+      meat: '🥩 Meat & Fish',
+      dairy: '🥛 Dairy & Eggs',
+      produce: '🥦 Fruit & Veg',
+      grains: '🌾 Grains & Bread',
+      nuts: '🥜 Pantry & Nuts'
+    },
+    stores: { rohlik:'Rohlík', tesco:'Tesco', albert:'Albert', butcher:'Butcher', other:'Other' },
+    storesFull: { rohlik:'Rohlík.cz', tesco:'Tesco (Clubcard)', albert:'Albert', butcher:'Local Butcher', other:'Other Store' },
+    navMeals:'Meals', navShop:'Groceries', navCook:'Cooking', navProgress:'Progress',
+    both:'Both', kyr:'Kika', ster:'Stergios',
+    scan:'Scan', pivo:'Pivo', gym:'Gym', coach:'AI Coach',
+    today:'Today', protein:'protein', kcalLeft:'{n} kcal left', kcalOver:'+{n} kcal',
+    upNext:'Up next', swap:'Swap', offPlan:'Off-Plan',
+    hydration:'Hydration', goal2L:'Goal 2.0 L', glasses:'gl.',
+    drawerGuide:'App Guide', drawerGuideSub:'Tour',
+    drawerLang:'Language', drawerReset:'Reset All Data',
+    drawerSettings:'Settings', drawerFooter:'Swipe left / right to switch tabs',
+    themeToLight:'Light Mode', themeToDark:'Dark Mode', themeDark:'Dark', themeLight:'Light',
+    langTitle:'🌐 Language', langSub:'Choose your preferred language:', langChanged:'Language switched to English',
+    shopHubBuy:'Shop Mode', shopHubStock:'Pantry & Stock', shopHubStockSub:'Fridge & Pantry',
+    shopHubBudget:'Budget', shopHubReceipt:'Receipt', shopHubReceiptSub:'AI Scan',
+    exitShop:'Exit Shop', exitStock:'Exit Stock', exit:'Exit', close:'Close',
+    shopListTab:'List', shopStockTab:'In Stock', shopBoughtTab:'Bought',
+    storesPlan:'Stores & Plan', nextWeek:'Next Week', curWeek:'This Week',
+    chooseStores:'Select where you will shop:',
+    smartSplit:'Smart Split', groupedByStore:'Grouped by Store',
+    tapForCat:'Tap to view by category', tapForStore:'Tap to split list by store',
+    saveApprox:'Save', itemsWord:'items',
+    dealsTitle:'Weekly Deals', dealsSub:'Check Tesco Clubcard, Albert, Rohlík', dealsBtn:'Check',
+    aiListTitleNext:'Smart List', aiListTitleCur:'Remaining List',
+    aiListSubDefault:'Auto-calculated from meals & pantry stock',
+    aiListAdjusted:'✨ Adjusted', aiListUpdate:'✨ Update', aiListReset:'↺ Default',
+    searchPlaceholder:'Search (e.g. chicken, tvaroh)...', addItemBtn:'+ Item',
+    customPlaceholder:'Add custom item...', addBtn:'Add',
+    allCats:'All', byCategories:'📂 Categories', byStores:'🏪 By Store',
+    resetWeekList:'↺ Reset weekly shopping list',
+    cookTitle:'Cooking & Recipes', cookDaysLbl:'days',
+    chefTitle:'AI Chef — Weekly Recipes', chefSub:'Swap recipes → auto-updates Meals & Groceries', openBtn:'Open',
+    cookAll:'Full Week (7)', cookOnly:'Cook Days Only (5)',
+    cookDoneBtn:'✅ Done', cookTodoBtn:'⬜ Cook',
+    cookSteps:'📖 Prep Steps & Recipe', cookSwapLu:'✨ Swap Lunch', cookSwapDi:'✨ Swap Dinner',
+    progTitle:'Progress & Profile', progOverview:'Overview', progBody:'Body & Goals', progPrefs:'Preferences',
+    spendCharts:'Spending Charts (Kč)', weeks:'Weeks', months:'Months', year:'Year',
+    scaleTitle:'Xiaomi Scale', addMeasure:'+ Log',
+    healthTitle:'Health Insights & Goals', healthAiBtn:'✨ AI Health Analysis (Scale + Nutrition)',
+    dislikesTitle:'Food Dislikes', guideSectionTitle:'App Guidelines',
+    weekWord:'Week', mealsWord:'Meals', weekSpend:'💰 Weekly Spend', monthSpend:'📅 Monthly Spend', limitWord:'Limit',
+    budgetLimits:'Budget Limits',
+    timeLateNoDinner:'It’s getting late ({t}) and Dinner isn’t logged yet ({who}). Keep it light if you eat now!',
+    timeKitchenClosed:'It’s late ({t}) — kitchen’s closed! Stick to water or chamomile tea.',
+    timeDinnerPending:'It’s {t} — Dinner hasn’t been logged yet ({who})!',
+    timeDinnerDone:'It’s {t} — Dinner is all done! Great job!',
+    timeLunchPending:'Past midday ({t}) — Lunch hasn’t been checked off yet ({who}).',
+    timeBfPending:'It’s {t} — Breakfast hasn’t been checked off yet ({who}).',
+    guideWelcomeTitle:'Welcome to NutriPlan!',
+    guideWelcomeSub:'Explore every feature in an <strong>interactive app mock</strong> — just like using the real app.',
+    guideContinue:'Continue →', guideBadge:'🧭 Interactive Guide',
+    guideHint:'👆 Tap any highlighted element to see how it works',
+    guideGotIt:'Got it'
+  },
+  it: {
+    daysShort: { mon:'Lun', tue:'Mar', wed:'Mer', thu:'Gio', fri:'Ven', sat:'Sab', sun:'Dom' },
+    daysFull:  { mon:'Lunedì', tue:'Martedì', wed:'Mercoledì', thu:'Giovedì', fri:'Venerdì', sat:'Sabato', sun:'Domenica' },
+    monthsShort: ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'],
+    monthsFull:  ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'],
+    meals: { bf:'🌅 Colazione', lu:'☀️ Pranzo', sn:'🍎 Spuntino', di:'🌙 Cena' },
+    cookBadges: {
+      '🍳 Μαγείρεμα': '🍳 Si cucina',
+      '🍲 Διπλή δόση (και για Τετ.)': '🍲 Doppia porzione (anche per Mer)',
+      '♻️ Από Τρίτη': '♻️ Avanzi di Mar',
+      '🍲 Διπλή δόση (και για Σάβ.)': '🍲 Doppia porzione (anche per Sab)',
+      '♻️ Από Παρ/κή': '♻️ Avanzi di Ven'
+    },
+    cats: {
+      custom: '➕ Prodotti Extra',
+      meat: '🥩 Carne, Pesce & Affettati',
+      dairy: '🥛 Latticini & Uova',
+      produce: '🥦 Frutta & Verdura',
+      grains: '🌾 Cereali, Pane & Legumi',
+      nuts: '🥜 Frutta secca, Semi & Base'
+    },
+    catsShort: {
+      custom: '➕ Extra',
+      meat: '🥩 Carne & Pesce',
+      dairy: '🥛 Latticini',
+      produce: '🥦 Frutta & Verd.',
+      grains: '🌾 Cereali & Pane',
+      nuts: '🥜 Dispensa'
+    },
+    stores: { rohlik:'Rohlík', tesco:'Tesco', albert:'Albert', butcher:'Macelleria', other:'Altro' },
+    storesFull: { rohlik:'Rohlík.cz', tesco:'Tesco (Clubcard)', albert:'Albert', butcher:'Macelleria Locale', other:'Altro negozio' },
+    navMeals:'Pasti', navShop:'Spesa', navCook:'Cucina', navProgress:'Progressi',
+    both:'Entrambi', kyr:'Kika', ster:'Stergios',
+    scan:'Scansiona', pivo:'Birra', gym:'Palestra', coach:'AI Coach',
+    today:'Oggi', protein:'proteine', kcalLeft:'Restano {n} kcal', kcalOver:'+{n} kcal',
+    upNext:'Prossimo', swap:'Cambia', offPlan:'Fuori piano',
+    hydration:'Idratazione', goal2L:'Obiettivo 2.0 L', glasses:'bicch.',
+    drawerGuide:'Guida App', drawerGuideSub:'Info',
+    drawerLang:'Lingua', drawerReset:'Azzera Tutti i Dati',
+    drawerSettings:'Impostazioni', drawerFooter:'Scorri a sinistra / destra per cambiare scheda',
+    themeToLight:'Tema Chiaro', themeToDark:'Tema Scuro', themeDark:'Scuro', themeLight:'Chiaro',
+    langTitle:'🌐 Lingua', langSub:'Scegli la lingua dell’app:', langChanged:'Lingua impostata su Italiano',
+    shopHubBuy:'Fai la Spesa', shopHubStock:'Dispensa & Stock', shopHubStockSub:'Frigo & Dispensa',
+    shopHubBudget:'Budget', shopHubReceipt:'Scontrino', shopHubReceiptSub:'Scansione AI',
+    exitShop:'Esci Spesa', exitStock:'Esci Stock', exit:'Esci', close:'Chiudi',
+    shopListTab:'Lista', shopStockTab:'In casa', shopBoughtTab:'Acquistati',
+    storesPlan:'Negozi & Piano', nextWeek:'Prossima Sett.', curWeek:'Questa Sett.',
+    chooseStores:'Scegli dove fare la spesa:',
+    smartSplit:'Divisione Smart', groupedByStore:'Raggruppa per Negozio',
+    tapForCat:'Tocca per vedere per categoria', tapForStore:'Tocca per dividere per negozio',
+    saveApprox:'Risparmi', itemsWord:'articoli',
+    dealsTitle:'Offerte Settimanali', dealsSub:'Controlla Tesco Clubcard, Albert, Rohlík', dealsBtn:'Controlla',
+    aiListTitleNext:'Lista Smart', aiListTitleCur:'Rimanenti Sett.',
+    aiListSubDefault:'Calcolo automatico in base a pasti & dispensa',
+    aiListAdjusted:'✨ Adattata', aiListUpdate:'✨ Aggiorna', aiListReset:'↺ Iniziale',
+    searchPlaceholder:'Cerca (es. pollo, tvaroh)...', addItemBtn:'+ Prodotto',
+    customPlaceholder:'Nome prodotto extra...', addBtn:'Aggiungi',
+    allCats:'Tutte', byCategories:'📂 Categorie', byStores:'🏪 Per Negozio',
+    resetWeekList:'↺ Azzera lista della settimana',
+    cookTitle:'Cucina & Ricette', cookDaysLbl:'giorni',
+    chefTitle:'AI Chef — Ricette della Settimana', chefSub:'Cambia ricette → aggiorna Pasti & Spesa', openBtn:'Apri',
+    cookAll:'Tutta la Sett. (7)', cookOnly:'Solo Cottura (5)',
+    cookDoneBtn:'✅ Fatto', cookTodoBtn:'⬜ Cucina',
+    cookSteps:'📖 Passaggi & Ricetta', cookSwapLu:'✨ Cambia Pranzo', cookSwapDi:'✨ Cambia Cena',
+    progTitle:'Progressi & Profilo', progOverview:'Riepilogo', progBody:'Corpo & Obiettivi', progPrefs:'Preferenze',
+    spendCharts:'Grafici Spese (Kč)', weeks:'Settimane', months:'Mesi', year:'Anno',
+    scaleTitle:'Bilancia Xiaomi', addMeasure:'+ Misura',
+    healthTitle:'Analisi Salute & Obiettivi', healthAiBtn:'✨ Analisi AI Personalizzata (Bilancia + Dieta)',
+    dislikesTitle:'Cibi che non ci piacciono', guideSectionTitle:'Linee Guida',
+    weekWord:'Settimana', mealsWord:'Pasti', weekSpend:'💰 Spese Settimana', monthSpend:'📅 Spese Mese', limitWord:'Limite',
+    budgetLimits:'Limiti Budget',
+    timeLateNoDinner:'È tardi ({t}) e la Cena non è ancora segnata ({who}). Se mangi ora, resta leggero!',
+    timeKitchenClosed:'È tardi ({t}) — cucina chiusa! Meglio solo acqua o camomilla.',
+    timeDinnerPending:'Sono le {t} — la Cena non è ancora stata segnata ({who})!',
+    timeDinnerDone:'Sono le {t} — Cena completata! Ottimo lavoro!',
+    timeLunchPending:'È passato mezzogiorno ({t}) — il Pranzo non è ancora segnato ({who}).',
+    timeBfPending:'Sono le {t} — la Colazione non è ancora stata segnata ({who}).',
+    guideWelcomeTitle:'Benvenuto su NutriPlan!',
+    guideWelcomeSub:'Scopri tutte le funzioni con una <strong>simulazione interattiva</strong> dell’app — proprio come usarla dal vivo.',
+    guideContinue:'Continua →', guideBadge:'🧭 Guida Interattiva',
+    guideHint:'👆 Tocca qualsiasi elemento evidenziato per leggere la spiegazione',
+    guideGotIt:'Ho capito'
+  },
+  cs: {
+    daysShort: { mon:'Po', tue:'Út', wed:'St', thu:'Čt', fri:'Pá', sat:'So', sun:'Ne' },
+    daysFull:  { mon:'Pondělí', tue:'Úterý', wed:'Středa', thu:'Čtvrtek', fri:'Pátek', sat:'Sobota', sun:'Neděle' },
+    monthsShort: ['led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'],
+    monthsFull:  ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'],
+    meals: { bf:'🌅 Snídaně', lu:'☀️ Oběd', sn:'🍎 Svačina', di:'🌙 Večeře' },
+    cookBadges: {
+      '🍳 Μαγείρεμα': '🍳 Vaříme dnes',
+      '🍲 Διπλή δόση (και για Τετ.)': '🍲 Dvojitá dávka (i na st)',
+      '♻️ Από Τρίτη': '♻️ Zbytky z úterý',
+      '🍲 Διπλή δόση (και για Σάβ.)': '🍲 Dvojitá dávka (i na so)',
+      '♻️ Από Παρ/κή': '♻️ Zbytky z pátku'
+    },
+    cats: {
+      custom: '➕ Další položky',
+      meat: '🥩 Maso, ryby a uzeniny',
+      dairy: '🥛 Mléčné výrobky a vejce',
+      produce: '🥦 Ovoce a zelenina',
+      grains: '🌾 Obiloviny, pečivo a luštěniny',
+      nuts: '🥜 Ořechy, semínka a základ'
+    },
+    catsShort: {
+      custom: '➕ Extra',
+      meat: '🥩 Maso a ryby',
+      dairy: '🥛 Mléčné',
+      produce: '🥦 Ovoce a zel.',
+      grains: '🌾 Pečivo a lušt.',
+      nuts: '🥜 Základ'
+    },
+    stores: { rohlik:'Rohlík', tesco:'Tesco', albert:'Albert', butcher:'Řeznictví', other:'Jiné' },
+    storesFull: { rohlik:'Rohlík.cz', tesco:'Tesco (Clubcard)', albert:'Albert', butcher:'Místní řeznictví', other:'Jiný obchod' },
+    navMeals:'Jídla', navShop:'Nákupy', navCook:'Vaření', navProgress:'Pokrok',
+    both:'Oba', kyr:'Kika', ster:'Stergios',
+    scan:'Sken', pivo:'Pivo', gym:'Fitko', coach:'AI Coach',
+    today:'Dnes', protein:'bílkovin', kcalLeft:'Zbývá {n} kcal', kcalOver:'+{n} kcal',
+    upNext:'Další', swap:'Změnit', offPlan:'Mimo plán',
+    hydration:'Pitný režim', goal2L:'Cíl 2,0 l', glasses:'skl.',
+    drawerGuide:'Průvodce', drawerGuideSub:'Info',
+    drawerLang:'Jazyk', drawerReset:'Smazat všechna data',
+    drawerSettings:'Nastavení', drawerFooter:'Přejeď vlevo / vpravo pro přepnutí záložek',
+    themeToLight:'Světlý motiv', themeToDark:'Tmavý motiv', themeDark:'Tmavý', themeLight:'Světlý',
+    langTitle:'🌐 Jazyk', langSub:'Vyber jazyk aplikace:', langChanged:'Jazyk přepnut na češtinu',
+    shopHubBuy:'Nákupní režim', shopHubStock:'Zásoby', shopHubStockSub:'Lednice & spíž',
+    shopHubBudget:'Rozpočet', shopHubReceipt:'Účtenka', shopHubReceiptSub:'AI Sken',
+    exitShop:'Ukončit nákup', exitStock:'Ukončit zásoby', exit:'Zavřít', close:'Zavřít',
+    shopListTab:'Seznam', shopStockTab:'Doma', shopBoughtTab:'Koupeno',
+    storesPlan:'Obchody a plán', nextWeek:'Příští týden', curWeek:'Tento týden',
+    chooseStores:'Vyber, kde budeš nakupovat:',
+    smartSplit:'Chytré rozdělení', groupedByStore:'Podle obchodů',
+    tapForCat:'Klepni pro zobrazení podle kategorií', tapForStore:'Klepni pro rozdělení podle obchodů',
+    saveApprox:'Úspora', itemsWord:'položek',
+    dealsTitle:'Týdenní akce', dealsSub:'Zkontrolovat Tesco Clubcard, Albert, Rohlík', dealsBtn:'Ověřit',
+    aiListTitleNext:'Chytrý seznam', aiListTitleCur:'Zbytek týdne',
+    aiListSubDefault:'Automatický přepočet podle jídel a zásob',
+    aiListAdjusted:'✨ Upraveno', aiListUpdate:'✨ Aktualizovat', aiListReset:'↺ Původní',
+    searchPlaceholder:'Hledat (např. kuře, tvaroh)...', addItemBtn:'+ Položka',
+    customPlaceholder:'Název další položky...', addBtn:'Přidat',
+    allCats:'Vše', byCategories:'📂 Kategorie', byStores:'🏪 Podle obchodu',
+    resetWeekList:'↺ Resetovat týdenní seznam',
+    cookTitle:'Vaření a recepty', cookDaysLbl:'dní',
+    chefTitle:'AI Šéfkuchař — Týdenní recepty', chefSub:'Změna receptu → upraví Jídla i Nákupy', openBtn:'Otevřít',
+    cookAll:'Celý týden (7)', cookOnly:'Jen dny vaření (5)',
+    cookDoneBtn:'✅ Hotovo', cookTodoBtn:'⬜ Vařit',
+    cookSteps:'📖 Postup přípravy a recept', cookSwapLu:'✨ Změnit oběd', cookSwapDi:'✨ Změnit večeři',
+    progTitle:'Pokrok a profil', progOverview:'Přehled', progBody:'Tělo a cíle', progPrefs:'Preference',
+    spendCharts:'Grafy výdajů (Kč)', weeks:'Týdny', months:'Měsíce', year:'Rok',
+    scaleTitle:'Váha Xiaomi', addMeasure:'+ Měření',
+    healthTitle:'Analýza zdraví a cíle', healthAiBtn:'✨ AI Analýza zdraví (Váha + Jídelníček)',
+    dislikesTitle:'Co nejíme', guideSectionTitle:'Jak na plán',
+    weekWord:'Týden', mealsWord:'Jídla', weekSpend:'💰 Týdenní výdaje', monthSpend:'📅 Měsíční výdaje', limitWord:'Limit',
+    budgetLimits:'Limity rozpočtu',
+    timeLateNoDinner:'Je už pozdě ({t}) a Večeře ještě není odškrtnutá ({who}). Pokud budeš jíst, dej si něco lehkého!',
+    timeKitchenClosed:'Je pozdě ({t}) — kuchyně je zavřená! Raději jen voda nebo heřmánkový čaj.',
+    timeDinnerPending:'Je {t} — Večeře ještě není odškrtnutá ({who})!',
+    timeDinnerDone:'Je {t} — Večeře je hotová! Skvělá práce!',
+    timeLunchPending:'Už je po poledni ({t}) — Oběd ještě není odškrtnutý ({who}).',
+    timeBfPending:'Je {t} — Snídaně ještě není odškrtnutá ({who}).',
+    guideWelcomeTitle:'Vítej v NutriPlanu!',
+    guideWelcomeSub:'Poznej všechny funkce v <strong>interaktivní ukázce</strong> aplikace — přesně jako při běžném používání.',
+    guideContinue:'Pokračovat →', guideBadge:'🧭 Interaktivní průvodce',
+    guideHint:'👆 Klepni na libovolný zvýrazněný prvek pro vysvětlení',
+    guideGotIt:'Rozumím'
+  }
+};
+
+function getLang() {
+  return (state && I18N[state.lang]) ? state.lang : 'el';
+}
+function isEn() {
+  return getLang() !== 'el';
+}
+function t(key, vars) {
+  const lang = getLang();
+  let val = (I18N[lang] && I18N[lang][key] !== undefined) ? I18N[lang][key] : (I18N.el[key] !== undefined ? I18N.el[key] : key);
+  if (typeof val === 'string' && vars) {
+    Object.keys(vars).forEach(k => { val = val.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]); });
+  }
+  return val;
+}
+function getLocalizedStoreName(st, full) {
+  const dict = I18N[getLang()][full ? 'storesFull' : 'stores'] || I18N.el[full ? 'storesFull' : 'stores'];
+  return dict[st] || (STORE_META[st] ? (full ? STORE_META[st].full : STORE_META[st].name) : st);
+}
+function getLocalizedDayShort(dayId) {
+  return (I18N[getLang()].daysShort && I18N[getLang()].daysShort[dayId]) || dayId;
+}
+function getLocalizedDayFull(dayId) {
+  return (I18N[getLang()].daysFull && I18N[getLang()].daysFull[dayId]) || dayId;
+}
+function getLocalizedMonthShort(idx) {
+  return (I18N[getLang()].monthsShort && I18N[getLang()].monthsShort[idx]) || GREEK_MONTHS_SHORT[idx];
+}
+function getLocalizedMealTitle(key, fallback) {
+  return (I18N[getLang()].meals && I18N[getLang()].meals[key]) || fallback;
+}
+function getLocalizedCookBadge(raw) {
+  return (I18N[getLang()].cookBadges && I18N[getLang()].cookBadges[raw]) || raw;
+}
+function getLocalizedCatTitle(catId, fallback) {
+  return (I18N[getLang()].cats && I18N[getLang()].cats[catId]) || fallback;
+}
+function getLocalizedCatShort(catId, fallback) {
+  return (I18N[getLang()].catsShort && I18N[getLang()].catsShort[catId]) || fallback;
+}
+
+function applyLanguage() {
+  const lang = getLang();
+  document.documentElement.setAttribute('lang', lang);
+  const meta = LANG_META.find(l => l.code === lang) || LANG_META[0];
+
+  // Side drawer
+  const setTxt = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
+  setTxt('#drawerGuideLbl', t('drawerGuide'));
+  setTxt('#drawerGuideSub', t('drawerGuideSub'));
+  setTxt('#drawerLangLbl', t('drawerLang'));
+  setTxt('#drawerLangState', meta.native);
+  setTxt('#resetAllDataBtn span', t('drawerReset'));
+  setTxt('#sideDrawer .drawer-footer span', t('drawerFooter'));
+
+  // Bottom navigation
+  setTxt('.bottom-nav [data-tab="meals"] span:last-child', t('navMeals'));
+  setTxt('.bottom-nav [data-tab="shop"] span:last-child', t('navShop'));
+  setTxt('.bottom-nav [data-tab="cook"] span:last-child', t('navCook'));
+  setTxt('.bottom-nav [data-tab="progress"] span:last-child', t('navProgress'));
+
+  // Person filter dock
+  setTxt('#personFilter [data-filter="both"]', t('both'));
+  setTxt('#personFilter [data-filter="kyr"]', t('kyr'));
+  setTxt('#personFilter [data-filter="ster"]', t('ster'));
+
+  // Action dock
+  setTxt('#openScanBtn .dock-lbl', t('scan'));
+  setTxt('#openPivoBtn .dock-lbl', t('pivo'));
+  setTxt('#openCoachBtn .dock-lbl', t('coach'));
+  setTxt('#jumpTodayBtn', t('today'));
+  setTxt('#shopJumpTodayBtn', t('today'));
+  setTxt('#cookJumpTodayBtn', t('today'));
+
+  // Hydration widget
+  const waterTitle = document.querySelector('.water-widget .meal-title');
+  if (waterTitle) waterTitle.lastChild.textContent = ' ' + t('hydration');
+  setTxt('.water-widget .meal-header .small-muted', t('goal2L'));
+  setTxt('#waterKyrRow .water-tile-head strong:first-child', t('kyr'));
+  setTxt('#waterSterRow .water-tile-head strong:first-child', t('ster'));
+
+  // Shopping Hub 2x2
+  setTxt('#shopFocusBtn .dock-lbl', t('shopHubBuy'));
+  setTxt('#stockFocusBtn .dock-lbl', t('shopHubStock'));
+  setTxt('#stockFocusBtn .dock-sub-pill', t('shopHubStockSub'));
+  setTxt('#openBudgetOverviewBtn .dock-lbl', t('shopHubBudget'));
+  setTxt('#openReceiptBtn .dock-lbl', t('shopHubReceipt'));
+  setTxt('#openReceiptBtn .dock-sub-pill', t('shopHubReceiptSub'));
+
+  // Shopping workspace controls
+  setTxt('#shopModeSeg [data-smode="next"]', t('nextWeek'));
+  setTxt('#shopModeSeg [data-smode="current"]', t('curWeek'));
+  setTxt('#storeSelectHint', t('chooseStores'));
+  setTxt('#checkDealsBtn .action-title', t('dealsTitle'));
+  setTxt('#checkDealsBtn .action-sub', t('dealsSub'));
+  setTxt('#checkDealsBtn .macro-pill', t('dealsBtn'));
+  setTxt('#syncShopPlanBtn', t('aiListUpdate'));
+  setTxt('#clearShopOvBtn', t('aiListReset'));
+  const shopSearch = document.getElementById('shopSearch');
+  if (shopSearch) shopSearch.placeholder = t('searchPlaceholder');
+  setTxt('#toggleCustomAddBtn', t('addItemBtn'));
+  const customInp = document.getElementById('customItemInput');
+  if (customInp) customInp.placeholder = t('customPlaceholder');
+  setTxt('#addCustomItemBtn', t('addBtn'));
+  setTxt('#resetShopBtn', t('resetWeekList'));
+  document.querySelectorAll('#shopFilter [data-sfilter="all"], #shopFilterDockSeg [data-sfilter="all"]').forEach(el => el.textContent = t('shopListTab'));
+  document.querySelectorAll('#shopFilter [data-sfilter="todo"], #shopFilterDockSeg [data-sfilter="todo"]').forEach(el => el.textContent = t('shopStockTab'));
+  document.querySelectorAll('#shopFilter [data-sfilter="done"], #shopFilterDockSeg [data-sfilter="done"]').forEach(el => el.textContent = t('shopBoughtTab'));
+
+  // Stores drawer summary title
+  const storesSum = document.querySelector('.shop-only-block details.ux-drawer summary span:first-child');
+  if (storesSum && storesSum.lastChild) storesSum.lastChild.textContent = ' ' + t('storesPlan');
+
+  // Cooking tab
+  setTxt('#tab-cook .day-name', t('cookTitle'));
+  setTxt('#openCookChatBtn .action-title', t('chefTitle'));
+  setTxt('#openCookChatBtn .action-sub', t('chefSub'));
+  setTxt('#openCookChatBtn .macro-pill', t('openBtn'));
+  setTxt('#cookFilterSeg [data-cfilter="all"]', t('cookAll'));
+  setTxt('#cookFilterSeg [data-cfilter="cook"]', t('cookOnly'));
+
+  // Progress tab
+  setTxt('#tab-progress .day-name', t('progTitle'));
+  setTxt('#progressSubTabs [data-ptab="overview"]', t('progOverview'));
+  setTxt('#progressSubTabs [data-ptab="body"]', t('progBody'));
+  setTxt('#progressSubTabs [data-ptab="prefs"]', t('progPrefs'));
+  setTxt('#ptab-overview .meal-title', t('spendCharts'));
+  setTxt('#spendChartSeg [data-scmode="week"]', t('weeks'));
+  setTxt('#spendChartSeg [data-scmode="month"]', t('months'));
+  setTxt('#spendChartSeg [data-scmode="year"]', t('year'));
+  setTxt('#ptab-body .meal-card:first-of-type .meal-title', t('scaleTitle'));
+  setTxt('#openScaleBtn', t('addMeasure'));
+  setTxt('#scalePersonSeg [data-scale-p="ster"]', t('ster'));
+  setTxt('#scalePersonSeg [data-scale-p="kyr"]', t('kyr'));
+  setTxt('#ptab-body .meal-card:nth-of-type(2) .meal-title', t('healthTitle'));
+  setTxt('#runAiHealthAnalysisBtn', t('healthAiBtn'));
+  setTxt('#ptab-prefs .meal-card:first-of-type .meal-title', t('dislikesTitle'));
+  setTxt('#ptab-prefs .meal-card:nth-of-type(2) .meal-title', t('guideSectionTitle'));
+  setTxt('#dislikePersonSeg [data-dp="ster"]', t('ster'));
+  setTxt('#dislikePersonSeg [data-dp="kyr"]', t('kyr'));
+  setTxt('#dislikePersonSeg [data-dp="both"]', t('both'));
+
+  // Budget Overview Modal
+  setTxt('#budgetOverviewModal .modal-title', t('shopHubBudget'));
+  setTxt('#budgetOverviewModal .focus-toggle-btn span', t('exit'));
+  setTxt('#openBudgetSettingsBtn span', t('budgetLimits'));
+  setTxt('#budgetSpendChartSeg [data-bscmode="week"]', t('weeks'));
+  setTxt('#budgetSpendChartSeg [data-bscmode="month"]', t('months'));
+  setTxt('#budgetSpendChartSeg [data-bscmode="year"]', t('year'));
+
+  // Guide Welcome & Topbar
+  setTxt('#guideWelcomeView .guide-welcome-card > div:nth-child(2)', t('guideWelcomeTitle'));
+  const gwSub = document.querySelector('#guideWelcomeView .guide-welcome-card > div:nth-child(3)');
+  if (gwSub) gwSub.innerHTML = t('guideWelcomeSub');
+  setTxt('#guideStartBtn', t('guideContinue'));
+  setTxt('#guideWelcomeView .btn-secondary', t('close'));
+  setTxt('#guideMockView .guide-pill-badge', t('guideBadge'));
+  setTxt('#guideMockView .focus-toggle-btn span', t('exit'));
+  setTxt('#guideMockView .guide-hint-strip', t('guideHint'));
+  setTxt('#guideMockView [data-mtab="meals"] span:last-child', t('navMeals'));
+  setTxt('#guideMockView [data-mtab="shop"] span:last-child', t('navShop'));
+  setTxt('#guideMockView [data-mtab="cook"] span:last-child', t('navCook'));
+  setTxt('#guideMockView [data-mtab="progress"] span:last-child', t('navProgress'));
+  setTxt('#guideExplainModal .btn-primary', t('guideGotIt'));
+
+  // Language modal
+  setTxt('#langModalTitle', t('langTitle'));
+  setTxt('#langModalSub', t('langSub'));
+
+  applyTheme();
+  updateFbUI();
+  syncShopModeUI();
+}
+
+function renderLangOptions() {
+  const cur = getLang();
+  const box = document.getElementById('langOptionsList');
+  if (!box) return;
+  box.innerHTML = LANG_META.map(l => `
+    <div class="store-pick-row ${l.code === cur ? 'active' : ''}" onclick="setAppLanguage('${l.code}')">
+      <span style="display:flex; align-items:center; gap:10px;">
+        <span style="font-size:20px;">${l.flag}</span>
+        <span>
+          <strong style="display:block; font-size:14px; color:var(--text);">${l.native}</strong>
+          <span class="small-muted" style="font-size:11.5px;">${l.sub}</span>
+        </span>
+      </span>
+      <span style="font-weight:800; color:var(--kyr); font-size:15px;">${l.code === cur ? '✓' : ''}</span>
+    </div>
+  `).join('');
+}
+
+function setAppLanguage(code) {
+  if (!I18N[code]) return;
+  haptic(9);
+  state.lang = code;
+  saveState();
+  applyLanguage();
+  renderMealsTab();
+  if (!document.getElementById('tab-shop').classList.contains('hidden')) renderShopTab();
+  if (!document.getElementById('tab-cook').classList.contains('hidden')) renderCookTab();
+  if (!document.getElementById('tab-progress').classList.contains('hidden')) renderProgressTab();
+  closeModal('langModal');
+  showToast(t('langChanged'));
+}
+
+document.getElementById('openLangBtn')?.addEventListener('click', () => {
+  closeSideDrawer();
+  renderLangOptions();
+  openModal('langModal');
+});
+
 
 let cookFilterMode = 'all';
 document.querySelectorAll('#cookFilterSeg .seg-btn').forEach(btn => {
@@ -10453,12 +11672,11 @@ document.querySelectorAll('#progressSubTabs .sub-tab-btn').forEach(btn => {
 
 // Init
 checkUrlAutoSync();
-applyTheme();
-updateFbUI();
+applyLanguage();
 renderMealsTab();
 pullFromFirebase(false);
 </script>
 </body>
 </html>
 
-<!-- build: 2026-12-19-premium-v21 -->
+<!-- build: 2026-12-19-premium-v23 -->
