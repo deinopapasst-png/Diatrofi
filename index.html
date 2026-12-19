@@ -2722,6 +2722,114 @@
       cursor: pointer;
       justify-content: space-between;
     }
+
+    /* ================= LARGER AI COACH & SCAN MODALS ================= */
+    #coachModal .modal-sheet,
+    #scanModal .modal-sheet {
+      min-height: 76vh;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+    }
+    #coachModal .chat-box {
+      flex: 1;
+      min-height: 150px;
+      max-height: none;
+    }
+    #coachInput,
+    #scanTextInput {
+      min-height: 88px;
+      padding: 12px 13px;
+      font-size: 14.5px;
+      line-height: 1.45;
+    }
+
+    /* ================= COLLAPSIBLE COOKING DAYS ================= */
+    .cook-day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .cook-day-card.collapsed .cook-day-head {
+      margin-bottom: 0;
+    }
+    .cook-day-card.collapsed .cook-day-body {
+      display: none;
+    }
+    .cook-day-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .cook-collapse-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-2);
+      color: var(--text-soft);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .cook-collapse-btn:active { transform: scale(0.92); }
+    .cook-collapse-btn svg { transition: transform 0.18s ease; }
+    .cook-day-card.collapsed .cook-collapse-btn svg {
+      transform: rotate(-90deg);
+    }
+
+    /* ================= MERGED COLLAPSIBLE STOCK SYNC CARD ================= */
+    .stock-sync-card {
+      border: 1px solid var(--purple-border);
+      background: linear-gradient(135deg, var(--purple-bg), var(--card));
+      border-radius: 14px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), var(--shadow);
+    }
+    [data-theme="light"] .stock-sync-card {
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .stock-sync-head {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .stock-sync-head:active { opacity: 0.85; }
+    .stock-sync-chev {
+      color: var(--purple);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+    .stock-sync-card.collapsed .stock-sync-chev {
+      transform: rotate(-90deg);
+    }
+    .stock-sync-body {
+      padding: 0 13px 12px;
+      border-top: 1px solid var(--purple-border);
+      padding-top: 10px;
+    }
+    .stock-sync-card.collapsed .stock-sync-body {
+      display: none;
+    }
+    .stock-sync-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body class="meals-tab-active">
@@ -2967,20 +3075,31 @@
           <div id="dealsBanner" class="hidden"></div>
         </div>
 
-        <!-- INSIDE ΕΛΕΓΧΟΣ ΣΤΟΚ ONLY: Υπόλοιπα Εβδομάδας / Έξυπνη Λίστα -->
+        <!-- INSIDE ΕΛΕΓΧΟΣ ΣΤΟΚ ONLY: Merged Collapsible AI Sync Card -->
         <div class="stock-only-block">
-          <button type="button" class="mode-inline-action ai-list" id="syncShopPlanBtn">
-            <span style="display:flex; align-items:center; gap:9px;">
-              <span class="dock-ico-wrap" style="width:32px;height:32px;background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border);">
-                <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+          <div class="stock-sync-card collapsed" id="stockSyncCard">
+            <button type="button" class="stock-sync-head" id="stockSyncToggleBtn">
+              <span style="display:flex; align-items:center; gap:9px; min-width:0;">
+                <span class="dock-ico-wrap" style="width:32px;height:32px;background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border);flex-shrink:0;">
+                  <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+                </span>
+                <span style="min-width:0;">
+                  <span class="action-title dock-lbl" id="stockSyncTitle">Υπόλοιπα Εβδ.</span>
+                  <span class="action-sub" id="stockSyncSub">Αυτόματος υπολογισμός βάσει γευμάτων & στοκ</span>
+                </span>
               </span>
-              <span>
-                <span class="action-title dock-lbl">Υπόλοιπα Εβδομάδας (AI)</span>
-                <span class="action-sub">Αυτόματος υπολογισμός βάσει γευμάτων & στοκ</span>
-              </span>
-            </span>
-            <span class="macro-pill" style="color:var(--purple); border-color:var(--purple-border);">Ενημέρωση</span>
-          </button>
+              <svg class="svg-ico sm stock-sync-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="stock-sync-body" id="stockSyncBody">
+              <div id="stockSyncSummary" style="font-size:12.5px; color:var(--text-soft); line-height:1.45;">
+                Αυτόματος υπολογισμός λίστας βάσει των γευμάτων που απομένουν και του τρέχοντος στοκ.
+              </div>
+              <div class="stock-sync-actions">
+                <button type="button" class="btn-primary purple" id="syncShopPlanBtn" style="padding:9px 12px; font-size:13px;">✨ Ενημέρωση</button>
+                <button type="button" class="btn-secondary hidden" id="clearShopOvBtn" onclick="clearShopOverrides()" style="width:auto; padding:9px 14px; font-size:12.5px; white-space:nowrap;">↺ Αρχική</button>
+              </div>
+            </div>
+          </div>
 
           <div id="shopSyncLoading" class="hidden" style="text-align:center; padding:8px 0; font-size:12.5px;">
             <span class="spinner"></span> Υπολογισμός λίστας βάσει γευμάτων & υπολοίπων...
@@ -3333,7 +3452,7 @@
       </div>
 
       <label class="field-label">Περιγραφή / Σημείωση (προαιρετικά — συνδυάζεται με φώτο)</label>
-      <textarea class="note-input" id="scanTextInput" rows="2" placeholder="π.χ. Έφαγα το μισό από τη φώτο, ή δες το μενού και πες τι να διαλέξω, ή απλά γράψε τι έφαγες..."></textarea>
+      <textarea class="note-input" id="scanTextInput" rows="3" placeholder="π.χ. Έφαγα το μισό από τη φώτο, ή δες το μενού και πες τι να διαλέξω, ή απλά γράψε τι έφαγες..."></textarea>
 
       <label class="field-label" style="margin-top:8px;">📷 Φωτογραφίες (έως 4 — π.χ. πιάτο + μενού)</label>
       <input type="file" id="photoInput" accept="image/*" class="hidden" />
@@ -3817,8 +3936,8 @@
       </div>
 
       <div style="display:flex; gap:6px; align-items:flex-end;">
-        <textarea class="note-input" id="coachInput" rows="2" placeholder="Γράψε τι θα ήθελες να αλλάξουμε (π.χ. παραλείπουμε απογευματινό, θέλουμε κάτι πιο ελαφρύ)..."></textarea>
-        <button class="icon-btn accent" id="sendCoachBtn" style="height:44px; padding:0 14px; flex-shrink:0;">➤</button>
+        <textarea class="note-input" id="coachInput" rows="3" placeholder="Γράψε τι θα ήθελες να αλλάξουμε (π.χ. παραλείπουμε απογευματινό, θέλουμε κάτι πιο ελαφρύ)..."></textarea>
+        <button class="icon-btn accent" id="sendCoachBtn" style="height:48px; padding:0 15px; flex-shrink:0;">➤</button>
       </div>
     </div>
   </div>
@@ -4310,6 +4429,7 @@ function defaultState() {
     cookDone: {},         // { "2026-12-15": true }
     cookRecipes: {},      // { "2026-12-15": { title, time, steps: [...] } },
     collapsedMeals: {},     // { "2026-12-19_bf": true/false }
+    collapsedCookDays: {},  // { "2026-12-19": true/false }
     useScaleTargets: false,
     dislikes: { ster: [], kyr: [] }
   };
@@ -4403,6 +4523,7 @@ function normalizeState(parsed) {
   if (!merged.cookDone || typeof merged.cookDone !== 'object') merged.cookDone = {};
   if (!merged.cookRecipes || typeof merged.cookRecipes !== 'object') merged.cookRecipes = {};
   if (!merged.collapsedMeals || typeof merged.collapsedMeals !== 'object') merged.collapsedMeals = {};
+  if (!merged.collapsedCookDays || typeof merged.collapsedCookDays !== 'object') merged.collapsedCookDays = {};
   if (!merged.dislikes || typeof merged.dislikes !== 'object') merged.dislikes = { ster: [], kyr: [] };
   if (!Array.isArray(merged.dislikes.ster)) merged.dislikes.ster = [];
   if (!Array.isArray(merged.dislikes.kyr)) merged.dislikes.kyr = [];
@@ -6382,7 +6503,7 @@ function renderShopTab() {
   // Sync mode switcher UI
   const curMode = state.shopPlanMode || 'next';
   document.querySelectorAll('#shopModeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.smode === curMode));
-  const syncBtnLbl = document.querySelector('#syncShopPlanBtn .dock-lbl');
+  const syncBtnLbl = document.getElementById('stockSyncTitle');
   if (syncBtnLbl) {
     syncBtnLbl.textContent = curMode === 'next' ? 'Έξυπνη Λίστα' : 'Υπόλοιπα Εβδ.';
   }
@@ -8972,24 +9093,38 @@ document.getElementById('applyCoachChangesBtn').addEventListener('click', () => 
 // ================= AUTO-SYNC SHOPPING LIST WITH MEAL PLAN & CONSUMPTION =================
 function renderShopSyncBanner() {
   const box = document.getElementById('shopSyncBanner');
-  if (!box) return;
+  if (box) box.className = 'hidden';
+  const subEl = document.getElementById('stockSyncSub');
+  const sumEl = document.getElementById('stockSyncSummary');
+  const clrBtn = document.getElementById('clearShopOvBtn');
+  if (!subEl || !sumEl) return;
+
   const ov = getWeekShop(selectedDate).overrides;
   if (!ov || !ov.summary) {
-    box.className = 'hidden';
+    subEl.textContent = 'Αυτόματος υπολογισμός βάσει γευμάτων & στοκ';
+    subEl.style.color = '';
+    sumEl.textContent = 'Αυτόματος υπολογισμός λίστας βάσει των γευμάτων που απομένουν και του τρέχοντος στοκ.';
+    if (clrBtn) clrBtn.classList.add('hidden');
     return;
   }
-  const dt = ov.updatedAt ? new Date(ov.updatedAt).toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }) : '';
-  box.className = 'info-box';
-  box.style.borderColor = 'var(--purple-border)';
-  box.style.background = 'var(--purple-bg)';
-  box.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-      <strong style="color:var(--purple);">✨ Λίστα προσαρμοσμένη στο πλάνο (${dt})</strong>
-      <button class="mini-act-btn" onclick="clearShopOverrides()">↺ Αρχική</button>
-    </div>
-    <div style="font-size:12.5px; color:var(--text-soft);">${ov.summary}</div>
-  `;
+
+  let dtStr = '';
+  if (ov.updatedAt) {
+    const d = new Date(ov.updatedAt);
+    const dayPart = `${d.getDate()} ${GREEK_MONTHS_SHORT[d.getMonth()]}`;
+    const timePart = d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
+    dtStr = `${dayPart}, ${timePart}`;
+  }
+  subEl.textContent = dtStr ? `✨ Προσαρμοσμένη • ${dtStr}` : '✨ Προσαρμοσμένη στο πλάνο';
+  subEl.style.color = 'var(--purple)';
+  sumEl.textContent = ov.summary;
+  if (clrBtn) clrBtn.classList.remove('hidden');
 }
+
+document.getElementById('stockSyncToggleBtn')?.addEventListener('click', () => {
+  haptic(7);
+  document.getElementById('stockSyncCard')?.classList.toggle('collapsed');
+});
 
 function clearShopOverrides() {
   getWeekShop(selectedDate).overrides = null;
@@ -9208,6 +9343,17 @@ function toggleCookDone(dateStr) {
   renderCookTab();
 }
 
+function toggleCookDayCollapse(dateStr) {
+  haptic(7);
+  if (!state.collapsedCookDays || typeof state.collapsedCookDays !== 'object') state.collapsedCookDays = {};
+  const curCollapsed = Object.prototype.hasOwnProperty.call(state.collapsedCookDays, dateStr)
+    ? !!state.collapsedCookDays[dateStr]
+    : true;
+  state.collapsedCookDays[dateStr] = !curCollapsed;
+  saveState(true);
+  renderCookTab();
+}
+
 function renderCookTab() {
   const week = getWeekDates(selectedDate);
   const wkLabel = formatWeekRange(selectedDate);
@@ -9248,9 +9394,13 @@ function renderCookTab() {
       ? `<ol class="cook-step-list">${rec.steps.map(st => `<li>${st}</li>`).join('')}</ol>`
       : '';
 
-    return `<div class="cook-day-card ${isDone ? 'done-day' : ''} ${tpl.leftover ? 'leftover-day' : ''}">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
-        <div>
+    const isCookCollapsed = (state.collapsedCookDays && Object.prototype.hasOwnProperty.call(state.collapsedCookDays, w.dateStr))
+      ? !!state.collapsedCookDays[w.dateStr]
+      : true;
+
+    return `<div class="cook-day-card ${isDone ? 'done-day' : ''} ${tpl.leftover ? 'leftover-day' : ''} ${isCookCollapsed ? 'collapsed' : ''}">
+      <div class="cook-day-head" onclick="toggleCookDayCollapse('${w.dateStr}')">
+        <div style="min-width:0;">
           <div style="font-size:15.5px; font-weight:800;">
             ${tpl.name}, ${formatGreekShortDate(w.dateStr)} ${isToday ? '<span style="font-size:11px; color:var(--kyr);">(Σήμερα)</span>' : ''}
           </div>
@@ -9259,27 +9409,34 @@ function renderCookTab() {
             ${rec.time ? `<span style="margin-left:6px;">⏱️ ${rec.time}</span>` : ''}
           </div>
         </div>
-        ${!tpl.leftover ? `<button class="icon-btn ${isDone ? 'accent' : ''}" style="height:30px; font-size:11.5px; padding:0 10px;" onclick="toggleCookDone('${w.dateStr}')">${isDone ? '✅ Έγινε' : '⬜ Μαγείρεμα'}</button>` : ''}
+        <div class="cook-day-head-actions" onclick="event.stopPropagation();">
+          ${!tpl.leftover ? `<button class="icon-btn ${isDone ? 'accent' : ''}" style="height:30px; font-size:11.5px; padding:0 10px;" onclick="toggleCookDone('${w.dateStr}')">${isDone ? '✅ Έγινε' : '⬜ Μαγείρεμα'}</button>` : ''}
+          <button type="button" class="cook-collapse-btn" onclick="toggleCookDayCollapse('${w.dateStr}')" title="${isCookCollapsed ? 'Άνοιγμα ημέρας' : 'Κλείσιμο ημέρας'}" aria-label="${isCookCollapsed ? 'Άνοιγμα ημέρας' : 'Κλείσιμο ημέρας'}">
+            <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div style="font-size:13.5px; font-weight:700; color:var(--text); margin-bottom:6px;">
-        ${customRec ? '✨ ' : ''}${rec.title}
-      </div>
+      <div class="cook-day-body">
+        <div style="font-size:13.5px; font-weight:700; color:var(--text); margin-bottom:6px;">
+          ${customRec ? '✨ ' : ''}${rec.title}
+        </div>
 
-      <div class="info-box" style="padding:8px 10px; font-size:12px; margin-bottom:8px;">
-        <div><strong>☀️ Μεσημεριανό:</strong> ${lu.ster.text}</div>
-        <div style="margin-top:4px;"><strong>🌙 Βραδινό:</strong> ${di.ster.text}</div>
-      </div>
+        <div class="info-box" style="padding:8px 10px; font-size:12px; margin-bottom:8px;">
+          <div><strong>☀️ Μεσημεριανό:</strong> ${lu.ster.text}</div>
+          <div style="margin-top:4px;"><strong>🌙 Βραδινό:</strong> ${di.ster.text}</div>
+        </div>
 
-      <details ${isToday ? 'open' : ''}>
-        <summary class="small-muted" style="cursor:pointer; font-weight:700; color:var(--ster);">📖 Βήματα Προετοιμασίας & Συνταγή</summary>
-        ${rec.when ? `<div class="small-muted" style="margin-top:6px;">🕒 <strong>Πότε:</strong> ${rec.when}</div>` : ''}
-        ${stepsHtml}
-      </details>
+        <details ${isToday ? 'open' : ''}>
+          <summary class="small-muted" style="cursor:pointer; font-weight:700; color:var(--ster);">📖 Βήματα Προετοιμασίας & Συνταγή</summary>
+          ${rec.when ? `<div class="small-muted" style="margin-top:6px;">🕒 <strong>Πότε:</strong> ${rec.when}</div>` : ''}
+          ${stepsHtml}
+        </details>
 
-      <div class="shop-meta-row" style="margin-top:10px;">
-        <button class="mini-act-btn" style="color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${w.dateStr}', 'lu')">✨ Αλλαγή Μεσημ.</button>
-        <button class="mini-act-btn" style="color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${w.dateStr}', 'di')">✨ Αλλαγή Βραδ.</button>
+        <div class="shop-meta-row" style="margin-top:10px;">
+          <button class="mini-act-btn" style="color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${w.dateStr}', 'lu')">✨ Αλλαγή Μεσημ.</button>
+          <button class="mini-act-btn" style="color:var(--purple); border-color:var(--purple-border); background:var(--purple-bg);" onclick="openSwapMealModal('${w.dateStr}', 'di')">✨ Αλλαγή Βραδ.</button>
+        </div>
       </div>
     </div>`;
   }).join('');
@@ -9814,4 +9971,4 @@ pullFromFirebase(false);
 </body>
 </html>
 
-<!-- build: 2026-12-19-premium-v19 -->
+<!-- build: 2026-12-19-premium-v20 -->
